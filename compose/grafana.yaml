@@ -25,6 +25,10 @@ services:
       # SQL expressions は 13 系で GA。明示しても害はないので、意図が読めるように書く
       GF_FEATURE_TOGGLES_ENABLE: sqlExpressions
       GF_SERVER_ROOT_URL: http://127.0.0.1:13000
+      # Host ヘッダーが 127.0.0.1 でないリクエストは root_url へ転送する。
+      # 別の名前を 127.0.0.1 に向けた Web ページから、匿名 Admin の API を使えないようにする
+      GF_SERVER_DOMAIN: 127.0.0.1
+      GF_SERVER_ENFORCE_DOMAIN: "true"
       # Drilldown アプリが同梱されていなければ、起動時に入れる（compose の .env で上書き可）
       GF_INSTALL_PLUGINS: ${GF_INSTALL_PLUGINS:-}
     volumes:
