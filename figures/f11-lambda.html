@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>F11 Lambda から Grafana Cloud へ</title>
+<meta name="figure-size" content="800x560">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+#figure { height: 560px; padding-top: 14px; padding-bottom: 8px; }
+#figure .f-title { line-height: 1.24; }
+svg .v { font-size: 14px; font-weight: 700; }
+svg .big { font-size: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="figure"></div>
+<script src="kit/kit.js"></script>
+<script>
+// F11 実機の Lambda から OTLP で送る。4 つの構成 × 4 つの物差し。
+// 数字はすべて results/e12.json から読む。題名の前提が JSON と合わないときは赤字のエラーにする。
+(async () => {
+  try {
+    await document.fonts.ready;
+    const { data } = await Kit.loadFirst(["../results/e12.json"]);
+    const M = data.measurements, P = data.params, C = Kit.css, F = Kit.fmt, R = Math.round;
+    const assert = (ok, msg) => { if (!ok) throw new Error("JSON が題名の前提と合いません: " + msg); };
+    const V = ["v0", "v1", "v2", "v3"];
+    const init = (v) => M.variants[v].init_ms.median;
+    const warm = (v) => M.variants[v].warm_billed_ms.median;
+    const diff = (v) => M.caller_wait_c1.variants[v].diff_vs_v0_ms.median;
+    const b1 = M.first_call.v3.b1, b2 = M.first_call.v3.b2, v2b1 = M.first_call.v2.b1, v2b2 = M.first_call.v2.b2;
+    const ext = R(M.cloudwatch_c2.p1.v3.post_runtime_ext.p50);
+    assert(diff("v3") <= 50, "V3 の待ち時間の増分が 50 ms を超える: " + diff("v3"));
+    assert(b1.first_arrived_after_second_call === b1.runs, "次の呼び出しのあとに届いた回数が runs と違う");
+    assert(b1.first_arrived_within_60s < b1.runs, "60 秒以内に全部届いている");
+    const dl = ["v1", "v2", "v3"].map((v) => M.variants[v].delivered_ratio);
+    const sameDl = dl.every((d) => d.delivered === dl[0].delivered && d.calls === dl[0].calls);
+    const sgnMs = (x) => (x >= 0 ? "+" : "−") + R(Math.abs(x)) + " ms";
+
+    const t1 = "decouple なら、呼び出し側の待ち時間は増えない。";
+    const t2 = `ただしトレースは、${b1.runs} 回中 ${b1.runs - b1.first_arrived_within_60s} 回が次に呼ぶまで届かなかった`;
+    const f = Kit.frame({
+      title: t1 + t2,
+      sub: `同じ関数を 4 つの構成で AWS Lambda に置き、Grafana Cloud へ OTLP で送った（Python 3.13、${P.architecture}、${P.memory_mb}MB、東京）`,
+      foot: `測定: コールド ${P.cold_runs} 回、ウォーム ${P.warm_runs} 回、待ち時間は ${P.c1_laps} 周の中央値。results/e12.json`,
+    });
+    f.el.querySelector(".f-title").innerHTML = `${t1}<br>${t2}`;
+    const { svg: s, w, h } = f, g = Kit.add(s, "g");
+    const hi = C("--connect"), mid = C("--neutral");
+    const barColor = (v) => (v === "v3" ? hi : mid);
+
+    // 列の位置
+    const labW = 136, gap = 14, cw = [120, 140, 110, 196];
+    const cx = []; let x0 = labW + gap; cw.forEach((c) => { cx.push(x0); x0 += c + gap; });
+    const heads = [["コールドスタート", "の初期化"], ["呼び出した側が", "待った時間の増分"], ["課金される", "実行時間"], ["最初の 1 回のトレースが", "届いた回数"]];
+    const headH = 36, rowH = 78, top0 = headH + 8;
+    heads.forEach((ls, i) => ls.forEach((l, j) => Kit.text(g, cx[i], 8 + j * 16, l, { cls: "t-b" })));
+    Kit.line(g, 0, headH + 4, w, headH + 4, { stroke: C("--axis") });
+
+    const labels = {
+      v0: ["計装なし"],
+      v1: ["SDK から直接送る", "（同期）"],
+      v2: ["コレクターを通す", "（同期）"],
+      v3: ["コレクター＋decouple", "（応答のあとに送る）"],
+    };
+    const bar = (i, y, val, max, v) => Kit.hbar(g, cx[i], y, (val / max) * cw[i], 16, barColor(v));
+    const maxInit = Math.max(...V.map(init)), maxDiff = Math.max(...V.map(diff)), maxWarm = Math.max(...V.map(warm));
+
+    V.forEach((v, r) => {
+      const y = top0 + r * rowH;
+      if (v === "v3") Kit.rect(g, -6, y - 2, w + 12, rowH + 2, { fill: C("--neutral-soft"), rx: 6 });
+      // 行の名前
+      Kit.text(g, 0, y + 14, v.toUpperCase(), { cls: "big" });
+      labels[v].forEach((l, j) => Kit.text(g, 0, y + 36 + j * 16, l, { cls: j === 0 ? "t-b" : "t-2" }));
+      // 1 列目: 初期化
+      Kit.text(g, cx[0], y + 14, `${F.int(init(v))} ms`, { cls: "v" });
+      bar(0, y + 28, init(v), maxInit, v);
+      // 2 列目: 待った時間の増分
+      if (v === "v0") Kit.text(g, cx[1], y + 14, "基準", { cls: "v" });
+      else if (diff(v) < 0) Kit.text(g, cx[1], y + 14, `増えない（${sgnMs(diff(v))}）`, { cls: "v" });
+      else { Kit.text(g, cx[1], y + 14, sgnMs(diff(v)), { cls: "v" }); bar(1, y + 28, diff(v), maxDiff, v); }
+      // 3 列目: 課金される実行時間
+      Kit.text(g, cx[2], y + 14, `${F.int(warm(v))} ms`, { cls: "v" });
+      bar(2, y + 28, warm(v), maxWarm, v);
+      if (v === "v3") { Kit.text(g, cx[2], y + 55, `うち約 ${ext} ms は、`, { cls: "t-2" }); Kit.text(g, cx[2], y + 70, "応答のあとの送信", { cls: "t-2" }); }
+      // 4 列目: 最初の 1 回のトレース
+      const dots = (y0, n, k, col) => { for (let i = 0; i < n; i++) { const cxp = cx[3] + 6 + i * 15, on = i < k; Kit.add(g, "circle", { cx: cxp, cy: y0, r: 5, fill: on ? col : C("--surface"), stroke: on ? col : C("--axis"), "stroke-width": 1.5 }); } };
+      if (v === "v0") Kit.text(g, cx[3], y + 14, "送らない", { cls: "v" });
+      else if (v === "v1") Kit.text(g, cx[3], y + 14, "（測っていない）", { cls: "t-2" });
+      else {
+        const q = v === "v2" ? v2b1 : b1;
+        Kit.text(g, cx[3], y + 14, `60 秒以内に ${q.runs} 回中 ${q.first_arrived_within_60s} 回`, { cls: "v" });
+        dots(y + 36, q.runs, q.first_arrived_within_60s, barColor(v));
+        if (v === "v3") Kit.text(g, cx[3], y + 58, `次を呼んだあとは ${b1.runs} 回中 ${b1.first_arrived_after_second_call} 回`, { cls: "t-b" });
+      }
+    });
+
+    // 下の帯
+    const yb = top0 + 4 * rowH + 6;
+    Kit.line(g, 0, yb, w, yb, { stroke: C("--axis") });
+    Kit.text(g, 0, yb + 14, `実行環境をすぐ捨てると、V3 のトレースは ${Object.keys(b2).find((k) => /^arrived_within_\d+s$/.test(k)).match(/\d+/)[0]} 秒以内には ${b2.runs} 回中 ${b2.arrived_within_90s} 回しか届かなかった（V2 は ${v2b2.runs} 回中 ${v2b2.arrived_within_90s} 回）`, { style: "font-size:13px", cls: "t-b" });
+    const t3 = sameDl ? `最後には、どの構成も ${dl[0].calls} 回中 ${dl[0].delivered} 回届いた` : "最後には、" + ["v1", "v2", "v3"].map((v, i) => `${v.toUpperCase()} は ${dl[i].calls} 回中 ${dl[i].delivered} 回`).join("、") + "届いた";
+    Kit.text(g, 0, yb + 34, t3, { style: "font-size:13px" });
+    Kit.done();
+  } catch (e) { Kit.fail(e); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# V3（送信先なし）: V2 に batch と decouple を足す。decouple は最後に置く。
+# 参照: https://github.com/open-telemetry/opentelemetry-lambda/blob/layer-collector/0.25.0/collector/processor/decoupleprocessor/README.md
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: "localhost:4318"
+processors:
+  batch: {}
+  decouple: {}
+exporters:
+  debug:
+    verbosity: basic
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch, decouple]
+      exporters: [debug]

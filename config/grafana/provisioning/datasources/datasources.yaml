@@ -1,0 +1,131 @@
+# データソースのプロビジョニング。uid を固定し、実験の結果や記事から参照できるようにする。
+# 参照: https://grafana.com/docs/grafana/v13.4/administration/provisioning/#data-sources
+#       https://grafana.com/docs/grafana/latest/datasources/tempo/configure-tempo-data-source/
+#       https://grafana.com/docs/grafana/latest/datasources/loki/configure-loki-data-source/
+apiVersion: 1
+
+datasources:
+  - name: Mimir (team-a)
+    uid: mimir-team-a
+    type: prometheus
+    access: proxy
+    url: http://mimir:9009/prometheus
+    isDefault: true
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      prometheusType: Mimir
+      timeInterval: 15s
+      # exemplar の trace_id から Tempo へ飛ぶ
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo-team-a
+    secureJsonData:
+      httpHeaderValue1: team-a
+
+  - name: Mimir (federated team-a|team-b)
+    uid: mimir-federated
+    type: prometheus
+    access: proxy
+    url: http://mimir:9009/prometheus
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      prometheusType: Mimir
+      timeInterval: 15s
+    secureJsonData:
+      httpHeaderValue1: team-a|team-b
+
+  - name: Mimir (lab-meta)
+    uid: mimir-lab-meta
+    type: prometheus
+    access: proxy
+    url: http://mimir:9009/prometheus
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      prometheusType: Mimir
+      timeInterval: 15s
+    secureJsonData:
+      httpHeaderValue1: lab-meta
+
+  - name: Loki (team-a)
+    uid: loki-team-a
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      maxLines: 1000
+      # OTLP で入ったログは trace_id が structured metadata になる。その値で Tempo へ飛ぶ
+      derivedFields:
+        - name: trace_id
+          matcherType: label
+          matcherRegex: trace_id
+          url: "$${__value.raw}"
+          datasourceUid: tempo-team-a
+          urlDisplayLabel: Tempo で開く
+    secureJsonData:
+      httpHeaderValue1: team-a
+    # correlations: Loki のログ行の order_id から、Tempo の TraceQL 検索へ飛ぶ
+    # 参照: https://grafana.com/docs/grafana/v13.4/administration/provisioning/#correlations
+    correlations:
+      - targetUID: tempo-team-a
+        label: 同じ order_id のトレースを探す
+        description: ログ行の order_id を使って、Tempo で TraceQL 検索を行う
+        config:
+          type: query
+          field: order_id
+          target:
+            queryType: traceql
+            query: '{ span.order_id = "$${order_id}" }'
+          transformations: []
+
+  - name: Tempo (team-a)
+    uid: tempo-team-a
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+      nodeGraph:
+        enabled: true
+      serviceMap:
+        datasourceUid: mimir-team-a
+      streamingEnabled:
+        search: true
+        metrics: true
+      tracesToLogsV2:
+        datasourceUid: loki-team-a
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        filterByTraceID: true
+        filterBySpanID: false
+        tags:
+          - key: service.name
+            value: service_name
+      tracesToMetrics:
+        datasourceUid: mimir-team-a
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        tags:
+          - key: service.name
+            value: service_name
+        queries:
+          - name: リクエスト率
+            query: 'sum(rate(traces_spanmetrics_calls_total{$$__tags}[5m]))'
+      tracesToProfiles:
+        datasourceUid: pyroscope-team-a
+        profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+        tags:
+          - key: service.name
+            value: service_name
+    secureJsonData:
+      httpHeaderValue1: team-a
+
+  - name: Pyroscope (team-a)
+    uid: pyroscope-team-a
+    type: grafana-pyroscope-datasource
+    access: proxy
+    url: http://pyroscope:4040
+    jsonData:
+      httpHeaderName1: X-Scope-OrgID
+    secureJsonData:
+      httpHeaderValue1: team-a

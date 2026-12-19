@@ -1,0 +1,3779 @@
+{
+  "experiment": "e05",
+  "title": "TraceQL の構造演算子で原因を絞る",
+  "ran_at": "2026-12-19T16:55:54Z",
+  "duration_sec": 401,
+  "versions": {
+    "tempo": "v3.1.2",
+    "block_format": "vParquet5（3.1 の既定）"
+  },
+  "params": {
+    "tenant": "e05-struct",
+    "seed": 460,
+    "run_id": "e05-1797698953",
+    "traces": 3100,
+    "spans": 46941,
+    "search_limit": 5000,
+    "latency_repeat": 7,
+    "plan": [
+      {
+        "scenario": "A",
+        "variant": "A1",
+        "traces": 150,
+        "role": "bug"
+      },
+      {
+        "scenario": "A",
+        "variant": "A2",
+        "traces": 200,
+        "role": "decoy"
+      },
+      {
+        "scenario": "A",
+        "variant": "A2b",
+        "traces": 150,
+        "role": "decoy"
+      },
+      {
+        "scenario": "A",
+        "variant": "A3",
+        "traces": 100,
+        "role": "decoy"
+      },
+      {
+        "scenario": "A",
+        "variant": "A0",
+        "traces": 400,
+        "role": "normal"
+      },
+      {
+        "scenario": "B",
+        "variant": "B1",
+        "traces": 200,
+        "role": "bug"
+      },
+      {
+        "scenario": "B",
+        "variant": "B2",
+        "traces": 150,
+        "role": "decoy"
+      },
+      {
+        "scenario": "B",
+        "variant": "B3",
+        "traces": 150,
+        "role": "decoy"
+      },
+      {
+        "scenario": "B",
+        "variant": "B4",
+        "traces": 150,
+        "role": "decoy"
+      },
+      {
+        "scenario": "B",
+        "variant": "B0",
+        "traces": 250,
+        "role": "normal"
+      },
+      {
+        "scenario": "C",
+        "variant": "C1",
+        "traces": 150,
+        "role": "bug"
+      },
+      {
+        "scenario": "C",
+        "variant": "C2",
+        "traces": 150,
+        "role": "decoy"
+      },
+      {
+        "scenario": "C",
+        "variant": "C3",
+        "traces": 100,
+        "role": "decoy"
+      },
+      {
+        "scenario": "C",
+        "variant": "C4",
+        "traces": 100,
+        "role": "decoy"
+      },
+      {
+        "scenario": "C",
+        "variant": "C0",
+        "traces": 300,
+        "role": "normal"
+      },
+      {
+        "scenario": "N",
+        "variant": "N0",
+        "traces": 400,
+        "role": "normal"
+      }
+    ]
+  },
+  "measurements": {
+    "ingest": {
+      "send_sec": 0.7,
+      "visible_in_live_store_sec": 25.5
+    },
+    "summary_by_scenario": {
+      "A": {
+        "a_naive": {
+          "tier": "naive",
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "hits": 600,
+          "median_ms": 123.1
+        },
+        "a_attr": {
+          "tier": "attr_strong",
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "hits": 250,
+          "median_ms": 61.4
+        },
+        "a_childcount": {
+          "tier": "intrinsic",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hits": 150,
+          "median_ms": 19.7
+        },
+        "a_struct": {
+          "tier": "structural",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hits": 150,
+          "median_ms": 59.2
+        }
+      },
+      "B": {
+        "b_naive": {
+          "tier": "naive",
+          "precision": 0.1938,
+          "recall": 1.0,
+          "f1": 0.3247,
+          "hits": 1032,
+          "median_ms": 133.0
+        },
+        "b_attr": {
+          "tier": "attr_strong",
+          "precision": 0.5714,
+          "recall": 1.0,
+          "f1": 0.7273,
+          "hits": 350,
+          "median_ms": 65.6
+        },
+        "b_desc": {
+          "tier": "structural",
+          "precision": 0.5714,
+          "recall": 1.0,
+          "f1": 0.7273,
+          "hits": 350,
+          "median_ms": 47.3
+        },
+        "b_chain": {
+          "tier": "structural",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hits": 200,
+          "median_ms": 46.0
+        },
+        "b_pos_ok": {
+          "tier": "structural",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hits": 150,
+          "median_ms": 38.8
+        }
+      },
+      "C": {
+        "c_naive": {
+          "tier": "naive",
+          "precision": 0.375,
+          "recall": 1.0,
+          "f1": 0.5455,
+          "hits": 400,
+          "median_ms": 63.7
+        },
+        "c_attr": {
+          "tier": "attr_strong",
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "hits": 250,
+          "median_ms": 49.3
+        },
+        "c_struct": {
+          "tier": "structural",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hits": 150,
+          "median_ms": 40.5
+        },
+        "c_struct_last": {
+          "tier": "structural",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hits": 150,
+          "median_ms": 37.7
+        }
+      }
+    },
+    "queries": [
+      {
+        "id": "a_naive",
+        "scenario": "A",
+        "tier": "naive",
+        "desc": "order-api の DB スパンが 1 トレースに 16 本以上",
+        "operators": [],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && span.db.system = \"postgresql\" } | count() > 15",
+        "positive_set": "A1",
+        "accuracy": {
+          "hits": 600,
+          "tp": 150,
+          "fp": 450,
+          "fn": 0,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "fp_by_variant": {
+            "A2": 200,
+            "A2b": 150,
+            "A3": 100
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 123.1,
+          "min": 117.2,
+          "max": 141.7,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 600,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "a_attr",
+        "scenario": "A",
+        "tier": "attr_strong",
+        "desc": "ルートを指定して、同じトレースに DB スパンが多い（親子は見ない）",
+        "operators": [
+          "&&（スパンセット）"
+        ],
+        "traceql": "({ resource.lab.run_id = \"<RUN_ID>\" && span.http.route = \"/orders/{id}\" } && { resource.lab.run_id = \"<RUN_ID>\" && span.db.system = \"postgresql\" }) | count() > 15",
+        "positive_set": "A1",
+        "accuracy": {
+          "hits": 250,
+          "tp": 150,
+          "fp": 100,
+          "fn": 0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "fp_by_variant": {
+            "A3": 100
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 61.4,
+          "min": 59.8,
+          "max": 67.2,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 250,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "a_childcount",
+        "scenario": "A",
+        "tier": "intrinsic",
+        "desc": "ルートのサーバースパンの直接の子が 16 本以上（演算子ではなく組み込み属性）",
+        "operators": [],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && span.http.route = \"/orders/{id}\" && span:childCount > 15 }",
+        "positive_set": "A1",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 19.7,
+          "min": 18.8,
+          "max": 20.4,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "a_struct",
+        "scenario": "A",
+        "tier": "structural",
+        "desc": "そのルートのサーバースパンの直接の子の DB スパンが 16 本以上",
+        "operators": [
+          ">"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && kind = server && span.http.route = \"/orders/{id}\" } > { resource.lab.run_id = \"<RUN_ID>\" && span.db.system = \"postgresql\" } | count() > 15",
+        "positive_set": "A1",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 59.2,
+          "min": 55.5,
+          "max": 67.8,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_naive",
+        "scenario": "B",
+        "tier": "naive",
+        "desc": "order-api にエラーのスパンがある",
+        "operators": [],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && status = error }",
+        "positive_set": "B1",
+        "accuracy": {
+          "hits": 1032,
+          "tp": 200,
+          "fp": 832,
+          "fn": 0,
+          "precision": 0.1938,
+          "recall": 1.0,
+          "f1": 0.3247,
+          "fp_by_variant": {
+            "B2": 150,
+            "B3": 150,
+            "B4": 150,
+            "C1": 150,
+            "C3": 100,
+            "C4": 100,
+            "N0": 32
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 133.0,
+          "min": 120.3,
+          "max": 171.0,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 1032,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_attr",
+        "scenario": "B",
+        "tier": "attr_strong",
+        "desc": "order-api のサーバースパンと inventory のサーバースパンが、同じトレースでどちらもエラー",
+        "operators": [
+          "&&（スパンセット）"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status = error } && { resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"inventory\" && kind = server && status = error }",
+        "positive_set": "B1",
+        "accuracy": {
+          "hits": 350,
+          "tp": 200,
+          "fp": 150,
+          "fn": 0,
+          "precision": 0.5714,
+          "recall": 1.0,
+          "f1": 0.7273,
+          "fp_by_variant": {
+            "B4": 150
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 65.6,
+          "min": 61.8,
+          "max": 73.7,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 350,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_desc",
+        "scenario": "B",
+        "tier": "structural",
+        "desc": "エラーの order-api サーバースパンの子孫に、エラーの inventory サーバースパン",
+        "operators": [
+          ">>"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status = error } >> { resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"inventory\" && kind = server && status = error }",
+        "positive_set": "B1",
+        "accuracy": {
+          "hits": 350,
+          "tp": 200,
+          "fp": 150,
+          "fn": 0,
+          "precision": 0.5714,
+          "recall": 1.0,
+          "f1": 0.7273,
+          "fp_by_variant": {
+            "B4": 150
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 47.3,
+          "min": 46.5,
+          "max": 50.2,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 350,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_chain",
+        "scenario": "B",
+        "tier": "structural",
+        "desc": "エラーが途切れず、親から子へ 4 段つながっている",
+        "operators": [
+          ">"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status = error } > { resource.lab.run_id = \"<RUN_ID>\" && status = error } > { resource.lab.run_id = \"<RUN_ID>\" && kind = client && status = error } > { resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"inventory\" && kind = server && status = error }",
+        "positive_set": "B1",
+        "accuracy": {
+          "hits": 200,
+          "tp": 200,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 46.0,
+          "min": 44.4,
+          "max": 53.3,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 200,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_neg_a",
+        "scenario": "B",
+        "tier": "negation",
+        "desc": "（否定を試す）エラーの order-api の子孫ではない、エラーの inventory サーバースパン",
+        "operators": [
+          "!>>"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status = error } !>> { resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"inventory\" && kind = server && status = error }",
+        "positive_set": "B2",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 36.0,
+          "min": 34.5,
+          "max": 39.4,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_neg_b",
+        "scenario": "B",
+        "tier": "negation",
+        "desc": "（否定を試す）エラーの inventory の祖先ではない、エラーの order-api サーバースパン（inventory 以外が原因の失敗を探す）",
+        "operators": [
+          "!<<"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"inventory\" && kind = server && status = error } !<< { resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status = error }",
+        "positive_set": "B3",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 38.5,
+          "min": 35.5,
+          "max": 48.1,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_pos_ok",
+        "scenario": "B",
+        "tier": "structural",
+        "desc": "（否定の代わり）成功した order-api の子孫に、エラーの inventory",
+        "operators": [
+          ">>"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status != error } >> { resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"inventory\" && kind = server && status = error }",
+        "positive_set": "B2",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 38.8,
+          "min": 38.2,
+          "max": 45.3,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "b_union",
+        "scenario": "B",
+        "tier": "union",
+        "desc": "（和集合）エラーの order-api サーバースパンと、その子孫のエラースパンをまとめて返す",
+        "operators": [
+          "&>>"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && resource.service.name = \"order-api\" && kind = server && span.http.route = \"/orders\" && status = error } &>> { resource.lab.run_id = \"<RUN_ID>\" && status = error }",
+        "positive_set": "B1",
+        "accuracy": {
+          "hits": 500,
+          "tp": 200,
+          "fp": 300,
+          "fn": 0,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.5714,
+          "fp_by_variant": {
+            "B3": 150,
+            "B4": 150
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 126.2,
+          "min": 115.2,
+          "max": 195.6,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 500,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "c_naive",
+        "scenario": "C",
+        "tier": "naive",
+        "desc": "POST /charge の client スパンが 1 トレースに 3 本以上",
+        "operators": [],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" } | count() > 2",
+        "positive_set": "C1",
+        "accuracy": {
+          "hits": 400,
+          "tp": 150,
+          "fp": 250,
+          "fn": 0,
+          "precision": 0.375,
+          "recall": 1.0,
+          "f1": 0.5455,
+          "fp_by_variant": {
+            "C2": 150,
+            "C3": 100
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 63.7,
+          "min": 60.6,
+          "max": 74.8,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 400,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "c_attr",
+        "scenario": "C",
+        "tier": "attr_strong",
+        "desc": "POST /charge の client スパンのエラーが 1 トレースに 2 本以上",
+        "operators": [],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status = error } | count() >= 2",
+        "positive_set": "C1",
+        "accuracy": {
+          "hits": 250,
+          "tp": 150,
+          "fp": 100,
+          "fn": 0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "fp_by_variant": {
+            "C3": 100
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 49.3,
+          "min": 47.3,
+          "max": 58.7,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 250,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "c_struct",
+        "scenario": "C",
+        "tier": "structural",
+        "desc": "同じ親の下に、エラーの POST /charge が 2 本以上（兄弟）",
+        "operators": [
+          "~"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status = error } ~ { resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status = error }",
+        "positive_set": "C1",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 40.5,
+          "min": 40.4,
+          "max": 42.2,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "c_struct_last",
+        "scenario": "C",
+        "tier": "structural",
+        "desc": "兄弟のエラーが 2 本以上あり、さらに同じ親に成功の呼び出しがある（再試行の成功で終わる形）",
+        "operators": [
+          "~"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status = error } ~ { resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status = error } ~ { resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status != error }",
+        "positive_set": "C1",
+        "accuracy": {
+          "hits": 150,
+          "tp": 150,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fp_by_variant": {},
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 37.7,
+          "min": 36.4,
+          "max": 44.5,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 150,
+          "same_as_with_range": true
+        }
+      },
+      {
+        "id": "c_union",
+        "scenario": "C",
+        "tier": "union",
+        "desc": "（和集合）兄弟のエラーと、その兄弟の呼び出しをまとめて返す",
+        "operators": [
+          "&~"
+        ],
+        "traceql": "{ resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" && status = error } &~ { resource.lab.run_id = \"<RUN_ID>\" && kind = client && name = \"POST /charge\" }",
+        "positive_set": "C1",
+        "accuracy": {
+          "hits": 250,
+          "tp": 150,
+          "fp": 100,
+          "fn": 0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "fp_by_variant": {
+            "C4": 100
+          },
+          "fn_by_variant": {}
+        },
+        "latency_ms": {
+          "median": 54.8,
+          "min": 51.3,
+          "max": 62.8,
+          "runs": 7
+        },
+        "unstable": false,
+        "live_only": {
+          "hits": 250,
+          "same_as_with_range": true
+        }
+      }
+    ],
+    "union_spans": {
+      "b_union": {
+        "traces": 200,
+        "spans_returned_per_trace_min": 5,
+        "spans_returned_per_trace_max": 5
+      },
+      "c_union": {
+        "traces": 150,
+        "spans_returned_per_trace_min": 3,
+        "spans_returned_per_trace_max": 5
+      }
+    },
+    "operators": [
+      {
+        "op": ">>",
+        "meaning": "右の条件に合うスパンのうち、左の条件に合うスパンの子孫であるもの",
+        "used_in": [
+          "b_desc"
+        ]
+      },
+      {
+        "op": ">",
+        "meaning": "右の条件に合うスパンのうち、左の条件に合うスパンの直接の子であるもの（連結できる）",
+        "used_in": [
+          "a_struct",
+          "b_chain"
+        ]
+      },
+      {
+        "op": "~",
+        "meaning": "右の条件に合うスパンのうち、左の条件に合うスパンと同じ親を持つ兄弟であるもの",
+        "used_in": [
+          "c_struct",
+          "c_struct_last"
+        ]
+      },
+      {
+        "op": "!>>",
+        "meaning": "（実験的）右の条件に合うスパンのうち、左の子孫ではないもの",
+        "used_in": [
+          "b_neg_a"
+        ]
+      },
+      {
+        "op": "!<<",
+        "meaning": "（実験的）右の条件に合うスパンのうち、左の祖先ではないもの",
+        "used_in": [
+          "b_neg_b"
+        ]
+      },
+      {
+        "op": "&>>",
+        "meaning": "子孫の関係にある左右のスパンを両方返す（和集合）",
+        "used_in": [
+          "b_union"
+        ]
+      },
+      {
+        "op": "&~",
+        "meaning": "兄弟の関係にある左右のスパンを両方返す（和集合）",
+        "used_in": [
+          "c_union"
+        ]
+      },
+      {
+        "op": "<<  <  &>  &<  &<<  !>  !<  !~",
+        "meaning": "この実験では使っていない。残りの演算子（全 17 種類）",
+        "used_in": []
+      }
+    ],
+    "examples": [
+      {
+        "trace_id": "0e179342ae7a884dd0626a6666087018",
+        "scenario": "A",
+        "variant": "A1",
+        "role": "bug",
+        "span_count": 21,
+        "spans": [
+          {
+            "id": "452255111d34ca95",
+            "parent": null,
+            "name": "GET /orders/{id}",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 46.9
+          },
+          {
+            "id": "03ae3d7d9ae5224f",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "f9dd9c5705695e97",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 4.1,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "60cdaa09623080e2",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 6.2,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "cfb4b438780693cd",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 8.3,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "28cbbf5faadda36d",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 11.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "330060aa5f3581b5",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 13.5,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "7cf5922b38a369b3",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 14.6,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "ece701d113601c44",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 16.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "080a801d567ae7d9",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 18.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "6ca9ac53f2368528",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 20.9,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "9abff53a8f75cf19",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 23.0,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "1691f9531cae56a0",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 26.1,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "555fd98300cd9309",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 29.2,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "71917d4b171ba1b8",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 32.3,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "9dafc659c71164c3",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 33.4,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "ecec6db54afc1e9f",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 36.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "995b929fad3e41aa",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 38.6,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "28c727c33b648e7b",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 40.7,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "898a4d4b249817c6",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 41.8,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "ee407e28fde9fd96",
+            "parent": "452255111d34ca95",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 42.9,
+            "duration_ms": 3.0
+          }
+        ],
+        "hits": {
+          "a_naive": true,
+          "a_attr": true,
+          "a_childcount": true,
+          "a_struct": true,
+          "b_naive": false,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "08a24bae39e31e0002414e8f772edba9",
+        "scenario": "A",
+        "variant": "A3",
+        "role": "decoy",
+        "span_count": 46,
+        "spans": [
+          {
+            "id": "5358ab76443ef216",
+            "parent": null,
+            "name": "GET /dashboard",
+            "service": "bff",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 181.0
+          },
+          {
+            "id": "04a487c8b1befb4e",
+            "parent": "5358ab76443ef216",
+            "name": "GET",
+            "service": "bff",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 20.0
+          },
+          {
+            "id": "01642884ff9699e2",
+            "parent": "04a487c8b1befb4e",
+            "name": "GET /orders/{id}",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 2.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "c15f1136d4e7b0c8",
+            "parent": "01642884ff9699e2",
+            "name": "SELECT order_items",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 3.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "3daec63808b20567",
+            "parent": "5358ab76443ef216",
+            "name": "POST",
+            "service": "bff",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 30.0,
+            "duration_ms": 150.0
+          },
+          {
+            "id": "2aa1acc291606f24",
+            "parent": "3daec63808b20567",
+            "name": "POST /bulk-import",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 31.0,
+            "duration_ms": 85.9
+          },
+          {
+            "id": "4f7cb66bd18e7ff2",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 32.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "a1d1f3fc821b4c3e",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 34.1,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "fdaa375eadfb34f6",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 36.2,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "dba641a756214a8d",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 38.3,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "5ad76e16745b2ac0",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 40.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "9304ac4adf97bd4c",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 42.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "0880fa66361891f2",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 44.6,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "4d29e6604e115a40",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 46.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "65dfa3b58d3abb83",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 48.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "cc0bd58fe12c2367",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 50.9,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "d5a5decc7f4cb34f",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 53.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "5ea4f3467eb46097",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 55.1,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "3ee9fabdd75d6932",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 57.2,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "2648d37e6881b79b",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 59.3,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "c129de6d9b54ea83",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 61.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "b7027d7ea28bd9d2",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 63.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "e4d3011d61c57a3a",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 65.6,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "e8ff44ed8b6f14d7",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 67.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "424537f3ad0ae83e",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 69.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "16d43b677b0785ce",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 71.9,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "884adbc5f78b36bc",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 74.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "212302eb1d34ca2e",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 76.1,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "224eb58a0c7c7722",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 78.2,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "1cef504e61918326",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 80.3,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "2b240e83ea6091b2",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 82.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "984f8645be9052ed",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 84.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "f8184409fea511c5",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 86.6,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "7dc0d2877434b7dd",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 88.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "9041df5226cd64af",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 90.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "9ebbad28fed767b4",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 92.9,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "4a2b515967594a63",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 95.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "17a7d63468203064",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 97.1,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "41414ebbb71828ed",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 99.2,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "25897ae40c15c247",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 101.3,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "dafa74aef056ce99",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 103.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "bf16a277a6a424bf",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 105.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "525c1e25fddb1ba7",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 107.6,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "95283df449acbbf8",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 109.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "a4836d8c30dc9910",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 111.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "4c953b5390cce56c",
+            "parent": "2aa1acc291606f24",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 113.9,
+            "duration_ms": 2.0
+          }
+        ],
+        "hits": {
+          "a_naive": true,
+          "a_attr": true,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": false,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "026dc7c5498d8c254f80127f0c822b4f",
+        "scenario": "B",
+        "variant": "B1",
+        "role": "bug",
+        "span_count": 5,
+        "spans": [
+          {
+            "id": "3478f1c1d91f7d95",
+            "parent": null,
+            "name": "POST /orders",
+            "service": "order-api",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 0.0,
+            "duration_ms": 44.0
+          },
+          {
+            "id": "23e3cc86cf620a7a",
+            "parent": "3478f1c1d91f7d95",
+            "name": "reserve-stock",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "error",
+            "start_ms": 1.0,
+            "duration_ms": 42.0
+          },
+          {
+            "id": "298b2ff8efdbe2c3",
+            "parent": "23e3cc86cf620a7a",
+            "name": "GET /stock",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 2.0,
+            "duration_ms": 40.0
+          },
+          {
+            "id": "acc2d8146b55ac09",
+            "parent": "298b2ff8efdbe2c3",
+            "name": "GET /stock",
+            "service": "inventory",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 3.0,
+            "duration_ms": 32.0
+          },
+          {
+            "id": "ff4be470f261043d",
+            "parent": "acc2d8146b55ac09",
+            "name": "SELECT stock",
+            "service": "inventory",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 4.0,
+            "duration_ms": 30.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": true,
+          "b_desc": true,
+          "b_chain": true,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": true,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "036eb6b9564d49fdb859f58cd0efcc0e",
+        "scenario": "B",
+        "variant": "B4",
+        "role": "decoy",
+        "span_count": 9,
+        "spans": [
+          {
+            "id": "ff19b5e4ef61e557",
+            "parent": null,
+            "name": "POST /orders",
+            "service": "order-api",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 0.0,
+            "duration_ms": 111.0
+          },
+          {
+            "id": "cf5f575355648251",
+            "parent": "ff19b5e4ef61e557",
+            "name": "reserve-stock",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 51.0
+          },
+          {
+            "id": "edb34a1b63cdaffe",
+            "parent": "cf5f575355648251",
+            "name": "GET /stock",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 2.0,
+            "duration_ms": 40.0
+          },
+          {
+            "id": "9559c545dec8de8d",
+            "parent": "edb34a1b63cdaffe",
+            "name": "GET /stock",
+            "service": "inventory",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 3.0,
+            "duration_ms": 32.0
+          },
+          {
+            "id": "a8991ba16df5cad7",
+            "parent": "9559c545dec8de8d",
+            "name": "SELECT stock",
+            "service": "inventory",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 4.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "71579b9e10078e19",
+            "parent": "cf5f575355648251",
+            "name": "use-cached-stock",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 50.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "6cbf4a71890ca462",
+            "parent": "ff19b5e4ef61e557",
+            "name": "POST /payments",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 60.0,
+            "duration_ms": 50.0
+          },
+          {
+            "id": "c18411abba1a8941",
+            "parent": "6cbf4a71890ca462",
+            "name": "POST /payments",
+            "service": "payment",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 61.0,
+            "duration_ms": 22.0
+          },
+          {
+            "id": "ea6e9a958bf1e705",
+            "parent": "c18411abba1a8941",
+            "name": "INSERT payments",
+            "service": "payment",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 62.0,
+            "duration_ms": 20.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": true,
+          "b_desc": true,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": true,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "02632956e71b2b779cf7b9ad789f697e",
+        "scenario": "C",
+        "variant": "C1",
+        "role": "bug",
+        "span_count": 8,
+        "spans": [
+          {
+            "id": "5866c15a7ea8f233",
+            "parent": null,
+            "name": "POST /checkout",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 244.0
+          },
+          {
+            "id": "1461caff4801a244",
+            "parent": "5866c15a7ea8f233",
+            "name": "charge-payment",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 242.0
+          },
+          {
+            "id": "b77b615b9c8c59c5",
+            "parent": "1461caff4801a244",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 2.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "b1662536c3ef1020",
+            "parent": "b77b615b9c8c59c5",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 3.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "da981af50ec1b367",
+            "parent": "1461caff4801a244",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 82.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "a61a77c71850ab5a",
+            "parent": "da981af50ec1b367",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 83.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "db9b07443b31b5e1",
+            "parent": "1461caff4801a244",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 212.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "39ef24c56fce8f3c",
+            "parent": "db9b07443b31b5e1",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 213.0,
+            "duration_ms": 1.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": true,
+          "c_attr": true,
+          "c_struct": true,
+          "c_struct_last": true,
+          "c_union": true
+        }
+      },
+      {
+        "trace_id": "0046155f2e7ea911af3fff424dbaffe7",
+        "scenario": "C",
+        "variant": "C3",
+        "role": "decoy",
+        "span_count": 10,
+        "spans": [
+          {
+            "id": "767e664cbf14b309",
+            "parent": null,
+            "name": "POST /checkout",
+            "service": "order-api",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 0.0,
+            "duration_ms": 114.0
+          },
+          {
+            "id": "2c5924b8c6bfb1d9",
+            "parent": "767e664cbf14b309",
+            "name": "charge-item",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "error",
+            "start_ms": 1.0,
+            "duration_ms": 32.0
+          },
+          {
+            "id": "c7f2ae0cb2ec07ec",
+            "parent": "2c5924b8c6bfb1d9",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 2.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "2b495434047bafa2",
+            "parent": "c7f2ae0cb2ec07ec",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 3.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "de55fb13d03de04a",
+            "parent": "767e664cbf14b309",
+            "name": "charge-item",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "error",
+            "start_ms": 41.0,
+            "duration_ms": 32.0
+          },
+          {
+            "id": "ec52e857207b0f04",
+            "parent": "de55fb13d03de04a",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 42.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "3aa83c4953670011",
+            "parent": "ec52e857207b0f04",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 43.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "c9a44316def71ab0",
+            "parent": "767e664cbf14b309",
+            "name": "charge-item",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 81.0,
+            "duration_ms": 32.0
+          },
+          {
+            "id": "096044ca5ef4f897",
+            "parent": "c9a44316def71ab0",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 82.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "199a0bb7445fc8da",
+            "parent": "096044ca5ef4f897",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 83.0,
+            "duration_ms": 1.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": true,
+          "c_attr": true,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      }
+    ],
+    "examples_other_decoys": [
+      {
+        "trace_id": "07ab78e7ef9463886b330877768f4174",
+        "scenario": "A",
+        "variant": "A2",
+        "role": "decoy",
+        "span_count": 51,
+        "spans": [
+          {
+            "id": "86439dcc4dc7790e",
+            "parent": null,
+            "name": "POST /bulk-import",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 101.9
+          },
+          {
+            "id": "91923e2a411ed71d",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "3cdf06193453f2ee",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 4.1,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "f8792f2735273390",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 7.2,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "2845f21518cd804b",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 10.3,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "9093f882ea7dc7e9",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 11.4,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "761a60093b9ee8cd",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 12.5,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "328651f64ac82289",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 13.6,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "b489a3afe74c59f5",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 16.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "e2bd2b6e28721c84",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 18.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "f839d1418184557b",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 20.9,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "f66012c627bc34ae",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 23.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "cf49c3c1ae96a4bf",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 24.1,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "67957f40fdcc1cdd",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 27.2,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "ca7db07bfdbc1153",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 28.3,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "206bda0eff4aa705",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 29.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "1571a26be80e8116",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 31.5,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "856bd0bb025683ff",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 32.6,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "d848eeb6242434e5",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 35.7,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "2215208a87d9feb6",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 38.8,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "9ced945991a69d38",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 41.9,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "ba5b9e94da698875",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 43.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "0caadb35f12ee9d1",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 44.1,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "69110b6c57eaf862",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 45.2,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "018cb4d91762a7d6",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 47.3,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "f76651b9766953ba",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 48.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "18d09e39621c06a7",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 50.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "8276c6cb6e3938b7",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 52.6,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "d689ae8c5d851bb5",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 55.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "22578f15c69e3925",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 57.8,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "87064adc8695d645",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 58.9,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "a361eb8899e43560",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 61.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "740fbf24c41305f7",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 62.1,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "950a7b7c5dadefe1",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 63.2,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "ba35da914b5589fe",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 64.3,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "3069a16910fc52d9",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 65.4,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "ed3d1109aa05b120",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 67.5,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "f65d150ef0bbc0e6",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 68.6,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "87ea005e3e13617a",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 69.7,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "4f3ec3cf45268c66",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 71.8,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "1c79ea09864dd89a",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 74.9,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "ce65bc46eaef654f",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 78.0,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "941dbc07678a39bd",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 81.1,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "f02468395568b923",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 84.2,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "7f87709e57c02a56",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 87.3,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "81f93269c0edfffe",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 89.4,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "58e3cc734bd33cc6",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 90.5,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "11c14d6e82067446",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 92.6,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "bc15e331a130ca8d",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 93.7,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "ae04feedd82e296c",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 96.8,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "1443c339c67898a7",
+            "parent": "86439dcc4dc7790e",
+            "name": "INSERT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 98.9,
+            "duration_ms": 2.0
+          }
+        ],
+        "hits": {
+          "a_naive": true,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": false,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "01eff539edb61d2149581cd761616f96",
+        "scenario": "A",
+        "variant": "A2b",
+        "role": "decoy",
+        "span_count": 61,
+        "spans": [
+          {
+            "id": "9c365094b99f6ad5",
+            "parent": null,
+            "name": "sync-orders",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 151.0
+          },
+          {
+            "id": "320bcb971ef87898",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "fc78c8b9f5cc74fe",
+            "parent": "320bcb971ef87898",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 2.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "1c062228bc8ea7c3",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 6.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "094e8ff1ee6a6427",
+            "parent": "1c062228bc8ea7c3",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 7.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "5ce6949bfe95a470",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 11.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "047e643b4e57f941",
+            "parent": "5ce6949bfe95a470",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 12.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "cbdae393349fb051",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 16.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "ec35c1c435d221ff",
+            "parent": "cbdae393349fb051",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 17.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "4563d80c7489ac2d",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 21.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "db8b35b8d369f5c4",
+            "parent": "4563d80c7489ac2d",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 22.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "546680d66732e867",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 26.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "97ee34aa68ee157c",
+            "parent": "546680d66732e867",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 27.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "f856e60536e5de74",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 31.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "4ba2147e88c71d4d",
+            "parent": "f856e60536e5de74",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 32.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "d1bae8c270e98568",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 36.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "8ddc966172d61aba",
+            "parent": "d1bae8c270e98568",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 37.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "0e7ed8790d4a47e5",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 41.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "ff4a1b37d613be6d",
+            "parent": "0e7ed8790d4a47e5",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 42.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "8e4ed9c55f3be2d6",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 46.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "1fb62b27c95c483f",
+            "parent": "8e4ed9c55f3be2d6",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 47.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "ab2a1aa97b128707",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 51.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "7f943e0fe38b6560",
+            "parent": "ab2a1aa97b128707",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 52.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "6e69a34d2537a81d",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 56.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "7428d82f0888a7c8",
+            "parent": "6e69a34d2537a81d",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 57.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "e0ce0f44d7ebde41",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 61.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "c1446a5ba1195b01",
+            "parent": "e0ce0f44d7ebde41",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 62.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "e30d09d281dceffc",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 66.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "a1d4ebd430a1be5d",
+            "parent": "e30d09d281dceffc",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 67.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "c161431aae322a82",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 71.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "2b2d411afab2cfe8",
+            "parent": "c161431aae322a82",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 72.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "1be6e6917782ece7",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 76.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "5d343f65c9da0464",
+            "parent": "1be6e6917782ece7",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 77.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "7bb8919a67a6fc5e",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 81.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "7805057d7fdbf62e",
+            "parent": "7bb8919a67a6fc5e",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 82.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "70531254c7570e09",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 86.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "b277185f396e45e3",
+            "parent": "70531254c7570e09",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 87.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "6ad5f3d89986b093",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 91.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "08ad0ff109edca0e",
+            "parent": "6ad5f3d89986b093",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 92.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "9989870d3cd4ea34",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 96.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "0061772b748d9ad9",
+            "parent": "9989870d3cd4ea34",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 97.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "01e8a85d7d7fd656",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 101.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "e1843110ef53391e",
+            "parent": "01e8a85d7d7fd656",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 102.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "5f6c571c463f04fa",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 106.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "5609236b812dfb77",
+            "parent": "5f6c571c463f04fa",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 107.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "65f9a57a85c978fe",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 111.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "4d14a2478b3bb839",
+            "parent": "65f9a57a85c978fe",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 112.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "5d3c88017b75d525",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 116.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "8a90200d2ff95834",
+            "parent": "5d3c88017b75d525",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 117.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "ffaef4bc1aca17d8",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 121.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "e08194778060d7e8",
+            "parent": "ffaef4bc1aca17d8",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 122.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "fa6e68f76c17cc5f",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 126.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "a0e49d3466c83c1f",
+            "parent": "fa6e68f76c17cc5f",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 127.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "6549aa4c1e8054a0",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 131.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "e067e3cc61a9b25c",
+            "parent": "6549aa4c1e8054a0",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 132.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "399de721ee5a2d66",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 136.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "2026cf3f8051e53d",
+            "parent": "399de721ee5a2d66",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 137.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "9652bb4ce9403a02",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 141.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "6a6a7150e160574b",
+            "parent": "9652bb4ce9403a02",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 142.0,
+            "duration_ms": 2.0
+          },
+          {
+            "id": "7c7f7b56ebf7f839",
+            "parent": "9c365094b99f6ad5",
+            "name": "GET",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 146.0,
+            "duration_ms": 4.0
+          },
+          {
+            "id": "ba8221ac6d9bef23",
+            "parent": "7c7f7b56ebf7f839",
+            "name": "SELECT orders",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 147.0,
+            "duration_ms": 2.0
+          }
+        ],
+        "hits": {
+          "a_naive": true,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": false,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "0258667bc7d4abea1ce3b6afbc8cf684",
+        "scenario": "B",
+        "variant": "B2",
+        "role": "decoy",
+        "span_count": 9,
+        "spans": [
+          {
+            "id": "50109a43f2b201f5",
+            "parent": null,
+            "name": "POST /orders",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 111.0
+          },
+          {
+            "id": "ad31c0182c823746",
+            "parent": "50109a43f2b201f5",
+            "name": "reserve-stock",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 51.0
+          },
+          {
+            "id": "81a82813b2ebf34c",
+            "parent": "ad31c0182c823746",
+            "name": "GET /stock",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 2.0,
+            "duration_ms": 40.0
+          },
+          {
+            "id": "3723d6edbc55ff9a",
+            "parent": "81a82813b2ebf34c",
+            "name": "GET /stock",
+            "service": "inventory",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 3.0,
+            "duration_ms": 32.0
+          },
+          {
+            "id": "9e6dda165ec7bb06",
+            "parent": "3723d6edbc55ff9a",
+            "name": "SELECT stock",
+            "service": "inventory",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 4.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "33fca3d2723d2fbb",
+            "parent": "ad31c0182c823746",
+            "name": "use-cached-stock",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 50.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "a7e4177f5a41b5b4",
+            "parent": "50109a43f2b201f5",
+            "name": "POST /payments",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 60.0,
+            "duration_ms": 50.0
+          },
+          {
+            "id": "a3b574b2c734d43d",
+            "parent": "a7e4177f5a41b5b4",
+            "name": "POST /payments",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 61.0,
+            "duration_ms": 22.0
+          },
+          {
+            "id": "6c827f461e320ea9",
+            "parent": "a3b574b2c734d43d",
+            "name": "INSERT payments",
+            "service": "payment",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 62.0,
+            "duration_ms": 20.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": true,
+          "b_neg_b": false,
+          "b_pos_ok": true,
+          "b_union": false,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "01014da358e9c5c085aa4dd7e76ebcf5",
+        "scenario": "B",
+        "variant": "B3",
+        "role": "decoy",
+        "span_count": 2,
+        "spans": [
+          {
+            "id": "a70d2dffc9762013",
+            "parent": null,
+            "name": "POST /orders",
+            "service": "order-api",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 0.0,
+            "duration_ms": 3.0
+          },
+          {
+            "id": "4261b1aaeef6ffcb",
+            "parent": "a70d2dffc9762013",
+            "name": "validate-request",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "error",
+            "start_ms": 1.0,
+            "duration_ms": 1.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": true,
+          "b_pos_ok": false,
+          "b_union": true,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "01b98eccc5031c91bc33a81b23360ec7",
+        "scenario": "C",
+        "variant": "C2",
+        "role": "decoy",
+        "span_count": 8,
+        "spans": [
+          {
+            "id": "6d392bb5c71348d4",
+            "parent": null,
+            "name": "POST /checkout",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 44.2
+          },
+          {
+            "id": "d486a6eb147a664e",
+            "parent": "6d392bb5c71348d4",
+            "name": "charge-payment",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 42.2
+          },
+          {
+            "id": "13e80b0406493540",
+            "parent": "d486a6eb147a664e",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 2.0,
+            "duration_ms": 40.0
+          },
+          {
+            "id": "05b03dd27554fe34",
+            "parent": "13e80b0406493540",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 3.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "3eda912290312a4e",
+            "parent": "d486a6eb147a664e",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 2.1,
+            "duration_ms": 40.0
+          },
+          {
+            "id": "3d68ff3696b87dc1",
+            "parent": "3eda912290312a4e",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 3.1,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "75c78edc5bc29cd4",
+            "parent": "d486a6eb147a664e",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 2.2,
+            "duration_ms": 40.0
+          },
+          {
+            "id": "5ab6df20beacbe03",
+            "parent": "75c78edc5bc29cd4",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 3.2,
+            "duration_ms": 1.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": false,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": true,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": false
+        }
+      },
+      {
+        "trace_id": "0297dbeffcba213b726e53160efab9dc",
+        "scenario": "C",
+        "variant": "C4",
+        "role": "decoy",
+        "span_count": 6,
+        "spans": [
+          {
+            "id": "8da065bd78abcd29",
+            "parent": null,
+            "name": "POST /checkout",
+            "service": "order-api",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 0.0,
+            "duration_ms": 132.0
+          },
+          {
+            "id": "494f29ada1d8db37",
+            "parent": "8da065bd78abcd29",
+            "name": "charge-payment",
+            "service": "order-api",
+            "kind": "internal",
+            "status": "unset",
+            "start_ms": 1.0,
+            "duration_ms": 130.0
+          },
+          {
+            "id": "3af869bd552a36ce",
+            "parent": "494f29ada1d8db37",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "error",
+            "start_ms": 2.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "34ec41a16800ccc7",
+            "parent": "3af869bd552a36ce",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "error",
+            "start_ms": 3.0,
+            "duration_ms": 1.0
+          },
+          {
+            "id": "5406af3b8d412168",
+            "parent": "494f29ada1d8db37",
+            "name": "POST /charge",
+            "service": "order-api",
+            "kind": "client",
+            "status": "unset",
+            "start_ms": 100.0,
+            "duration_ms": 30.0
+          },
+          {
+            "id": "dc2377a1eb53a884",
+            "parent": "5406af3b8d412168",
+            "name": "POST /charge",
+            "service": "payment",
+            "kind": "server",
+            "status": "unset",
+            "start_ms": 101.0,
+            "duration_ms": 1.0
+          }
+        ],
+        "hits": {
+          "a_naive": false,
+          "a_attr": false,
+          "a_childcount": false,
+          "a_struct": false,
+          "b_naive": true,
+          "b_attr": false,
+          "b_desc": false,
+          "b_chain": false,
+          "b_neg_a": false,
+          "b_neg_b": false,
+          "b_pos_ok": false,
+          "b_union": false,
+          "c_naive": false,
+          "c_attr": false,
+          "c_struct": false,
+          "c_struct_last": false,
+          "c_union": true
+        }
+      }
+    ],
+    "visibility_timeline": [
+      {
+        "age_sec": 35,
+        "visible": 3100,
+        "oldest_visible_age_sec": 55,
+        "newest_visible_age_sec": 40
+      },
+      {
+        "age_sec": 55,
+        "visible": 3100,
+        "oldest_visible_age_sec": 75,
+        "newest_visible_age_sec": 60
+      },
+      {
+        "age_sec": 76,
+        "visible": 3100,
+        "oldest_visible_age_sec": 96,
+        "newest_visible_age_sec": 81
+      },
+      {
+        "age_sec": 96,
+        "visible": 3100,
+        "oldest_visible_age_sec": 116,
+        "newest_visible_age_sec": 101
+      },
+      {
+        "age_sec": 116,
+        "visible": 3100,
+        "oldest_visible_age_sec": 136,
+        "newest_visible_age_sec": 121
+      },
+      {
+        "age_sec": 137,
+        "visible": 3100,
+        "oldest_visible_age_sec": 157,
+        "newest_visible_age_sec": 142
+      },
+      {
+        "age_sec": 157,
+        "visible": 3100,
+        "oldest_visible_age_sec": 177,
+        "newest_visible_age_sec": 162
+      },
+      {
+        "age_sec": 178,
+        "visible": 3100,
+        "oldest_visible_age_sec": 198,
+        "newest_visible_age_sec": 183
+      },
+      {
+        "age_sec": 198,
+        "visible": 3100,
+        "oldest_visible_age_sec": 218,
+        "newest_visible_age_sec": 203
+      },
+      {
+        "age_sec": 218,
+        "visible": 3100,
+        "oldest_visible_age_sec": 238,
+        "newest_visible_age_sec": 223
+      },
+      {
+        "age_sec": 239,
+        "visible": 3100,
+        "oldest_visible_age_sec": 259,
+        "newest_visible_age_sec": 244
+      },
+      {
+        "age_sec": 259,
+        "visible": 3100,
+        "oldest_visible_age_sec": 279,
+        "newest_visible_age_sec": 264
+      },
+      {
+        "age_sec": 279,
+        "visible": 3100,
+        "oldest_visible_age_sec": 299,
+        "newest_visible_age_sec": 284
+      },
+      {
+        "age_sec": 299,
+        "visible": 3100,
+        "oldest_visible_age_sec": 319,
+        "newest_visible_age_sec": 304
+      },
+      {
+        "age_sec": 320,
+        "visible": 3100,
+        "oldest_visible_age_sec": 340,
+        "newest_visible_age_sec": 325
+      },
+      {
+        "age_sec": 340,
+        "visible": 3100,
+        "oldest_visible_age_sec": 360,
+        "newest_visible_age_sec": 345
+      },
+      {
+        "age_sec": 360,
+        "visible": 3100,
+        "oldest_visible_age_sec": 380,
+        "newest_visible_age_sec": 365
+      },
+      {
+        "age_sec": 381,
+        "visible": 3100,
+        "oldest_visible_age_sec": 401,
+        "newest_visible_age_sec": 386
+      },
+      {
+        "age_sec": 401,
+        "visible": 3100,
+        "oldest_visible_age_sec": 421,
+        "newest_visible_age_sec": 406
+      }
+    ],
+    "backend_check": {
+      "status": "未確認",
+      "note": "ブロックが backend に書かれ、live-store の保持期間を過ぎたあとの確認は verify-backend で行う"
+    }
+  },
+  "checks": [
+    {
+      "name": "送った全トレースが送信直後に検索で見える",
+      "pass": true,
+      "detail": "見えた 3100 / 送信 3100、待ち時間 25.5 秒"
+    },
+    {
+      "name": "筋書き A: 構造演算子の検索（a_struct）が不具合のトレースを漏れなく返す",
+      "pass": true,
+      "detail": "再現率 1.0、適合率 1.0、F1 1.0"
+    },
+    {
+      "name": "筋書き A: 構造演算子の F1（a_struct）が、属性だけの検索の最良以上",
+      "pass": true,
+      "detail": "構造 1.0、属性だけの最良 1.0"
+    },
+    {
+      "name": "筋書き B: 構造演算子の検索（b_chain）が不具合のトレースを漏れなく返す",
+      "pass": true,
+      "detail": "再現率 1.0、適合率 1.0、F1 1.0"
+    },
+    {
+      "name": "筋書き B: 構造演算子の F1（b_chain）が、属性だけの検索の最良以上",
+      "pass": true,
+      "detail": "構造 1.0、属性だけの最良 0.7273"
+    },
+    {
+      "name": "筋書き C: 構造演算子の検索（c_struct）が不具合のトレースを漏れなく返す",
+      "pass": true,
+      "detail": "再現率 1.0、適合率 1.0、F1 1.0"
+    },
+    {
+      "name": "筋書き C: 構造演算子の F1（c_struct）が、属性だけの検索の最良以上",
+      "pass": true,
+      "detail": "構造 1.0、属性だけの最良 0.75"
+    },
+    {
+      "name": "否定演算子（b_neg_a）が、成功した order-api の下の inventory エラー（握りつぶされた失敗）を返す",
+      "pass": true,
+      "detail": "再現率 1.0、適合率 1.0"
+    },
+    {
+      "name": "否定演算子（b_neg_b）が、inventory 以外が原因で失敗した order-api（入力不正）を返す",
+      "pass": true,
+      "detail": "再現率 1.0、適合率 1.0"
+    },
+    {
+      "name": "検索の件数が上限（limit）に当たっていない",
+      "pass": true,
+      "detail": "limit=5000、最大件数 1032"
+    },
+    {
+      "name": "同じクエリの繰り返しで結果が変わらない",
+      "pass": true,
+      "detail": "7 回ずつ実行"
+    },
+    {
+      "name": "送信直後（live-store だけ）と範囲つき検索で結果の集合が同じ",
+      "pass": true,
+      "detail": "違うクエリ: なし"
+    }
+  ],
+  "notes": [
+    "検索結果の traceID は先頭の 0 を省くことがある（16 本に 1 本）。32 桁にそろえて正解と比べる",
+    "span:childCount と書く。childCount だけでは構文エラー",
+    "スパンセットの && のあとに集計を付けるときは括弧が要る: ({a} && {b}) | count() > 15",
+    "構造演算子の結果は右側のスパン。{a} > {b} | count() は、トレース全体で右に合ったスパンの数であり、親ごとの数ではない",
+    "limit の既定は 20、spss の既定は 3。start/end を付けると backend も引く。付けないと直近 15 分の live-store だけ",
+    "過去の時刻（送信の 5 分前から 4 分間）に散らして送ると、時間がたつにつれ検索で見えるトレースが減った（原因は未特定）。時刻は現在にした",
+    "属性だけの最良の検索でも、BFF（A3）、決済の障害（B4）、別々の親（C3）は外せなかった。構造演算子で外せた",
+    "A は span:childCount でも構造演算子と同じ結果（適合率 1.0）。この問いでは構造演算子が必須ではない",
+    "否定演算子（!>> !<<）は公式に実験的。この範囲では正解と一致した。「祖先ではない」は「原因ではない」ではない"
+  ]
+}

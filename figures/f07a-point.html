@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>図 F7 1/4</title>
+<meta name="figure-size" content="1848x2585">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="f07-common.css">
+</head>
+<body>
+<div id="f7"></div>
+<script src="kit/kit.js"></script>
+<script src="f07-common.js"></script>
+<script>
+  (async () => {
+  try {
+    // 数字は results/e06.json から読む（HTML には書かない）
+    const { data } = await Kit.loadFirst(["../results/e06.json"]);
+    const A = data.measurements.app, off = data.measurements.part_a_tenants["e06-off"];
+    if (off.http_status !== 200 || off.query_exemplars_count !== 0) throw new Error("e06-off が想定と違う: http_status=" + off.http_status + " exemplars=" + off.query_exemplars_count);
+  // 題名・副題・枠の位置・次の操作は、ここ 1 か所で変える（crop は撮った画面 1800×1043 の座標）
+  F7.build({
+    facts: [
+      ["グラフの点（exemplar）からトレースを開けたのは ", { b: A.unique_trace_ids_mine + " 本中 " + A.reach_tempo_200 + " 本" }],
+      ["Mimir は、exemplar の上限（", { code: "max_global_exemplars_per_user" }, "）が 0 のテナントでは、200 を返したまま保存しない（送った ", { b: off.sent_datapoints_with_exemplar + " 件" }, " のうち、残ったのは ", { b: off.query_exemplars_count + " 件" }, "）"],
+    ],
+    n: 1,
+    title: "グラフの点が、遅いリクエストのトレースを指している",
+    sub: "ダッシュボードで exemplar の点を押す",
+    img: "shots/f07-1.png",
+    crop: { x: 790, y: 328, w: 330, h: 362 },
+    scale: 2.5,
+    next: "Query with Tempo (team-a)",
+  });
+  } catch (e) { Kit.fail(e); }
+  })();
+</script>
+</body>
+</html>

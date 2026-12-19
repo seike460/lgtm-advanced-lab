@@ -1,0 +1,1010 @@
+{
+  "experiment": "e07",
+  "title": "トレースからログ、トレースからプロファイルへ飛ぶ",
+  "ran_at": "2026-12-19T17:04:19Z",
+  "duration_sec": 273,
+  "versions": {
+    "loki": "3.7.11",
+    "tempo": "3.1.2",
+    "pyroscope": "2.5.1",
+    "grafana": "13.4.0"
+  },
+  "params": {
+    "run_id": "e07-20261219165946",
+    "seed": 20261220,
+    "max_per_fault": 30,
+    "reps": 5,
+    "load_rps": 20,
+    "load_duration": "180s",
+    "requests_total": 3620,
+    "requests_by_fault": {
+      "none": 3494,
+      "n_plus_one": 81,
+      "inventory_error": 8,
+      "slow_inventory": 37
+    },
+    "grafana_shift": "-5m/+10m（画面で実測）",
+    "log_selector_service": "order-api",
+    "profile_type": "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+  },
+  "measurements": {
+    "selected_traces": {
+      "none": 30,
+      "n_plus_one": 30,
+      "slow_inventory": 30,
+      "inventory_error": 8
+    },
+    "traces_found_in_tempo": 98,
+    "traces_lost": 0,
+    "logs": {
+      "grafana_real/grafana_window": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 1.0,
+        "lines_max": 1,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 2582880,
+        "lines_processed_median": 10334,
+        "latency": {
+          "n": 490,
+          "median_ms": 10.07,
+          "p95_ms": 24.8,
+          "min_ms": 9.5,
+          "max_ms": 38.13
+        }
+      },
+      "grafana_real/last_1h": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 1.0,
+        "lines_max": 1,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 2583004,
+        "lines_processed_median": 10335,
+        "latency": {
+          "n": 490,
+          "median_ms": 10.11,
+          "p95_ms": 25.5,
+          "min_ms": 9.46,
+          "max_ms": 35.56
+        }
+      },
+      "grafana_real/last_6h": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 1.0,
+        "lines_max": 1,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 2583004,
+        "lines_processed_median": 10335,
+        "latency": {
+          "n": 490,
+          "median_ms": 10.47,
+          "p95_ms": 28.24,
+          "min_ms": 9.56,
+          "max_ms": 45.92
+        }
+      },
+      "structured_metadata/grafana_window": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 1.0,
+        "lines_max": 1,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 2582880,
+        "lines_processed_median": 10334,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.67,
+          "p95_ms": 23.25,
+          "min_ms": 5.13,
+          "max_ms": 38.36
+        }
+      },
+      "structured_metadata/last_1h": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 1.0,
+        "lines_max": 1,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 2583004,
+        "lines_processed_median": 10335,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.62,
+          "p95_ms": 22.26,
+          "min_ms": 5.16,
+          "max_ms": 45.18
+        }
+      },
+      "structured_metadata/last_6h": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 1.0,
+        "lines_max": 1,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 2583004,
+        "lines_processed_median": 10335,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.98,
+          "p95_ms": 20.11,
+          "min_ms": 5.29,
+          "max_ms": 39.29
+        }
+      },
+      "line_filter/grafana_window": {
+        "traces": 98,
+        "hit_traces": 0,
+        "hit_rate": 0.0,
+        "hit_of_total": "0/98",
+        "lines_median": 0.0,
+        "lines_max": 0,
+        "error_log_included": "0/8",
+        "error_log_rate": 0.0,
+        "bytes_processed_median": 2582880,
+        "lines_processed_median": 10334,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.62,
+          "p95_ms": 20.26,
+          "min_ms": 4.96,
+          "max_ms": 33.93
+        }
+      },
+      "line_filter/last_1h": {
+        "traces": 98,
+        "hit_traces": 0,
+        "hit_rate": 0.0,
+        "hit_of_total": "0/98",
+        "lines_median": 0.0,
+        "lines_max": 0,
+        "error_log_included": "0/8",
+        "error_log_rate": 0.0,
+        "bytes_processed_median": 2583004,
+        "lines_processed_median": 10335,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.52,
+          "p95_ms": 19.93,
+          "min_ms": 5.05,
+          "max_ms": 35.14
+        }
+      },
+      "line_filter/last_6h": {
+        "traces": 98,
+        "hit_traces": 0,
+        "hit_rate": 0.0,
+        "hit_of_total": "0/98",
+        "lines_median": 0.0,
+        "lines_max": 0,
+        "error_log_included": "0/8",
+        "error_log_rate": 0.0,
+        "bytes_processed_median": 2583004,
+        "lines_processed_median": 10335,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.81,
+          "p95_ms": 17.95,
+          "min_ms": 5.18,
+          "max_ms": 30.38
+        }
+      },
+      "all_services_structured_metadata/grafana_window": {
+        "traces": 98,
+        "hit_traces": 98,
+        "hit_rate": 1.0,
+        "hit_of_total": "98/98",
+        "lines_median": 2.0,
+        "lines_max": 3,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 3769281,
+        "lines_processed_median": 15162,
+        "latency": {
+          "n": 490,
+          "median_ms": 7.22,
+          "p95_ms": 20.28,
+          "min_ms": 6.69,
+          "max_ms": 38.92
+        }
+      },
+      "grafana_real_inventory_span/grafana_window": {
+        "traces": 98,
+        "hit_traces": 50,
+        "hit_rate": 0.5102,
+        "hit_of_total": "50/98",
+        "lines_median": 1.0,
+        "lines_max": 2,
+        "error_log_included": "8/8",
+        "error_log_rate": 1.0,
+        "bytes_processed_median": 1199002,
+        "lines_processed_median": 4879,
+        "latency": {
+          "n": 490,
+          "median_ms": 5.54,
+          "p95_ms": 17.39,
+          "min_ms": 5.12,
+          "max_ms": 29.58
+        }
+      },
+      "_cause_logs_by_fault": {
+        "none": {
+          "traces": 30,
+          "with_cause_log": 0,
+          "real_found": 0,
+          "inventory_span_found": 0,
+          "lines_median_all_services": 1.0,
+          "lines_median_entry_form": 1.0,
+          "lines_median_inventory_span_form": 0.0,
+          "entry_form": "{service_name=order-api}（ルートスパンから押した形）",
+          "real_found_of": "0/0",
+          "inventory_span_found_of": "0/0"
+        },
+        "n_plus_one": {
+          "traces": 30,
+          "with_cause_log": 0,
+          "real_found": 0,
+          "inventory_span_found": 0,
+          "lines_median_all_services": 1.0,
+          "lines_median_entry_form": 1.0,
+          "lines_median_inventory_span_form": 0.0,
+          "entry_form": "{service_name=order-api}（ルートスパンから押した形）",
+          "real_found_of": "0/0",
+          "inventory_span_found_of": "0/0"
+        },
+        "slow_inventory": {
+          "traces": 30,
+          "with_cause_log": 30,
+          "real_found": 0,
+          "inventory_span_found": 30,
+          "lines_median_all_services": 3.0,
+          "lines_median_entry_form": 1.0,
+          "lines_median_inventory_span_form": 2.0,
+          "entry_form": "{service_name=order-api}（ルートスパンから押した形）",
+          "real_found_of": "0/30",
+          "inventory_span_found_of": "30/30"
+        },
+        "inventory_error": {
+          "traces": 8,
+          "with_cause_log": 8,
+          "real_found": 0,
+          "inventory_span_found": 8,
+          "lines_median_all_services": 3.0,
+          "lines_median_entry_form": 1.0,
+          "lines_median_inventory_span_form": 2.0,
+          "entry_form": "{service_name=order-api}（ルートスパンから押した形）",
+          "real_found_of": "0/8",
+          "inventory_span_found_of": "8/8"
+        }
+      }
+    },
+    "log_misses_grafana_real_grafana_window": [],
+    "log_misses_line_filter_last_6h": [
+      {
+        "trace_id": "b35d9f32f3494a6631ba4d7ce02fcc75",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "18d38b0eb44feb038067dbe5e96d664b",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "9d55972f9fc0e8215b3b677cfa4f3f6d",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "1ad9a700f6742bdfc341038a2ca214f1",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "546214116f269a6f0677210bb2a2f3a7",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "708aca954ce0f549a797a08e9b3315e6",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "a3dda009a4c3283ac1f55ae6dca9975c",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "559e2f9c15f3f7e0308846d85aaf0530",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "41aca99012f8b8a95426edb757249fc0",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "a5f5dc035f5d5fe17d892f1d2922a47e",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "673eff5bd19aa2aba41e65451e1171a0",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "b2dee083b63b144cfdc40144ee7cb80b",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "03ea8b5ac08a0dbf11d2101e3f8d9fa8",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "b1dd3362e60ac31c988eb5dd971ba7bf",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "2e0af095c12857fbf2bb7d25543e37a0",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "9fb00507df3a884bc2cf6923ba02f2a9",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "06bde53a341c79bc61b75a822fc7cf44",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "d8c544f2cd7a3e83c85ac453f24c1427",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "5a6da6f8d4b6a1680a6027ee1e9ef3fd",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "43c650b7f5ea1a47286bc0eff3247ee4",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "338c7b7f6360b14dfa6d555669830528",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "dcbc701767a5f09251e73b87d945fc3d",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "8abec9606a7c81a3c2e67c09ca0710e6",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "a13e9e27e65284c25abe1536cd6ed1de",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "ee53cd6eb7b0f36cd63bb971bee85a7a",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "4a2f22f2b54b3a06a14c220b4eb2eeb6",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "42706589b6144380c8123d34ffc817c9",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "304634e12ea5633a4a1cc44d632ac848",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "8ec4b8a1ceeba848b5897b875c7802fb",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "13c2e9107799b7e92a0a5c4430f5ba9f",
+        "fault": "none",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "50781b60ffc80858d7544f353d11b4e8",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "236b44e10cb0c260d8237f1aae195c60",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "d8d4de24d96e15f49f0c39775fe87f65",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "4c8d5b46bf0b601be70362d016cf6d27",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "f252404aa729d0a9b710688802653238",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "23e21461476154bbccccd9150e2b5f28",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "0a90b0c9cf5cf4a6700489c04089c3e1",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "0e6f680af3e3742f659ae90ed7acef38",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "51d310dcca0831a9cdf9ae355c7d76a4",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "ccab9c091049293ace851e63a5916fe8",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "11be2ed67ab7201c1684460e8d42a0b7",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "419b234223c0c63bfa374fbca670a90f",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "0f35269c153907cdc68983a6e175b7df",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "2a32cd4f2d3f5f1637f5e4addaed850d",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "e862fb025a00efc0d3dbd639f184cc62",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "0cb8db5673fe8e1a075a8c05b47192bd",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "a1fa95bd72cbacb568acfb11ac9c4ed2",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "542a63c7372f87a9e333d7e9bdcc854c",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "1befa2cd1ae33ff597e43bf47a7fac4b",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "341fffc3afb22ba664d7550a40bcba60",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "1369e2177b9e92ba28f334914e9a33ca",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "f1bcca943854b1a80fda3dd12d3a159e",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "ae31c671fa3f2ec6150f1d3fa5eb95a8",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "014d7a6d3d36d6bf0dd2b548dacf1eaa",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "59603cc8a6deef610bc1bf845c545da1",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "c0d5dd564f49ed85cfc1d4487b6563f6",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "4a84d560d51ba30d4ffd7c50edf8ea10",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "990cb256cf1e70a884b0a34667abf9ad",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "fbf9c76a03f30530e7300ee1060a7436",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "a6760ef05b8cc82834f03e2f41218201",
+        "fault": "n_plus_one",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "adc5d2035cced08e2da22afab51f3a7d",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "3d0e0b224447ba64b0a14468d7f7cc06",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "3ee79344e0a3a2cd497a6c250803b404",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "875826da6d71235e79c1d967db8f7c2d",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "e0d6654a0797a4e57f4bf788e1b2ea3f",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "6670a03a94023c49617f8204725e1191",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "99034010e44f64c4aebbc420a11b4db0",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "699207cd8408ac8715556284dccae46d",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "4734c025f8c41db5f3fbf08546a5eca0",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "53c95b5d8841ba5ad474352ca12a5403",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "c5c9adffb9738e13f86c13ca8a84a868",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "0a2c0230c8fa746f0bb36b1c8e288a48",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "d1d8711a421ca5583347ad8512a11ddd",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "69491fa2f548cf4a33ea55ebf8b98e97",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "22310f69b62fa3cb790ce1e6c582a1d0",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "7b521770637f299869ffe6ef9f9c91e7",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "cbbcf0284754132c1fe88b0ebc392091",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "67ba567e07639a365b77e2dd03fea606",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "7e354670e5db06643f7d94b10c31d9da",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "39a8f5511e13c4207c05896404a3dabc",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "8bd7e283b966a1b1d25e850677853630",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "2038109c000853aeb2231c5c2210144c",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "ef489c168c681adb6fd2072701e5377d",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "1ec64b5a2904555749c85642ce41f9f0",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "8543143e0f52572550d15881f17484d7",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "a8c5672862116ec18198a2ee5d6db33b",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "8eff8cd4d3a3cb25e3bee7a19681ef78",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "c6eb7a124618b164cb19550e04f8851b",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "596bcb135429236e6ff6e2447b86159e",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "783ef5daa4a32afb517d1ae33b19c53d",
+        "fault": "slow_inventory",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "6fe1cf94ad1331b4f966d00dad5221e3",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "8f41078210ac2c5531b599b6518cfa84",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "51e272f0b168dc3df312a1d1d8e593a5",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "693117f621879a217cf6eccf4af43707",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "9a1c08be24a7ce2bfd6bc726001270ed",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "fbb02718f470a625696e986d6df96b47",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "5cf45b28d70a5bce6c66bb0aa9b2d944",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      },
+      {
+        "trace_id": "75a5dbcfe2879bad30865a351f89ad09",
+        "fault": "inventory_error",
+        "condition": "line_filter/last_6h",
+        "reason": "trace_id は structured metadata にだけある。行の本文には入っていないので、行の文字列では引けない（ログ自体は Loki にある）"
+      }
+    ],
+    "profiles": {
+      "latency_pm5m": {
+        "n": 210,
+        "median_ms": 2.25,
+        "p95_ms": 6.87,
+        "min_ms": 1.58,
+        "max_ms": 27.69
+      },
+      "by_fault": {
+        "slow_inventory": {
+          "spans": 30,
+          "bands": {
+            "lt_10ms": {
+              "spans": 0,
+              "hit_pm5m": 0,
+              "hit_exact": 0,
+              "hit_rate_pm5m": null,
+              "median_dur_ms": null,
+              "median_samples": null,
+              "expected_samples_median": null
+            },
+            "10_100ms": {
+              "spans": 0,
+              "hit_pm5m": 0,
+              "hit_exact": 0,
+              "hit_rate_pm5m": null,
+              "median_dur_ms": null,
+              "median_samples": null,
+              "expected_samples_median": null
+            },
+            "ge_100ms": {
+              "spans": 30,
+              "hit_pm5m": 30,
+              "hit_exact": 1,
+              "hit_rate_pm5m": 1.0,
+              "median_dur_ms": 1095.28,
+              "median_samples": 109.5,
+              "expected_samples_median": 109.53
+            }
+          },
+          "hit_rate_pm5m": 1.0,
+          "top_self_is_cause": 30,
+          "top_self_is_cause_rate_of_hits": 1.0,
+          "top_self_functions": {
+            "crypto/internal/fips140/sha256.blockSHA2": 30
+          }
+        },
+        "none": {
+          "spans": 12,
+          "bands": {
+            "lt_10ms": {
+              "spans": 12,
+              "hit_pm5m": 1,
+              "hit_exact": 0,
+              "hit_rate_pm5m": 0.0833,
+              "median_dur_ms": 1.54,
+              "median_samples": 0.0,
+              "expected_samples_median": 0.15
+            },
+            "10_100ms": {
+              "spans": 0,
+              "hit_pm5m": 0,
+              "hit_exact": 0,
+              "hit_rate_pm5m": null,
+              "median_dur_ms": null,
+              "median_samples": null,
+              "expected_samples_median": null
+            },
+            "ge_100ms": {
+              "spans": 0,
+              "hit_pm5m": 0,
+              "hit_exact": 0,
+              "hit_rate_pm5m": null,
+              "median_dur_ms": null,
+              "median_samples": null,
+              "expected_samples_median": null
+            }
+          },
+          "hit_rate_pm5m": 0.0833,
+          "top_self_is_cause": 0,
+          "top_self_is_cause_rate_of_hits": 0.0,
+          "top_self_functions": {
+            "runtime.memclrNoHeapPointers": 1
+          }
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "Grafana が作る実物のクエリ・同じ時間幅（開始 5 分前から終了 10 分後）で、95% 以上のトレースからログが引ける",
+      "pass": true,
+      "detail": "実測 1.0、期待 0.95 以上（structured metadata の trace_id で絞る）"
+    },
+    {
+      "name": "inventory_error のトレースで、Grafana と同じ引き方なら 95% 以上でエラーのログが含まれる",
+      "pass": true,
+      "detail": "実測 8/8、期待 0.95 以上"
+    },
+    {
+      "name": "Grafana と同じ引き方の応答時間の中央値が 1 秒未満（Explore で待てる範囲）",
+      "pass": true,
+      "detail": "実測 10.07 ms"
+    },
+    {
+      "name": "slow_inventory のスパンの過半で、self 最大の関数が recomputeStockChecksum かその配下",
+      "pass": true,
+      "detail": "実測 30/30（プロファイルが返ったスパンのうち 1.0）、期待 0.5 超"
+    },
+    {
+      "name": "slow_inventory のスパンの 90% 以上でプロファイルが返る（遅いスパンは標本が十分入る）",
+      "pass": true,
+      "detail": "実測 1.0、期待 0.9 以上"
+    }
+  ],
+  "notes": [
+    "trace_id は Loki では structured metadata。行の本文には入らないので、行の文字列検索では引けない（line_filter の結果を参照）。",
+    "span profile は span_id（pyroscope.profile.id の値）を spanSelector に渡して引く。CPU の標本は 1 秒に 100 回で、10ms 未満のスパンには標本が入らないことが多い。"
+  ]
+}

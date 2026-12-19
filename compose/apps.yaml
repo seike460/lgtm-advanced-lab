@@ -1,0 +1,91 @@
+# デモアプリ（order-api → inventory → postgres）と負荷発生器。
+# テレメトリは Alloy（OTLP :4318、プロファイル :4041）へ送る。
+# 起動: make up（個別なら docker compose -p lgtm-lab-apps -f compose/apps.yaml --project-directory . up -d --build）
+# 負荷: docker compose -p lgtm-lab-apps -f compose/apps.yaml --project-directory . --profile load run --rm load
+name: lgtm-lab-apps
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://shop:shop@postgres:5432/shop?sslmode=disable
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  PYROSCOPE_SERVER_ADDRESS: http://alloy:4041
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    volumes:
+      - ./apps/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - lgtm-lab-apps-data:/var/lib/postgresql/data
+    mem_limit: 256m
+    networks: [lab]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  inventory:
+    build:
+      context: ./apps
+      args:
+        SVC: inventory
+    environment: *app-env
+    mem_limit: 192m
+    networks: [lab]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  order-api:
+    build:
+      context: ./apps
+      args:
+        SVC: order-api
+    environment:
+      <<: *app-env
+      INVENTORY_URL: http://inventory:8081
+    ports:
+      - "127.0.0.1:18080:8080"
+    mem_limit: 192m
+    networks: [lab]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory:
+        condition: service_started
+    restart: unless-stopped
+
+  load:
+    profiles: [load]
+    build:
+      context: ./load
+    environment:
+      TARGET: http://order-api:8080
+      RATE: ${RATE:-20}
+      DURATION: ${DURATION:-30s}
+      RUN_ID: ${RUN_ID:-run}
+      FAULT_N_PLUS_ONE: ${FAULT_N_PLUS_ONE:-0.03}
+      FAULT_SLOW: ${FAULT_SLOW:-0.02}
+      FAULT_ERROR: ${FAULT_ERROR:-0.01}
+      OUT_DIR: /out
+    volumes:
+      - ./load/out:/out
+    user: "0:0"
+    mem_limit: 128m
+    networks: [lab]
+    depends_on:
+      - order-api
+
+volumes:
+  lgtm-lab-apps-data:
+    name: lgtm-lab-apps-data

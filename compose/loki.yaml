@@ -1,0 +1,40 @@
+# Loki 3.7.11 単体構成。起動例:
+#   make up（個別なら docker compose -p lgtm-lab-loki -f compose/loki.yaml --project-directory . up -d）
+services:
+  loki:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/loki.yaml", "-config.expand-env=false"]
+    ports:
+      - "127.0.0.1:13100:3100"
+    volumes:
+      # 設定はフォルダごとマウントする。ファイル単位でマウントすると、
+      # エディタが作り直したファイル（inode が変わる）がコンテナから見えなくなる。
+      - ./config/loki:/etc/loki:ro
+      - ./config/loki/rules:/loki/rules:ro
+      - lgtm-lab-loki-data:/loki
+    networks: [lab]
+    mem_limit: 1g
+    # 3.7 のイメージには sh も wget もなく、コンテナ内で healthcheck を書けない。
+    # そのため、同じネットワークから /ready を見る小さな見張り役を置く。
+
+  loki-health:
+    image: alpine:3.20
+    command: ["sleep", "infinity"]
+    networks: [lab]
+    mem_limit: 16m
+    depends_on: [loki]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://loki:3100/ready | grep -q ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  lgtm-lab-loki-data:
+    name: lgtm-lab-loki-data
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true

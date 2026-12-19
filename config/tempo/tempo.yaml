@@ -1,0 +1,106 @@
+# Tempo 3.1.2 monolithic（-target=all、Kafka なし、ローカル保存）
+# 参照ドキュメント（v3.1.2 タグ）:
+#   https://grafana.com/docs/tempo/v3.1.x/configuration/
+#   https://grafana.com/docs/tempo/v3.1.x/metrics-from-traces/metrics-queries/configure-traceql-metrics/
+#   https://grafana.com/docs/tempo/v3.1.x/metrics-from-traces/span-metrics/span-metrics-metrics-generator/
+#   https://grafana.com/docs/tempo/v3.1.x/operations/dedicated_columns/
+#   https://grafana.com/docs/tempo/v3.1.x/api_docs/mcp-server/
+#   https://github.com/grafana/tempo/tree/v3.1.2/example/docker-compose/single-binary
+#
+# Tempo 3 の monolithic では distributor が live-store と metrics-generator へ
+# プロセス内で直接書き込む。ingester、compactor、Kafka の設定は不要。
+# live-store が直近のデータを持つので、送信直後でも検索できる。
+# TraceQL metrics も live-store とバックエンドの両方を引くため、local-blocks の設定は要らない。
+
+stream_over_http_enabled: true
+multitenancy_enabled: true
+
+server:
+  http_listen_port: 3200
+  log_level: info
+  # TraceQL metrics は重いので、実験用に少し長めにする
+  http_server_read_timeout: 2m
+  http_server_write_timeout: 2m
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+
+# live-store は空の Kafka トピックを待たない（monolithic では不要）。
+# 起動直後に準備完了にするため待ち時間を短くする
+live_store:
+  readiness_max_wait: 10s
+
+metrics_generator:
+  # 古い時刻のスパンも実験で使うので、既定の 30s から広げる
+  metrics_ingestion_time_range_slack: 10m
+  registry:
+    collection_interval: 15s
+    external_labels:
+      source: tempo
+      cluster: lgtm-lab
+  processor:
+    service_graphs:
+      dimensions: ["http.request.method"]
+    span_metrics:
+      # 次元に追加する属性（resource と span の両方から探される）
+      dimensions:
+        - http.request.method
+        - http.route
+        - http.response.status_code
+        - faas.coldstart
+  storage:
+    path: /var/tempo/generator/wal
+    # X-Scope-OrgID はテナントごとに自動で付く（remote_write_add_org_id_header 既定 true）
+    remote_write:
+      - url: http://mimir:9009/api/v1/push
+        send_exemplars: true
+        send_native_histograms: true
+
+query_frontend:
+  # 3.1 の MCP サーバー。エンドポイントは /api/mcp
+  mcp_server:
+    enabled: true
+  metrics:
+    # 既定は 24h。実験で 7 日前まで引けるようにしておく
+    max_duration: 168h
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+    # ブロック形式は既定（3.1 は vParquet5）のまま。
+    # dedicated attribute columns の例（よく絞り込む属性を専用の列に置く）
+    block:
+      parquet_dedicated_columns:
+        - name: http.route
+          type: string
+          scope: span
+        - name: http.request.method
+          type: string
+          scope: span
+        - name: faas.name
+          type: string
+          scope: resource
+
+overrides:
+  # テナントごとの上書きを読むファイル（定期的に再読み込みされる）
+  per_tenant_override_config: /etc/tempo/overrides.yaml
+  # defaults は全テナント（team-a、team-b、e で始まる実験用テナント）に効く
+  defaults:
+    metrics_generator:
+      processors: ["span-metrics", "service-graphs"]
+      generate_native_histograms: both
+      max_active_series: 20000
+      collection_interval: 15s
+
+usage_report:
+  reporting_enabled: false

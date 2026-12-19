@@ -1,0 +1,31 @@
+# Mimir ruler API に載せる rule group（1 つ分。groups: で包まない）
+# SLO 99.9%（誤差予算 0.001）。時間を 1/12 に縮める: 1h→5m、5m→25s。しきい値は 14.4 倍
+# 参照: https://sre.google/workbook/alerting-on-slos/
+# 参照: https://grafana.com/docs/mimir/v3.2.x/references/http-api/#set-rule-group
+name: e08-slo-burn
+interval: 5s
+rules:
+  # 窓ごとのエラー率（recording rule）
+  - record: slo:error_ratio:rate5m
+    expr: sum(rate(demo_requests_total{code="error",run_id="__RUN_ID__"}[5m])) / sum(rate(demo_requests_total{run_id="__RUN_ID__"}[5m]))
+  - record: slo:error_ratio:rate25s
+    expr: sum(rate(demo_requests_total{code="error",run_id="__RUN_ID__"}[25s])) / sum(rate(demo_requests_total{run_id="__RUN_ID__"}[25s]))
+  - record: slo:error_ratio:rate1m
+    expr: sum(rate(demo_requests_total{code="error",run_id="__RUN_ID__"}[1m])) / sum(rate(demo_requests_total{run_id="__RUN_ID__"}[1m]))
+  - record: slo:burn_rate:rate5m
+    expr: slo:error_ratio:rate5m / 0.001
+  - record: slo:burn_rate:rate25s
+    expr: slo:error_ratio:rate25s / 0.001
+  # 1. 複数ウィンドウ（長い窓と短い窓がともに 14.4 倍超）
+  - alert: BurnMultiWindow
+    expr: slo:burn_rate:rate5m > 14.4 and slo:burn_rate:rate25s > 14.4
+    labels: {severity: page}
+  # 2. 長い窓だけ
+  - alert: BurnLongOnly
+    expr: slo:burn_rate:rate5m > 14.4
+    labels: {severity: page}
+  # 3. 素朴なしきい値（1 分のエラー率が 1% 超の状態が 2 分続く）
+  - alert: NaiveThreshold
+    expr: slo:error_ratio:rate1m > 0.01
+    for: 2m
+    labels: {severity: page}

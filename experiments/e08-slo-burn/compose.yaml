@@ -1,0 +1,27 @@
+# E8 用の合成メトリクス。起動は run.sh が行う（プロジェクト名 lgtm-lab-e08）。
+services:
+  generator:
+    image: python:3.13-alpine
+    command: ["python3", "-u", "/app/generator.py"]
+    environment:
+      # 予定表: 名前:秒:エラー率 をカンマ区切り
+      SCHEDULE: ${E08_SCHEDULE:-normal:300:0.0005,outage:480:0.02,recovery:360:0.0005}
+    volumes:
+      - ./experiments/e08-slo-burn/generator.py:/app/generator.py:ro
+    ports:
+      - "127.0.0.1:13808:8000"
+    networks: [lab]
+    mem_limit: 64m
+  prom:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./experiments/e08-slo-burn/.gen/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks: [lab]
+    mem_limit: 192m
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true

@@ -1,0 +1,16 @@
+# 5 秒ごとに発生器を読み、Mimir（テナント e08-slo）へ remote write する
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  external_labels:
+    run_id: __RUN_ID__
+scrape_configs:
+  - job_name: e08-generator
+    static_configs:
+      - targets: ["generator:8000"]
+remote_write:
+  - url: http://mimir:9009/api/v1/push
+    headers:
+      X-Scope-OrgID: e08-slo
+    queue_config:
+      batch_send_deadline: 1s

@@ -1,0 +1,35 @@
+// OTLP の送り先。どれも X-Scope-OrgID で team-a を名乗る。
+// 参照: https://grafana.com/docs/alloy/v1.23/reference/components/otelcol/otelcol.auth.headers/
+//       https://grafana.com/docs/alloy/v1.23/reference/components/otelcol/otelcol.exporter.otlphttp/
+
+otelcol.auth.headers "team_a" {
+  header {
+    key    = "X-Scope-OrgID"
+    value  = "team-a"
+    action = "insert"
+  }
+}
+
+otelcol.exporter.otlphttp "loki" {
+  client {
+    endpoint = "http://loki:3100/otlp"
+    auth     = otelcol.auth.headers.team_a.handler
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    auth     = otelcol.auth.headers.team_a.handler
+    tls {
+      insecure = true
+    }
+  }
+}
+
+otelcol.exporter.otlphttp "mimir" {
+  client {
+    endpoint = "http://mimir:9009/otlp"
+    auth     = otelcol.auth.headers.team_a.handler
+  }
+}

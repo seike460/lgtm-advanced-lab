@@ -1,0 +1,1529 @@
+{
+  "experiment": "e01",
+  "title": "入れ替わる値（Pod 名）をラベルに置くか、structured metadata に降ろすか",
+  "ran_at": "2026-12-19T16:31:54Z",
+  "duration_sec": 140,
+  "versions": {
+    "loki": "3.7.11"
+  },
+  "params": {
+    "services": 20,
+    "pods_per_service": 100,
+    "lines_per_pod": 100,
+    "lines": 200000,
+    "error_lines": 3890,
+    "span_minutes": 30,
+    "batch_lines": 2000,
+    "otlp_payload_mb": 107,
+    "bad_pods": 10,
+    "bad_pod_error_rate": 0.5,
+    "repeats": 7,
+    "mem_limit": "1g",
+    "max_global_streams_per_user": 5000,
+    "target_service": "svc-05",
+    "target_pod": "svc-05-11208d759-6h4fg",
+    "target_pod_lines": 100
+  },
+  "measurements": {
+    "ingest": {
+      "A": {
+        "seconds": 2.04,
+        "lines_per_sec": 97884
+      },
+      "B": {
+        "seconds": 1.76,
+        "lines_per_sec": 113861
+      }
+    },
+    "before": {
+      "A": {
+        "container_mem_bytes": 37329305,
+        "heap_inuse_bytes": 48291840,
+        "heap_alloc_bytes": 43308512,
+        "memory_streams": 0,
+        "memory_chunks": 0
+      },
+      "B": {
+        "container_mem_bytes": 41156608,
+        "heap_inuse_bytes": 51585024,
+        "heap_alloc_bytes": 46179080,
+        "memory_streams": 0,
+        "memory_chunks": 0
+      }
+    },
+    "after_ingest": {
+      "A": {
+        "container_mem_bytes": 203843174,
+        "heap_inuse_bytes": 185384960,
+        "heap_alloc_bytes": 177014096,
+        "memory_streams": 2000,
+        "memory_chunks": 2000
+      },
+      "B": {
+        "container_mem_bytes": 127401984,
+        "heap_inuse_bytes": 128262144,
+        "heap_alloc_bytes": 121295128,
+        "memory_streams": 20,
+        "memory_chunks": 25
+      }
+    },
+    "after_flush": {
+      "A": {
+        "container_mem_bytes": 210449203,
+        "heap_inuse_bytes": 164798464,
+        "heap_alloc_bytes": 104711760,
+        "memory_streams": 0,
+        "memory_chunks": 0
+      },
+      "B": {
+        "container_mem_bytes": 140823756,
+        "heap_inuse_bytes": 106627072,
+        "heap_alloc_bytes": 97299152,
+        "memory_streams": 0,
+        "memory_chunks": 0
+      }
+    },
+    "streams": {
+      "A": {
+        "series_api": 2000,
+        "metric_memory_streams": 2000,
+        "label_names": [
+          "deployment_environment_name",
+          "k8s_namespace_name",
+          "k8s_pod_name",
+          "service_instance_id",
+          "service_name"
+        ]
+      },
+      "B": {
+        "series_api": 20,
+        "metric_memory_streams": 20,
+        "label_names": [
+          "deployment_environment_name",
+          "k8s_namespace_name",
+          "service_name"
+        ]
+      }
+    },
+    "chunks": {
+      "A": {
+        "chunks_flushed": 2000,
+        "chunks_stored_total": 2000,
+        "chunk_stored_bytes": 6616686,
+        "avg_chunk_stored_bytes": 3308,
+        "chunk_size_hist_count": 2000,
+        "avg_chunk_size_bytes_hist": 3308,
+        "avg_entries_per_chunk": 100.0,
+        "chunks_created_total": 2000
+      },
+      "B": {
+        "chunks_flushed": 25,
+        "chunks_stored_total": 25,
+        "chunk_stored_bytes": 5263277,
+        "avg_chunk_stored_bytes": 210531,
+        "chunk_size_hist_count": 25,
+        "avg_chunk_size_bytes_hist": 210531,
+        "avg_entries_per_chunk": 8000.0,
+        "chunks_created_total": 25
+      }
+    },
+    "queries": {
+      "q1_one_pod": {
+        "query_A": "{service_name=\"svc-05\", k8s_pod_name=\"svc-05-11208d759-6h4fg\"}",
+        "query_B": "{service_name=\"svc-05\"} | k8s_pod_name=\"svc-05-11208d759-6h4fg\"",
+        "A": {
+          "median_ms": 5.9,
+          "min_ms": 4.3,
+          "max_ms": 25.4,
+          "runs": 7,
+          "first_ms": 25.4,
+          "stats": {
+            "total_bytes_processed": 18396,
+            "total_lines_processed": 100,
+            "exec_time_sec": 0.002938,
+            "total_entries_returned": 100,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0,
+            "chunk_decompressed_bytes": 0,
+            "chunk_decompressed_lines": 0,
+            "ingester_chunks_matched": 0
+          },
+          "rejected_with_default_limit": null,
+          "raw_stats": {
+            "summary": {
+              "bytesProcessedPerSecond": 6260959,
+              "linesProcessedPerSecond": 34034,
+              "totalBytesProcessed": 18396,
+              "totalLinesProcessed": 100,
+              "execTime": 0.002938,
+              "queueTime": 0.000163,
+              "subqueries": 0,
+              "totalEntriesReturned": 100,
+              "splits": 2,
+              "shards": 2,
+              "totalPostFilterLines": 100,
+              "totalStructuredMetadataBytesProcessed": 7000
+            },
+            "querier": {
+              "store": {
+                "totalChunksRef": 0,
+                "totalChunksDownloaded": 0,
+                "chunksDownloadTime": 0,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 0,
+                  "decompressedLines": 0,
+                  "compressedBytes": 0,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 0,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 0
+                },
+                "chunkRefsFetchTime": 0,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "querierExecTime": 0.003003
+            },
+            "ingester": {
+              "totalReached": 2,
+              "totalChunksMatched": 0,
+              "totalBatches": 3,
+              "totalLinesSent": 100,
+              "store": {
+                "totalChunksRef": 1,
+                "totalChunksDownloaded": 1,
+                "chunksDownloadTime": 67501,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 18396,
+                  "decompressedLines": 100,
+                  "compressedBytes": 2728,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 100,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 7000
+                },
+                "chunkRefsFetchTime": 78710,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "recvWaitTime": 0.000767
+            },
+            "cache": {
+              "chunk": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "index": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "result": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "statsResult": {
+                "entriesFound": 1,
+                "entriesRequested": 1,
+                "entriesStored": 0,
+                "bytesReceived": 225,
+                "bytesSent": 0,
+                "requests": 1,
+                "downloadTime": 2583,
+                "queryLengthServed": 330000000000
+              },
+              "volumeResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "seriesResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "labelResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "instantMetricResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              }
+            },
+            "index": {
+              "totalChunks": 0,
+              "postFilterChunks": 0,
+              "shardsDuration": 0,
+              "usedBloomFilters": false,
+              "totalStreams": 0,
+              "chunkRefsLookupTime": 0,
+              "bloomFilterTime": 0
+            }
+          },
+          "returned_lines": 100
+        },
+        "B": {
+          "median_ms": 8.9,
+          "min_ms": 8.1,
+          "max_ms": 12.5,
+          "runs": 7,
+          "first_ms": 11.9,
+          "stats": {
+            "total_bytes_processed": 2239473,
+            "total_lines_processed": 10000,
+            "exec_time_sec": 0.006971,
+            "total_entries_returned": 100,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0,
+            "chunk_decompressed_bytes": 0,
+            "chunk_decompressed_lines": 0,
+            "ingester_chunks_matched": 0
+          },
+          "rejected_with_default_limit": null,
+          "raw_stats": {
+            "summary": {
+              "bytesProcessedPerSecond": 321243326,
+              "linesProcessedPerSecond": 1434459,
+              "totalBytesProcessed": 2239473,
+              "totalLinesProcessed": 10000,
+              "execTime": 0.006971,
+              "queueTime": 0.000344,
+              "subqueries": 0,
+              "totalEntriesReturned": 100,
+              "splits": 2,
+              "shards": 2,
+              "totalPostFilterLines": 100,
+              "totalStructuredMetadataBytesProcessed": 1100000
+            },
+            "querier": {
+              "store": {
+                "totalChunksRef": 0,
+                "totalChunksDownloaded": 0,
+                "chunksDownloadTime": 0,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 0,
+                  "decompressedLines": 0,
+                  "compressedBytes": 0,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 0,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 0
+                },
+                "chunkRefsFetchTime": 0,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "querierExecTime": 0.012744
+            },
+            "ingester": {
+              "totalReached": 2,
+              "totalChunksMatched": 0,
+              "totalBatches": 3,
+              "totalLinesSent": 100,
+              "store": {
+                "totalChunksRef": 1,
+                "totalChunksDownloaded": 1,
+                "chunksDownloadTime": 140461,
+                "queryReferencedStructuredMetadata": true,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 2239473,
+                  "decompressedLines": 10000,
+                  "compressedBytes": 259990,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 100,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 1100000
+                },
+                "chunkRefsFetchTime": 62918,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "recvWaitTime": 0.005675
+            },
+            "cache": {
+              "chunk": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "index": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "result": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "statsResult": {
+                "entriesFound": 1,
+                "entriesRequested": 1,
+                "entriesStored": 0,
+                "bytesReceived": 186,
+                "bytesSent": 0,
+                "requests": 1,
+                "downloadTime": 2541,
+                "queryLengthServed": 330000000000
+              },
+              "volumeResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "seriesResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "labelResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "instantMetricResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              }
+            },
+            "index": {
+              "totalChunks": 0,
+              "postFilterChunks": 0,
+              "shardsDuration": 0,
+              "usedBloomFilters": false,
+              "totalStreams": 0,
+              "chunkRefsLookupTime": 0,
+              "bloomFilterTime": 0
+            }
+          },
+          "returned_lines": 100
+        }
+      },
+      "q2_service_errors_5m": {
+        "query_A": "sum(count_over_time({service_name=\"svc-05\"} |= \"level=error\" [5m]))",
+        "query_B": "sum(count_over_time({service_name=\"svc-05\"} |= \"level=error\" [5m]))",
+        "A": {
+          "median_ms": 9.1,
+          "min_ms": 8.4,
+          "max_ms": 17.4,
+          "runs": 7,
+          "first_ms": 17.4,
+          "stats": {
+            "total_bytes_processed": 1839473,
+            "total_lines_processed": 10000,
+            "exec_time_sec": 0.007612401,
+            "total_entries_returned": 1,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0,
+            "chunk_decompressed_bytes": 0,
+            "chunk_decompressed_lines": 0,
+            "ingester_chunks_matched": 0
+          },
+          "rejected_with_default_limit": null,
+          "raw_stats": {
+            "summary": {
+              "bytesProcessedPerSecond": 241641631,
+              "linesProcessedPerSecond": 1313645,
+              "totalBytesProcessed": 1839473,
+              "totalLinesProcessed": 10000,
+              "execTime": 0.007612401,
+              "queueTime": 0.00033492,
+              "subqueries": 0,
+              "totalEntriesReturned": 1,
+              "splits": 2,
+              "shards": 2,
+              "totalPostFilterLines": 10000,
+              "totalStructuredMetadataBytesProcessed": 700000
+            },
+            "querier": {
+              "store": {
+                "totalChunksRef": 0,
+                "totalChunksDownloaded": 0,
+                "chunksDownloadTime": 0,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 0,
+                  "decompressedLines": 0,
+                  "compressedBytes": 0,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 0,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 0
+                },
+                "chunkRefsFetchTime": 0,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "querierExecTime": 0.013994907999999999
+            },
+            "ingester": {
+              "totalReached": 2,
+              "totalChunksMatched": 0,
+              "totalBatches": 3,
+              "totalLinesSent": 206,
+              "store": {
+                "totalChunksRef": 100,
+                "totalChunksDownloaded": 100,
+                "chunksDownloadTime": 667218,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 1839473,
+                  "decompressedLines": 10000,
+                  "compressedBytes": 273691,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 10000,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 700000
+                },
+                "chunkRefsFetchTime": 153211,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "recvWaitTime": 0.0060882539999999995
+            },
+            "cache": {
+              "chunk": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "index": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "result": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "statsResult": {
+                "entriesFound": 1,
+                "entriesRequested": 1,
+                "entriesStored": 0,
+                "bytesReceived": 186,
+                "bytesSent": 0,
+                "requests": 1,
+                "downloadTime": 3208,
+                "queryLengthServed": 300000000000
+              },
+              "volumeResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "seriesResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "labelResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "instantMetricResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              }
+            },
+            "index": {
+              "totalChunks": 0,
+              "postFilterChunks": 0,
+              "shardsDuration": 0,
+              "usedBloomFilters": false,
+              "totalStreams": 0,
+              "chunkRefsLookupTime": 0,
+              "bloomFilterTime": 0
+            }
+          },
+          "sum_of_buckets": 206
+        },
+        "B": {
+          "median_ms": 7.4,
+          "min_ms": 7.0,
+          "max_ms": 9.6,
+          "runs": 7,
+          "first_ms": 9.6,
+          "stats": {
+            "total_bytes_processed": 2239473,
+            "total_lines_processed": 10000,
+            "exec_time_sec": 0.006250131,
+            "total_entries_returned": 1,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0,
+            "chunk_decompressed_bytes": 0,
+            "chunk_decompressed_lines": 0,
+            "ingester_chunks_matched": 0
+          },
+          "rejected_with_default_limit": null,
+          "raw_stats": {
+            "summary": {
+              "bytesProcessedPerSecond": 358308169,
+              "linesProcessedPerSecond": 1599966,
+              "totalBytesProcessed": 2239473,
+              "totalLinesProcessed": 10000,
+              "execTime": 0.006250131,
+              "queueTime": 0.000142252,
+              "subqueries": 0,
+              "totalEntriesReturned": 1,
+              "splits": 2,
+              "shards": 2,
+              "totalPostFilterLines": 10000,
+              "totalStructuredMetadataBytesProcessed": 1100000
+            },
+            "querier": {
+              "store": {
+                "totalChunksRef": 0,
+                "totalChunksDownloaded": 0,
+                "chunksDownloadTime": 0,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 0,
+                  "decompressedLines": 0,
+                  "compressedBytes": 0,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 0,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 0
+                },
+                "chunkRefsFetchTime": 0,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "querierExecTime": 0.011798377
+            },
+            "ingester": {
+              "totalReached": 2,
+              "totalChunksMatched": 0,
+              "totalBatches": 3,
+              "totalLinesSent": 206,
+              "store": {
+                "totalChunksRef": 1,
+                "totalChunksDownloaded": 1,
+                "chunksDownloadTime": 120586,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 2239473,
+                  "decompressedLines": 10000,
+                  "compressedBytes": 259990,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 10000,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 1100000
+                },
+                "chunkRefsFetchTime": 65459,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "recvWaitTime": 0.005327743
+            },
+            "cache": {
+              "chunk": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "index": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "result": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "statsResult": {
+                "entriesFound": 1,
+                "entriesRequested": 1,
+                "entriesStored": 0,
+                "bytesReceived": 186,
+                "bytesSent": 0,
+                "requests": 1,
+                "downloadTime": 2083,
+                "queryLengthServed": 300000000000
+              },
+              "volumeResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "seriesResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "labelResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "instantMetricResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              }
+            },
+            "index": {
+              "totalChunks": 0,
+              "postFilterChunks": 0,
+              "shardsDuration": 0,
+              "usedBloomFilters": false,
+              "totalStreams": 0,
+              "chunkRefsLookupTime": 0,
+              "bloomFilterTime": 0
+            }
+          },
+          "sum_of_buckets": 206
+        }
+      },
+      "q3_top10_pods_errors": {
+        "query_A": "topk(10, sum by (k8s_pod_name) (count_over_time({service_name=~\".+\"} |= \"level=error\" [2400s])))",
+        "query_B": "topk(10, sum by (k8s_pod_name) (count_over_time({service_name=~\".+\"} |= \"level=error\" [2400s])))",
+        "A": {
+          "median_ms": 138.9,
+          "min_ms": 131.4,
+          "max_ms": 196.9,
+          "runs": 7,
+          "first_ms": 196.9,
+          "stats": {
+            "total_bytes_processed": 36786725,
+            "total_lines_processed": 200000,
+            "exec_time_sec": 0.129745924,
+            "total_entries_returned": 10,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0,
+            "chunk_decompressed_bytes": 0,
+            "chunk_decompressed_lines": 0,
+            "ingester_chunks_matched": 0
+          },
+          "rejected_with_default_limit": {
+            "http_status": 400,
+            "body": "maximum number of series (500) reached for a single query; consider reducing query cardinality by adding more specific stream selectors, reducing the time range, or aggregating results with functions like sum(), count() or topk()"
+          },
+          "raw_stats": {
+            "summary": {
+              "bytesProcessedPerSecond": 283528945,
+              "linesProcessedPerSecond": 1541474,
+              "totalBytesProcessed": 36786725,
+              "totalLinesProcessed": 200000,
+              "execTime": 0.129745924,
+              "queueTime": 4.3001e-05,
+              "subqueries": 0,
+              "totalEntriesReturned": 10,
+              "splits": 0,
+              "shards": 1,
+              "totalPostFilterLines": 200000,
+              "totalStructuredMetadataBytesProcessed": 14000000
+            },
+            "querier": {
+              "store": {
+                "totalChunksRef": 0,
+                "totalChunksDownloaded": 0,
+                "chunksDownloadTime": 0,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 0,
+                  "decompressedLines": 0,
+                  "compressedBytes": 0,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 0,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 0
+                },
+                "chunkRefsFetchTime": 0,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "querierExecTime": 0.252357081
+            },
+            "ingester": {
+              "totalReached": 1,
+              "totalChunksMatched": 0,
+              "totalBatches": 9,
+              "totalLinesSent": 3890,
+              "store": {
+                "totalChunksRef": 2000,
+                "totalChunksDownloaded": 2000,
+                "chunksDownloadTime": 7505941,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 36786725,
+                  "decompressedLines": 200000,
+                  "compressedBytes": 5478557,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 200000,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 14000000
+                },
+                "chunkRefsFetchTime": 689510,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "recvWaitTime": 0.121398805
+            },
+            "cache": {
+              "chunk": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "index": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "result": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "statsResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "volumeResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "seriesResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "labelResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "instantMetricResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              }
+            },
+            "index": {
+              "totalChunks": 0,
+              "postFilterChunks": 0,
+              "shardsDuration": 0,
+              "usedBloomFilters": false,
+              "totalStreams": 0,
+              "chunkRefsLookupTime": 0,
+              "bloomFilterTime": 0
+            }
+          },
+          "top10_pods": [
+            "svc-01-806f873dd-p2m48",
+            "svc-06-0b1faed19-8xxtx",
+            "svc-14-d39569b9f-v7l8h",
+            "svc-08-40e5887b5-sqds6",
+            "svc-01-3153d586f-v4gcc",
+            "svc-18-131a3487b-blbth",
+            "svc-19-7660fdf94-vxls2",
+            "svc-05-36ebe5b8d-46c5p",
+            "svc-12-2b0c516bd-55q9r",
+            "svc-13-15a2d3b86-zbnbv"
+          ],
+          "top10_values": [
+            55,
+            55,
+            55,
+            54,
+            51,
+            51,
+            49,
+            48,
+            44,
+            43
+          ]
+        },
+        "B": {
+          "median_ms": 107.2,
+          "min_ms": 105.6,
+          "max_ms": 133.2,
+          "runs": 7,
+          "first_ms": 133.2,
+          "stats": {
+            "total_bytes_processed": 44786725,
+            "total_lines_processed": 200000,
+            "exec_time_sec": 0.109965798,
+            "total_entries_returned": 10,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0,
+            "chunk_decompressed_bytes": 0,
+            "chunk_decompressed_lines": 0,
+            "ingester_chunks_matched": 0
+          },
+          "rejected_with_default_limit": {
+            "http_status": 400,
+            "body": "maximum number of series (500) reached for a single query; consider reducing query cardinality by adding more specific stream selectors, reducing the time range, or aggregating results with functions like sum(), count() or topk()"
+          },
+          "raw_stats": {
+            "summary": {
+              "bytesProcessedPerSecond": 407278679,
+              "linesProcessedPerSecond": 1818747,
+              "totalBytesProcessed": 44786725,
+              "totalLinesProcessed": 200000,
+              "execTime": 0.109965798,
+              "queueTime": 2.3792e-05,
+              "subqueries": 0,
+              "totalEntriesReturned": 10,
+              "splits": 0,
+              "shards": 1,
+              "totalPostFilterLines": 200000,
+              "totalStructuredMetadataBytesProcessed": 22000000
+            },
+            "querier": {
+              "store": {
+                "totalChunksRef": 0,
+                "totalChunksDownloaded": 0,
+                "chunksDownloadTime": 0,
+                "queryReferencedStructuredMetadata": false,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 0,
+                  "decompressedLines": 0,
+                  "compressedBytes": 0,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 0,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 0
+                },
+                "chunkRefsFetchTime": 0,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "querierExecTime": 0.213202253
+            },
+            "ingester": {
+              "totalReached": 1,
+              "totalChunksMatched": 0,
+              "totalBatches": 9,
+              "totalLinesSent": 3890,
+              "store": {
+                "totalChunksRef": 25,
+                "totalChunksDownloaded": 25,
+                "chunksDownloadTime": 657342,
+                "queryReferencedStructuredMetadata": true,
+                "queryUsedV2Engine": false,
+                "chunk": {
+                  "headChunkBytes": 0,
+                  "headChunkLines": 0,
+                  "decompressedBytes": 44786725,
+                  "decompressedLines": 200000,
+                  "compressedBytes": 5194970,
+                  "totalDuplicates": 0,
+                  "postFilterLines": 200000,
+                  "headChunkStructuredMetadataBytes": 0,
+                  "decompressedStructuredMetadataBytes": 22000000
+                },
+                "chunkRefsFetchTime": 54793,
+                "congestionControlLatency": 0,
+                "pipelineWrapperFilteredLines": 0,
+                "dataobj": {
+                  "prePredicateDecompressedRows": 0,
+                  "prePredicateDecompressedBytes": 0,
+                  "prePredicateDecompressedStructuredMetadataBytes": 0,
+                  "postPredicateRows": 0,
+                  "postPredicateDecompressedBytes": 0,
+                  "postPredicateStructuredMetadataBytes": 0,
+                  "postFilterRows": 0,
+                  "pagesScanned": 0,
+                  "pagesDownloaded": 0,
+                  "pagesDownloadedBytes": 0,
+                  "pageBatches": 0,
+                  "totalRowsAvailable": 0,
+                  "totalPageDownloadTime": 0
+                }
+              },
+              "recvWaitTime": 0.101336798
+            },
+            "cache": {
+              "chunk": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "index": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "result": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "statsResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "volumeResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "seriesResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "labelResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              },
+              "instantMetricResult": {
+                "entriesFound": 0,
+                "entriesRequested": 0,
+                "entriesStored": 0,
+                "bytesReceived": 0,
+                "bytesSent": 0,
+                "requests": 0,
+                "downloadTime": 0,
+                "queryLengthServed": 0
+              }
+            },
+            "index": {
+              "totalChunks": 0,
+              "postFilterChunks": 0,
+              "shardsDuration": 0,
+              "usedBloomFilters": false,
+              "totalStreams": 0,
+              "chunkRefsLookupTime": 0,
+              "bloomFilterTime": 0
+            }
+          },
+          "top10_pods": [
+            "svc-01-806f873dd-p2m48",
+            "svc-06-0b1faed19-8xxtx",
+            "svc-14-d39569b9f-v7l8h",
+            "svc-08-40e5887b5-sqds6",
+            "svc-01-3153d586f-v4gcc",
+            "svc-18-131a3487b-blbth",
+            "svc-19-7660fdf94-vxls2",
+            "svc-05-36ebe5b8d-46c5p",
+            "svc-12-2b0c516bd-55q9r",
+            "svc-13-15a2d3b86-zbnbv"
+          ],
+          "top10_values": [
+            55,
+            55,
+            55,
+            54,
+            51,
+            51,
+            49,
+            48,
+            44,
+            43
+          ]
+        }
+      }
+    },
+    "rejections": {
+      "A": {
+        "count": 0,
+        "first": null,
+        "limit_raised": false
+      },
+      "B": {
+        "count": 0,
+        "first": null,
+        "limit_raised": false
+      }
+    },
+    "limit_events": [
+      {
+        "side": "A",
+        "limit": "max_query_series",
+        "raised_to": 5000,
+        "reason": "maximum number of series (500) reached for a single query; consider reducing query cardinality by adding more specific stream selectors, reducing the time range, or aggregating results with functions like sum(), count() or topk()"
+      },
+      {
+        "side": "B",
+        "limit": "max_query_series",
+        "raised_to": 5000,
+        "reason": "maximum number of series (500) reached for a single query; consider reducing query cardinality by adding more specific stream selectors, reducing the time range, or aggregating results with functions like sum(), count() or topk()"
+      }
+    ],
+    "total_lines_by_query": {
+      "A": 200000,
+      "B": 200000
+    }
+  },
+  "checks": [
+    {
+      "name": "A に拒否（429 など）が出ていない、または出た事実を記録した",
+      "pass": true,
+      "detail": "A の拒否 0 件、B の拒否 0 件。既定の上限は 5000、A のストリームは 2000"
+    },
+    {
+      "name": "A のストリーム数が Pod 数（2,000）と一致",
+      "pass": true,
+      "detail": "実測 2000、期待 2000"
+    },
+    {
+      "name": "B のストリーム数がサービス数（20）と一致",
+      "pass": true,
+      "detail": "実測 20、期待 20"
+    },
+    {
+      "name": "A と B に全行が届いた",
+      "pass": true,
+      "detail": "A=200000 B=200000 期待 200000"
+    },
+    {
+      "name": "問い合わせ 1 が Pod の全行を返す（A、B とも）",
+      "pass": true,
+      "detail": "A=100 B=100 期待 100"
+    },
+    {
+      "name": "問い合わせ 2 のエラー数が送った数と一致",
+      "pass": true,
+      "detail": "A=206 B=206 期待 206"
+    },
+    {
+      "name": "問い合わせ 3 の上位 10 件が送った分の上位 10 件と一致",
+      "pass": true,
+      "detail": "A=10 件、B=10 件、期待 [55, 55, 55, 54, 51, 51, 49, 48, 44, 43]（11 位は 8）"
+    },
+    {
+      "name": "A の flush 後にチャンクが取れた",
+      "pass": true,
+      "detail": "chunks_flushed=2000"
+    },
+    {
+      "name": "B の flush 後にチャンクが取れた",
+      "pass": true,
+      "detail": "chunks_flushed=25"
+    }
+  ],
+  "notes": []
+}

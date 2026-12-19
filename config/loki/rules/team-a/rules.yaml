@@ -1,0 +1,7 @@
+# テナント team-a の recording rule の例。結果は Mimir へ remote write される
+groups:
+  - name: lab-loki-sample
+    interval: 10s
+    rules:
+      - record: lab:log_lines:rate1m
+        expr: sum by (service_name) (count_over_time({service_name=~".+"}[1m]))

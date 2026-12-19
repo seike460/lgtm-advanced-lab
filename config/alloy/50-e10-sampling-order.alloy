@@ -1,0 +1,143 @@
+// E10: tail sampling と span metrics の順序を比べる専用の流れ。
+// 既存の受信口（4317、4318）とは別に、OTLP HTTP 4328 で受ける。
+// 参照:
+//   https://grafana.com/docs/alloy/v1.23/reference/components/otelcol/otelcol.connector.spanmetrics/
+//   https://grafana.com/docs/alloy/v1.23/reference/components/otelcol/otelcol.processor.tail_sampling/
+//   https://grafana.com/docs/alloy/v1.23/reference/components/otelcol/otelcol.processor.probabilistic_sampler/
+//
+// 受信口 -> 3 つの流れ
+//   1. 間引く前に集計: spanmetrics -> Mimir（テナント e10-before）
+//   2. 間引いてから集計: tail_sampling -> Tempo（テナント e10-after）。span metrics は Tempo 側で作られる
+//   3. 確率サンプリング: probabilistic_sampler（tracestate に確率を残す）-> Tempo（テナント e10-prob）
+
+otelcol.receiver.otlp "e10" {
+  http {
+    endpoint = "0.0.0.0:4328"
+  }
+
+  output {
+    traces = [
+      otelcol.connector.spanmetrics.e10.input,
+      otelcol.processor.tail_sampling.e10.input,
+      otelcol.processor.probabilistic_sampler.e10.input,
+    ]
+  }
+}
+
+// 流れ 1
+otelcol.connector.spanmetrics "e10" {
+  aggregation_temporality = "CUMULATIVE"
+  metrics_flush_interval  = "15s"
+  namespace               = "traces.span.metrics"
+
+  histogram {
+    unit = "ms"
+    exponential {}
+  }
+
+  dimension {
+    name = "http.route"
+  }
+
+  output {
+    metrics = [otelcol.exporter.otlphttp.e10_mimir_before.input]
+  }
+}
+
+// 流れ 2: エラーは全部、500ms 超は全部、残りは 10%
+otelcol.processor.tail_sampling "e10" {
+  decision_wait = "10s"
+  num_traces    = 50000
+
+  policy {
+    name = "errors"
+    type = "status_code"
+
+    status_code {
+      status_codes = ["ERROR"]
+    }
+  }
+
+  policy {
+    name = "slow"
+    type = "latency"
+
+    latency {
+      threshold_ms = 500
+    }
+  }
+
+  policy {
+    name = "rest-10-percent"
+    type = "probabilistic"
+
+    probabilistic {
+      sampling_percentage = 10
+    }
+  }
+
+  output {
+    traces = [otelcol.exporter.otlp.e10_tempo_after.input]
+  }
+}
+
+// 流れ 3: 10%。proportional は採用した確率を tracestate（ot=th:...）に書く
+otelcol.processor.probabilistic_sampler "e10" {
+  mode                = "proportional"
+  sampling_percentage = 10
+
+  output {
+    traces = [otelcol.exporter.otlp.e10_tempo_prob.input]
+  }
+}
+
+otelcol.auth.headers "e10_before" {
+  header {
+    key    = "X-Scope-OrgID"
+    value  = "e10-before"
+    action = "insert"
+  }
+}
+
+otelcol.auth.headers "e10_after" {
+  header {
+    key    = "X-Scope-OrgID"
+    value  = "e10-after"
+    action = "insert"
+  }
+}
+
+otelcol.auth.headers "e10_prob" {
+  header {
+    key    = "X-Scope-OrgID"
+    value  = "e10-prob"
+    action = "insert"
+  }
+}
+
+otelcol.exporter.otlphttp "e10_mimir_before" {
+  client {
+    endpoint = "http://mimir:9009/otlp"
+    auth     = otelcol.auth.headers.e10_before.handler
+  }
+}
+
+otelcol.exporter.otlp "e10_tempo_after" {
+  client {
+    endpoint = "tempo:4317"
+    auth     = otelcol.auth.headers.e10_after.handler
+    tls {
+      insecure = true
+    }
+  }
+}
+
+otelcol.exporter.otlp "e10_tempo_prob" {
+  client {
+    endpoint = "tempo:4317"
+    auth     = otelcol.auth.headers.e10_prob.handler
+    tls {
+      insecure = true
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "experiment": "e10",
+  "title": "tail sampling と span metrics の順序",
+  "ran_at": "2026-12-19T17:30:43Z",
+  "duration_sec": 341,
+  "versions": {
+    "alloy": "1.23.0",
+    "tempo": "3.1.2",
+    "mimir": "3.2.7"
+  },
+  "params": {
+    "run_id": "172502",
+    "rps": 200,
+    "send_seconds": 240,
+    "seed": 20261220,
+    "error_ratio_target": 0.02,
+    "slow_ratio_target": 0.03,
+    "tail_policies": "error 全部、500ms 超 全部、残り 10%",
+    "prob_sampling_percent": 10
+  },
+  "measurements": {
+    "truth": {
+      "requests": 48000,
+      "rate_rps": 199.99417858379417,
+      "error_ratio": 0.02025,
+      "p50_ms": 81.2244661475926,
+      "p99_ms": 1536.3372030032497,
+      "slow_ratio": 0.030166666666666668,
+      "spans": 201661,
+      "stored_spans_unsampled": 201661
+    },
+    "arms": {
+      "before": {
+        "requests": 48000.0,
+        "rate_rps": 199.99417858379417,
+        "error_ratio": 0.02025,
+        "p50_ms": 81.20032387067539,
+        "p99_ms": 1539.2303343575632,
+        "stored_spans": 201661,
+        "stored_spans_basis": "unsampled_baseline",
+        "rate_rps_ratio_to_truth": 1.0,
+        "rate_rps_rel_error": 0.0,
+        "error_ratio_ratio_to_truth": 1.0,
+        "error_ratio_rel_error": 0.0,
+        "p50_ms_ratio_to_truth": 0.9997027708760395,
+        "p50_ms_rel_error": -0.00029722912396043896,
+        "p99_ms_ratio_to_truth": 1.0018831356479931,
+        "p99_ms_rel_error": 0.0018831356479931329
+      },
+      "after": {
+        "requests": 6979.0,
+        "rate_rps": 29.078320257006236,
+        "error_ratio": 0.13927496776042414,
+        "p50_ms": 93.53723884717125,
+        "p99_ms": 1929.2938770403787,
+        "stored_spans": 29256,
+        "stored_spans_basis": "tempo_count_over_time",
+        "rate_rps_ratio_to_truth": 0.1453958333333333,
+        "rate_rps_rel_error": -0.8546041666666667,
+        "error_ratio_ratio_to_truth": 6.8777761856999575,
+        "error_ratio_rel_error": 5.8777761856999575,
+        "p50_ms_ratio_to_truth": 1.1515894567679297,
+        "p50_ms_rel_error": 0.15158945676792973,
+        "p99_ms_ratio_to_truth": 1.2557750168836457,
+        "p99_ms_rel_error": 0.25577501688364557
+      },
+      "prob": {
+        "requests": 4739.0,
+        "rate_rps": 19.74525858976251,
+        "error_ratio": 0.02004642329605402,
+        "p50_ms": 80.59816609814429,
+        "p99_ms": 1638.7200853409092,
+        "stored_spans": 19898,
+        "stored_spans_basis": "tempo_count_over_time",
+        "rate_rps_ratio_to_truth": 0.09872916666666666,
+        "rate_rps_rel_error": -0.9012708333333334,
+        "error_ratio_ratio_to_truth": 0.9899468294347663,
+        "error_ratio_rel_error": -0.010053170565233669,
+        "p50_ms_ratio_to_truth": 0.9922892685030363,
+        "p50_ms_rel_error": -0.007710731496963697,
+        "p99_ms_ratio_to_truth": 1.0666408924665238,
+        "p99_ms_rel_error": 0.06664089246652384
+      }
+    },
+    "extrapolate": {
+      "without_extrapolate": {
+        "requests": 4739,
+        "errors": 95,
+        "requests_rel_error": -0.9012708333333334
+      },
+      "with_extrapolate": {
+        "requests": 47387.10772047685,
+        "errors": 949.9420201403723,
+        "requests_rel_error": -0.012768589156732256
+      },
+      "note": "確率サンプリング 10%。tracestate の確率を使って Tempo が件数を補正する"
+    },
+    "span_reduction_after": 0.854924849127992,
+    "timing": {
+      "tail_decision_wait_sec": 10,
+      "spanmetrics_flush_sec": 15,
+      "tempo_generator_collection_sec": 15,
+      "first_metric_seen_sec_from_send_start": {
+        "before": 23.39838409423828,
+        "after": 35.65948414802551
+      },
+      "settle_sec_after_send_end": {
+        "before": 10.136282920837402,
+        "after": 16.179353952407837
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "間引く前の集計は、リクエスト数が真の値と 1% 以内で合う",
+      "pass": true,
+      "detail": "相対誤差 0.0"
+    },
+    {
+      "name": "間引く前の集計は、エラー率が真の値と 0.3 ポイント以内で合う",
+      "pass": true,
+      "detail": "0.02025 と 0.02025"
+    },
+    {
+      "name": "間引く前の集計は、p99 が真の値と 10% 以内で合う",
+      "pass": true,
+      "detail": "相対誤差 0.0018831356479931329"
+    },
+    {
+      "name": "間引いてからの集計は、リクエスト数が真の値の半分未満になる",
+      "pass": true,
+      "detail": "倍率 0.1453958333333333"
+    },
+    {
+      "name": "間引いてからの集計は、エラー率が真の値より高く出る",
+      "pass": true,
+      "detail": "0.13927496776042414 と 0.02025"
+    },
+    {
+      "name": "Tempo に残ったスパンが、間引かない場合より少ない",
+      "pass": true,
+      "detail": "29256 と 201661"
+    },
+    {
+      "name": "extrapolate ありの件数が、なしより真の値に近い",
+      "pass": true,
+      "detail": "あり 47387.10772047685、なし 4739、真 48000"
+    }
+  ],
+  "notes": [
+    "rate_rps は、メトリクスの累積カウンタの最終値を送信時間で割った値",
+    "p50 と p99 は、実行全体の累積ネイティブヒストグラムから histogram_quantile で求めた値"
+  ]
+}

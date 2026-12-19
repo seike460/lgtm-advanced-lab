@@ -1,0 +1,538 @@
+{
+  "experiment": "e02",
+  "title": "ログからメトリクスを作る（LogQL のその場計算と recording rule）",
+  "ran_at": "2026-12-19T16:39:59Z",
+  "duration_sec": 483,
+  "versions": {
+    "loki": "3.7.11",
+    "mimir": "3.2.7"
+  },
+  "params": {
+    "run_id": "20261219T163156Z",
+    "tenant": "e02-logs",
+    "routes": 20,
+    "lines_per_sec": 1000,
+    "live_sec": 360,
+    "backfill_sec": 840,
+    "streams": 4,
+    "sent_lines": 1199590,
+    "live_lines": 359989,
+    "rule_interval_sec": 15,
+    "query_step_sec": 15,
+    "repeats": 7,
+    "compare_window_sec": 285,
+    "compare_window_start": 1797697995,
+    "compare_window_end": 1797698280
+  },
+  "measurements": {
+    "rule_remove_sec": 0.0,
+    "rule_listed_sec": 0.0,
+    "rule_first_sample_sec": 24.3,
+    "newest_sample_age_after_send_sec": 4.3,
+    "push_latency_ms": {
+      "median": 4.4,
+      "max": 31.1
+    },
+    "push_failures": [],
+    "comparison": {
+      "requests": {
+        "logql": "sum by (route, run) (count_over_time({service_name=\"e02-api\", run=\"20261219T163156Z\"} | json | __error__=\"\" [1m]))",
+        "promql": "e02:http_requests:count1m{run=\"20261219T163156Z\"}",
+        "logql_range": {
+          "median_ms": 373.1,
+          "min_ms": 350.1,
+          "max_ms": 404.5,
+          "runs": 7,
+          "first_ms": 404.5
+        },
+        "promql_range": {
+          "median_ms": 2.0,
+          "min_ms": 1.9,
+          "max_ms": 4.3,
+          "runs": 7,
+          "first_ms": 4.3
+        },
+        "logql_stats": {
+          "total_bytes_processed": 50188676,
+          "total_lines_processed": 360389,
+          "exec_time_sec": 0.348205957,
+          "chunks_ref": 0,
+          "chunks_downloaded": 0
+        },
+        "same_grid_diff": {
+          "points_a": 400,
+          "points_b": 400,
+          "common_points": 400,
+          "only_in_a": 0,
+          "only_in_b": 0,
+          "max_abs_diff": 246.0,
+          "mean_abs_diff": 38.435,
+          "max_rel_diff": 0.045885,
+          "mean_rel_diff": 0.013554
+        },
+        "speedup_median": 185.3
+      },
+      "p95": {
+        "logql": "quantile_over_time(0.95, {service_name=\"e02-api\", run=\"20261219T163156Z\"} | json | __error__=\"\" | unwrap duration_ms | __error__=\"\" [1m]) by (route, run)",
+        "promql": "e02:http_duration_ms:p95_1m{run=\"20261219T163156Z\"}",
+        "logql_range": {
+          "median_ms": 406.3,
+          "min_ms": 392.0,
+          "max_ms": 414.3,
+          "runs": 7,
+          "first_ms": 398.0
+        },
+        "promql_range": {
+          "median_ms": 3.5,
+          "min_ms": 2.1,
+          "max_ms": 4.3,
+          "runs": 7,
+          "first_ms": 4.3
+        },
+        "logql_stats": {
+          "total_bytes_processed": 50188676,
+          "total_lines_processed": 360389,
+          "exec_time_sec": 0.408663023,
+          "chunks_ref": 0,
+          "chunks_downloaded": 0
+        },
+        "same_grid_diff": {
+          "points_a": 400,
+          "points_b": 400,
+          "common_points": 400,
+          "only_in_a": 0,
+          "only_in_b": 0,
+          "max_abs_diff": 21.31,
+          "mean_abs_diff": 1.8224,
+          "max_rel_diff": 0.072385,
+          "mean_rel_diff": 0.012162
+        },
+        "speedup_median": 117.6
+      },
+      "error_ratio": {
+        "logql": "sum by (route, run) (count_over_time({service_name=\"e02-api\", run=\"20261219T163156Z\"} | json | __error__=\"\" | status >= 500 [1m])) / sum by (route, run) (count_over_time({service_name=\"e02-api\", run=\"20261219T163156Z\"} | json | __error__=\"\" [1m]))",
+        "promql": "e02:http_error_ratio:1m{run=\"20261219T163156Z\"}",
+        "logql_range": {
+          "median_ms": 362.1,
+          "min_ms": 355.3,
+          "max_ms": 375.7,
+          "runs": 7,
+          "first_ms": 367.4
+        },
+        "promql_range": {
+          "median_ms": 2.3,
+          "min_ms": 1.9,
+          "max_ms": 3.2,
+          "runs": 7,
+          "first_ms": 3.2
+        },
+        "logql_stats": {
+          "total_bytes_processed": 100412885,
+          "total_lines_processed": 721032,
+          "exec_time_sec": 0.356720897,
+          "chunks_ref": 0,
+          "chunks_downloaded": 0
+        },
+        "same_grid_diff": {
+          "points_a": 400,
+          "points_b": 400,
+          "common_points": 400,
+          "only_in_a": 0,
+          "only_in_b": 0,
+          "max_abs_diff": 0.009162,
+          "mean_abs_diff": 0.001524,
+          "max_rel_diff": 0.690615,
+          "mean_rel_diff": 0.076323
+        },
+        "speedup_median": 159.5
+      }
+    },
+    "aligned_instant_vs_recorded": {
+      "requests": {
+        "samples_compared_ts": 19,
+        "points_a": 380,
+        "points_b": 380,
+        "common_points": 380,
+        "only_in_a": 0,
+        "only_in_b": 0,
+        "max_abs_diff": 146.0,
+        "mean_abs_diff": 35.797368,
+        "max_rel_diff": 0.01956,
+        "mean_rel_diff": 0.012026,
+        "sample_time_offsets_sec": [
+          6.7
+        ],
+        "recorded_equals_pushed_by_eval_ratio": 1.0
+      },
+      "p95": {
+        "samples_compared_ts": 19,
+        "points_a": 380,
+        "points_b": 380,
+        "common_points": 380,
+        "only_in_a": 0,
+        "only_in_b": 0,
+        "max_abs_diff": 4.385,
+        "mean_abs_diff": 0.296237,
+        "max_rel_diff": 0.030888,
+        "mean_rel_diff": 0.002082,
+        "sample_time_offsets_sec": [
+          6.7
+        ]
+      }
+    },
+    "vs_truth": {
+      "requests": {
+        "recorded_vs_truth_interpolated": {
+          "n": 380,
+          "max_abs": 146.0,
+          "mean_abs": 35.7974,
+          "max_rel": 0.01918,
+          "mean_rel": 0.01188
+        },
+        "logql_instant_vs_truth_interpolated": {
+          "n": 380,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_rel": 0.0,
+          "mean_rel": 0.0
+        },
+        "logql_instant_vs_truth_nearest_rank": {
+          "n": 380,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_rel": 0.0,
+          "mean_rel": 0.0
+        },
+        "recorded_vs_truth_nearest_rank": {
+          "n": 380,
+          "max_abs": 146.0,
+          "mean_abs": 35.7974,
+          "max_rel": 0.01918,
+          "mean_rel": 0.01188
+        }
+      },
+      "p95": {
+        "recorded_vs_truth_interpolated": {
+          "n": 380,
+          "max_abs": 4.385,
+          "mean_abs": 0.2962,
+          "max_rel": 0.02996,
+          "mean_rel": 0.00208
+        },
+        "logql_instant_vs_truth_interpolated": {
+          "n": 380,
+          "max_abs": 0.0,
+          "mean_abs": 0.0,
+          "max_rel": 0.0,
+          "mean_rel": 0.0
+        },
+        "logql_instant_vs_truth_nearest_rank": {
+          "n": 380,
+          "max_abs": 3.12,
+          "mean_abs": 0.1769,
+          "max_rel": 0.02305,
+          "mean_rel": 0.00123
+        },
+        "recorded_vs_truth_nearest_rank": {
+          "n": 380,
+          "max_abs": 3.94,
+          "mean_abs": 0.336,
+          "max_rel": 0.03338,
+          "mean_rel": 0.00233
+        }
+      }
+    },
+    "logql_scaling": [
+      {
+        "minutes": 1,
+        "points": 5,
+        "requests": {
+          "median_ms": 127.6,
+          "min_ms": 124.2,
+          "max_ms": 139.6,
+          "runs": 7,
+          "first_ms": 124.2,
+          "stats": {
+            "total_bytes_processed": 17357076,
+            "total_lines_processed": 124194,
+            "exec_time_sec": 0.132042155,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "p95": {
+          "median_ms": 140.7,
+          "min_ms": 136.6,
+          "max_ms": 148.7,
+          "runs": 7,
+          "first_ms": 136.6,
+          "stats": {
+            "total_bytes_processed": 17357076,
+            "total_lines_processed": 124194,
+            "exec_time_sec": 0.147024233,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "promql_requests": {
+          "median_ms": 1.8,
+          "min_ms": 1.7,
+          "max_ms": 3.3,
+          "runs": 7,
+          "first_ms": 3.3
+        }
+      },
+      {
+        "minutes": 2,
+        "points": 9,
+        "requests": {
+          "median_ms": 186.0,
+          "min_ms": 183.1,
+          "max_ms": 196.5,
+          "runs": 7,
+          "first_ms": 183.3,
+          "stats": {
+            "total_bytes_processed": 26352554,
+            "total_lines_processed": 188547,
+            "exec_time_sec": 0.194462657,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "p95": {
+          "median_ms": 213.2,
+          "min_ms": 205.3,
+          "max_ms": 217.0,
+          "runs": 7,
+          "first_ms": 213.2,
+          "stats": {
+            "total_bytes_processed": 26352554,
+            "total_lines_processed": 188547,
+            "exec_time_sec": 0.213350496,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "promql_requests": {
+          "median_ms": 2.0,
+          "min_ms": 1.8,
+          "max_ms": 2.8,
+          "runs": 7,
+          "first_ms": 2.8
+        }
+      },
+      {
+        "minutes": 5,
+        "points": 21,
+        "requests": {
+          "median_ms": 377.1,
+          "min_ms": 365.5,
+          "max_ms": 390.1,
+          "runs": 7,
+          "first_ms": 377.1,
+          "stats": {
+            "total_bytes_processed": 52275358,
+            "total_lines_processed": 375320,
+            "exec_time_sec": 0.363702497,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "p95": {
+          "median_ms": 415.7,
+          "min_ms": 411.3,
+          "max_ms": 430.8,
+          "runs": 7,
+          "first_ms": 415.7,
+          "stats": {
+            "total_bytes_processed": 52275358,
+            "total_lines_processed": 375320,
+            "exec_time_sec": 0.42438509,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "promql_requests": {
+          "median_ms": 3.8,
+          "min_ms": 2.6,
+          "max_ms": 4.6,
+          "runs": 7,
+          "first_ms": 4.6
+        }
+      },
+      {
+        "minutes": 10,
+        "points": 41,
+        "requests": {
+          "median_ms": 697.6,
+          "min_ms": 679.3,
+          "max_ms": 726.4,
+          "runs": 7,
+          "first_ms": 697.6,
+          "stats": {
+            "total_bytes_processed": 94451397,
+            "total_lines_processed": 677711,
+            "exec_time_sec": 0.692918494,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "p95": {
+          "median_ms": 765.1,
+          "min_ms": 763.2,
+          "max_ms": 785.5,
+          "runs": 7,
+          "first_ms": 764.2,
+          "stats": {
+            "total_bytes_processed": 94451397,
+            "total_lines_processed": 677711,
+            "exec_time_sec": 0.763177941,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "promql_requests": {
+          "median_ms": 1.9,
+          "min_ms": 1.8,
+          "max_ms": 3.2,
+          "runs": 7,
+          "first_ms": 3.2
+        }
+      },
+      {
+        "minutes": 15,
+        "points": 61,
+        "requests": {
+          "median_ms": 1022.3,
+          "min_ms": 994.3,
+          "max_ms": 1099.6,
+          "runs": 7,
+          "first_ms": 1009.9,
+          "stats": {
+            "total_bytes_processed": 134394719,
+            "total_lines_processed": 963533,
+            "exec_time_sec": 1.097197596,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "p95": {
+          "median_ms": 1108.2,
+          "min_ms": 1089.8,
+          "max_ms": 1142.6,
+          "runs": 7,
+          "first_ms": 1142.6,
+          "stats": {
+            "total_bytes_processed": 134394719,
+            "total_lines_processed": 963533,
+            "exec_time_sec": 1.087730671,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "promql_requests": {
+          "median_ms": 2.3,
+          "min_ms": 1.9,
+          "max_ms": 5.8,
+          "runs": 7,
+          "first_ms": 5.8
+        }
+      },
+      {
+        "minutes": 19,
+        "points": 77,
+        "requests": {
+          "median_ms": 1232.4,
+          "min_ms": 1210.8,
+          "max_ms": 1253.3,
+          "runs": 7,
+          "first_ms": 1223.7,
+          "stats": {
+            "total_bytes_processed": 165881162,
+            "total_lines_processed": 1188832,
+            "exec_time_sec": 1.213785189,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "p95": {
+          "median_ms": 1355.9,
+          "min_ms": 1349.0,
+          "max_ms": 1380.8,
+          "runs": 7,
+          "first_ms": 1355.9,
+          "stats": {
+            "total_bytes_processed": 165881162,
+            "total_lines_processed": 1188832,
+            "exec_time_sec": 1.378579546,
+            "chunks_ref": 0,
+            "chunks_downloaded": 0
+          }
+        },
+        "promql_requests": {
+          "median_ms": 2.2,
+          "min_ms": 1.8,
+          "max_ms": 3.8,
+          "runs": 7,
+          "first_ms": 3.8
+        }
+      }
+    ],
+    "mimir_series": {
+      "e02:http_duration_ms:p95_1m": 20,
+      "e02:http_error_ratio:1m": 20,
+      "e02:http_errors:count1m": 20,
+      "e02:http_requests:count1m": 20
+    },
+    "mimir_series_total": 80
+  },
+  "checks": [
+    {
+      "name": "rule が ruler に反映され、Mimir に系列が届いた",
+      "pass": true,
+      "detail": "反映 0.0 秒、最初の点 24.3 秒"
+    },
+    {
+      "name": "毎秒 1,000 行前後を 6 分間送れた",
+      "pass": true,
+      "detail": "1000 行/秒、360 秒、push の失敗 0 件"
+    },
+    {
+      "name": "Mimir の系列数が route 数（20）× rule の数と一致",
+      "pass": true,
+      "detail": "系列数 {'e02:http_duration_ms:p95_1m': 20, 'e02:http_error_ratio:1m': 20, 'e02:http_errors:count1m': 20, 'e02:http_requests:count1m': 20}（error_ratio は誤りのない route の系列が出ないため 20 以下）"
+    },
+    {
+      "name": "送信後に計算した LogQL の件数が、送った行数と全点で一致",
+      "pass": true,
+      "detail": "n=380、最大の差 0.0"
+    },
+    {
+      "name": "Mimir に記録された件数が、評価の時点で未送信の行（直近 1 秒未満）を除いた値と 90% 以上の点で一致",
+      "pass": true,
+      "detail": "一致 1.0。記録値と LogQL の件数の差は平均 0.012026、最大 0.01956（相対）"
+    },
+    {
+      "name": "時刻をそろえた p95 の差の平均が、値の 1% 以内",
+      "pass": true,
+      "detail": "平均の相対差 0.002082、最大の絶対差 4.385 ms"
+    },
+    {
+      "name": "LogQL の p95 が、送った値の p95（線形補間）と 1% 以内で一致",
+      "pass": true,
+      "detail": "平均の相対差 0.0、最大の絶対差 0.0 ms（n=380）"
+    },
+    {
+      "name": "(a) と (b) の比較に使った点が十分にある",
+      "pass": true,
+      "detail": "共通の点 400"
+    }
+  ],
+  "notes": [
+    "rule を置いてから ruler の API に出るまで 0.0 秒（API は保存先のファイルを読むだけで、評価の開始を意味しない）、Mimir に最初の点が出るまで 24.3 秒かかった。ruler の poll_interval は 10 秒、group の interval は 15 秒。",
+    "rule を外してから ruler が手放すまで 0.0 秒かかった。",
+    "送信が終わった直後の時点で、Mimir の最新の点は 4.3 秒前のものだった（評価の間隔は 15 秒）。",
+    "同じ格子（15 秒刻み）で range query を比べると、Mimir 側は直前の評価の値を拾うため、件数は平均 0.013554 の相対差（最大 0.045885）でずれた。",
+    "error_ratio の系列は 20 本。エラーが 0 件の route は、分子の系列が無く割り算の結果から消える。"
+  ]
+}

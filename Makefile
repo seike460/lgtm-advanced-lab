@@ -1,0 +1,35 @@
+# 入口。中身は scripts/ を呼ぶだけ。docker の接続先は DOCKER_CONTEXT 環境変数で選ぶ。
+.PHONY: help up down smoke experiments figures e01 e02 e03 e04 e05 e06 e07 e08 e09 e10 preview
+.DEFAULT_GOAL := help
+
+help: ## このヘルプを出す
+	@echo "make up           ネットワークを作り、7 つの部品を起動して ready を待つ"
+	@echo "make smoke        smoke/*.sh を順に実行する"
+	@echo "make experiments  E1〜E10 を 1 本ずつ直列で流す（E9 の前に Mimir を作り直す）"
+	@echo "make e03          1 本だけ流す（e01〜e10）"
+	@echo "make figures      results/ と data/ から全部の図を描き直す"
+	@echo "make preview      article/qiita.md を Qiita 風の HTML にする（tmp/preview/index.html）"
+	@echo "make down         7 つのプロジェクトをボリュームごと消す"
+	@echo "図の配信コンテナ（lgtm-lab-figures）は make down では止めない。止めるなら bash figures/render.sh --stop"
+	@echo "E12（Lambda）は AWS と Grafana Cloud が要るため含みません。手順は experiments/e12-lambda/README.md"
+
+up:
+	@bash scripts/up.sh
+
+down:
+	@bash scripts/down.sh
+
+smoke:
+	@bash scripts/smoke.sh
+
+experiments:
+	@bash scripts/experiments.sh
+
+e01 e02 e03 e04 e05 e06 e07 e08 e09 e10:
+	@bash scripts/experiments.sh $@
+
+figures:
+	@bash figures/render.sh
+
+preview:
+	@python3 scripts/preview.py

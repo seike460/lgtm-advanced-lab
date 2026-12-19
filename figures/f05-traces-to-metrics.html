@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="figure-size" content="800x520">
+<title>F5 トレースからメトリクス</title>
+<link rel="stylesheet" href="kit/kit.css">
+<style>#figure { height: 520px; } #figure .f-foot { font-size: 12px; }</style>
+</head>
+<body>
+<div id="figure"></div>
+<script src="kit/kit.js"></script>
+<script>
+// F5 トレースからメトリクスを作る 3 つの方法。3 行 × 3 列の横棒と、下の帯に 2 つの事実。
+// 数字はすべて results/e03.json と results/e04.json から読む。
+(async () => {
+  try {
+    const e3 = (await Kit.loadFirst(["../results/e03.json"])).data;
+    const e4 = (await Kit.loadFirst(["../results/e04.json"])).data;
+    const M = e3.measurements, Me = M.methods, D = e4.measurements;
+    const C = Kit.css, F = Kit.fmt;
+    const ratio = Math.round(Me.classic.series / Me.native.series);
+    const nErr = Me.native.quantile_error.p99;
+    const title1 = `native histogram なら、系列は ${ratio} 分の 1。`;
+    const title2 = nErr < 0.01 ? "p99 の誤差も 1% 未満に収まる" : `p99 の誤差は ${(nErr * 100).toFixed(1)}%`;
+    const dim = D.span_metrics_with_dimensions;
+    const f = Kit.frame({
+      title: title1 + title2,
+      sub: `同じ ${F.int(M.spans_sent)} スパンから p99 を出す 3 つの方法を、送った値と比べた`,
+      foot: `測定: Tempo ${e3.versions.tempo} → Mimir ${e3.versions.mimir}。毎秒 ${M.send_rate_per_sec} スパンを ${M.send_seconds} 秒。results/e03.json、e04.json`,
+    });
+    const tEl = f.el.querySelector(".f-title");
+    tEl.textContent = "";
+    tEl.append(title1, document.createElement("br"), title2);
+    const { svg: s, w, h } = f, g = Kit.add(s, "g");
+    const labelW = 150, gap = 10, colW = (w - labelW - gap * 2) / 3;
+    const headH = 40, bandH = 150, rowH = (h - headH - bandH) / 3;
+    const ink = C("--ink"), neutral = C("--neutral"), connect = C("--connect");
+    const fs = (px) => `font-size:${px}px;`;
+    const rows = [
+      { k: "classic", name: "classic histogram", d: "Tempo の span metrics" },
+      { k: "native", name: "native histogram", d: "Tempo の span metrics" },
+      { k: "traceql", name: "TraceQL metrics", d: "問い合わせのたびに計算" },
+    ];
+    const cols = [
+      { name: "p99 の誤差", v: (m) => m.quantile_error.p99 * 100, f: (v) => v.toFixed(1) + "%" },
+      { name: "Mimir に増える系列", v: (m) => m.series, f: (v) => (v === 0 ? "0（作らない）" : F.int(v)) },
+      { name: "問い合わせの応答（中央値）", v: (m) => m.query_ms.median, f: (v) => v.toFixed(1) + " ms" },
+    ];
+    cols.forEach((c, ci) => {
+      const x0 = labelW + ci * (colW + gap), barMax = colW - 112;
+      const max = Math.max(...rows.map((r) => c.v(Me[r.k])));
+      const scl = Kit.linear(0, max, 0, barMax);
+      Kit.text(g, x0, 14, c.name, { cls: "t-b", style: fs(14) });
+      Kit.line(g, x0, headH - 2, x0 + colW - 4, headH - 2, { stroke: C("--grid") });
+      rows.forEach((r, ri) => {
+        const v = c.v(Me[r.k]), cy = headH + ri * rowH + rowH / 2, nat = r.k === "native";
+        Kit.hbar(g, x0, cy - 10, scl(v), 20, nat ? connect : neutral);
+        Kit.text(g, x0 + scl(v) + 8, cy, c.f(v), { cls: "t-b", style: fs(v === 0 ? 14 : 18) });
+      });
+      Kit.line(g, x0, headH, x0, headH + rowH * 3, { stroke: C("--axis") });
+    });
+    rows.forEach((r, ri) => {
+      const cy = headH + ri * rowH + rowH / 2, nat = r.k === "native";
+      Kit.text(g, 0, cy - 9, r.name, { cls: "t-b", style: fs(14), fill: nat ? connect : undefined });
+      Kit.text(g, 0, cy + 10, r.d, { cls: "t-2", style: fs(12) });
+      if (ri > 0) Kit.line(g, 0, headH + ri * rowH, w, headH + ri * rowH, { stroke: C("--grid") });
+    });
+
+    // 下の帯: 2 つの事実を左右に並べる
+    const by = headH + rowH * 3 + 10, half = w / 2;
+    Kit.line(g, 0, by, w, by, { stroke: C("--axis") });
+    Kit.line(g, half, by + 12, half, by + bandH - 8, { stroke: C("--grid") });
+    const panel = (x, head, note, aLab, aVal, aFrac, bLab, bVal, bColor, small) => {
+      Kit.text(g, x, by + 18, head, { cls: "t-b", style: fs(14) });
+      Kit.text(g, x, by + 44, note, { cls: "t-b", style: fs(17) });
+      const bs = Kit.linear(0, 1, 0, 150);
+      [[aLab, aVal, aFrac, neutral], [bLab, bVal, 1, bColor]].forEach(([lab, val, frac, col], i) => {
+        const y = by + 78 + i * 30;
+        Kit.text(g, x, y, lab, { cls: "t-2", style: fs(12) });
+        Kit.hbar(g, x + 64, y - 8, bs(frac), 16, col);
+        Kit.text(g, x + 64 + 158, y, val, { cls: "t-b", style: fs(16) });
+      });
+      if (small) Kit.text(g, x, by + 134, small, { cls: "t-2", style: fs(12) });
+    };
+    const guard = C("--guard");
+    panel(0, "属性を 2 つ足すと、classic の系列が増える",
+      `${F.int(dim.series_without_extra_dims_classic)} → ${F.int(dim.series)}（${dim.growth_factor.toFixed(0)} 倍）`,
+      "足す前", F.int(dim.series_without_extra_dims_classic), dim.series_without_extra_dims_classic / dim.series,
+      "足した後", F.int(dim.series), guard);
+    const bm = D.traceql_bucket_model, tq = D.methods.traceql;
+    if (Math.abs(bm.relative_difference_from_actual.p99) > 0.001) throw new Error("バケット計算が実測と一致しません: " + bm.relative_difference_from_actual.p99);
+    const tms = D.truth_seconds.all.p99 * 1000, qms = tq.quantile_seconds.p99 * 1000;
+    panel(half + 16, "TraceQL の p99 は、2 の冪のバケットで決まる",
+      `${F.int(tms)} ms → ${F.int(qms)} ms（+${(tq.quantile_error.p99 * 100).toFixed(1)}%）`,
+      "送った値", F.int(tms) + " ms", tms / qms,
+      "TraceQL", F.int(qms) + " ms", guard,
+      "2 の冪に切り上げて数え、あいだを対数で補間した値と一致");
+    Kit.done();
+  } catch (e) { Kit.fail(e); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>図 F7 4/4</title>
+<meta name="figure-size" content="1848x2235">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="f07-common.css">
+</head>
+<body>
+<div id="f7"></div>
+<script src="kit/kit.js"></script>
+<script src="f07-common.js"></script>
+<script>
+  (async () => {
+  try {
+    // 数字は results/e07.json から読む（HTML には書かない）
+    const { data } = await Kit.loadFirst(["../results/e07.json"]);
+    const B = data.measurements.profiles.by_fault, slow = B.slow_inventory.bands.ge_100ms, fast = B.none.bands.lt_10ms;
+  // 題名・副題・枠の位置・次の操作は、ここ 1 か所で変える（crop は撮った画面 1800×1043 の座標）
+  F7.build({
+    facts: [
+      ["100ms 以上の遅いスパンは ", { b: slow.spans + " 本中 " + slow.hit_pm5m + " 本" }, " でプロファイルが引けた。10ms 未満のスパンは ", { b: fast.spans + " 本中 " + fast.hit_pm5m + " 本" }],
+      ["CPU の標本は 1 秒に 100 回。短いスパンには標本がほとんど入らない"],
+    ],
+    n: 4,
+    title: "同じスパンのプロファイルで、遅い関数の名前が読める",
+    sub: "スパンの Links から Profiles for this span を選び、Expand group で開く",
+    img: "shots/f07-4.png",
+    crop: { x: 1082, y: 415, w: 692, h: 250 },
+    scale: 2.5,
+    next: null,
+  });
+  } catch (e) { Kit.fail(e); }
+  })();
+</script>
+</body>
+</html>

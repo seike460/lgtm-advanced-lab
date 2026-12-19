@@ -1,0 +1,20 @@
+// プロファイルの受け口。受けたものをテナント team-a で Pyroscope へ送る。
+// 参照: https://grafana.com/docs/alloy/v1.23/reference/components/pyroscope/pyroscope.receive_http/
+//       https://grafana.com/docs/alloy/v1.23/reference/components/pyroscope/pyroscope.write/
+
+pyroscope.receive_http "default" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 4041
+  }
+  forward_to = [pyroscope.write.team_a.receiver]
+}
+
+pyroscope.write "team_a" {
+  endpoint {
+    url = "http://pyroscope:4040"
+    headers = {
+      "X-Scope-OrgID" = "team-a",
+    }
+  }
+}

@@ -1,0 +1,164 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: lgtm-advanced-lab E12 - Lambda から OTLP で送る 4 構成の比較（V0〜V3）
+# 参照:
+#  - https://github.com/open-telemetry/opentelemetry-lambda (layer-collector/0.25.0, layer-python/0.23.0)
+#  - https://docs.aws.amazon.com/lambda/latest/dg/runtimes-modify.html (AWS_LAMBDA_EXEC_WRAPPER)
+
+Parameters:
+  Backend:
+    Type: String
+    AllowedValues: [debug, grafana-cloud]
+    Default: debug
+  RunId:
+    Type: String
+  HandlerCode:
+    Type: String
+  CollectorConfigV2:
+    Type: String
+  CollectorConfigV3:
+    Type: String
+  PythonLayerArn:
+    Type: String
+    Default: arn:aws:lambda:ap-northeast-1:184161586896:layer:opentelemetry-python-0_23_0:1
+  CollectorLayerArn:
+    Type: String
+    Default: arn:aws:lambda:ap-northeast-1:184161586896:layer:opentelemetry-collector-arm64-0_25_0:1
+  OtlpEndpoint:
+    Type: String
+    Default: ""
+  OtlpInstanceId:
+    Type: String
+    Default: ""
+  OtlpToken:
+    Type: String
+    NoEcho: true
+    Default: ""
+
+Conditions:
+  IsGc: !Equals [!Ref Backend, grafana-cloud]
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  LogV0: {Type: AWS::Logs::LogGroup, Properties: {LogGroupName: /aws/lambda/lgtm-lab-e12-v0, RetentionInDays: 7}}
+  LogV1: {Type: AWS::Logs::LogGroup, Properties: {LogGroupName: /aws/lambda/lgtm-lab-e12-v1, RetentionInDays: 7}}
+  LogV2: {Type: AWS::Logs::LogGroup, Properties: {LogGroupName: /aws/lambda/lgtm-lab-e12-v2, RetentionInDays: 7}}
+  LogV3: {Type: AWS::Logs::LogGroup, Properties: {LogGroupName: /aws/lambda/lgtm-lab-e12-v3, RetentionInDays: 7}}
+
+  # V0: 計装なし
+  FnV0:
+    Type: AWS::Lambda::Function
+    DependsOn: LogV0
+    Properties:
+      FunctionName: lgtm-lab-e12-v0
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 30
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      LoggingConfig: {LogGroup: /aws/lambda/lgtm-lab-e12-v0}
+      Code: {ZipFile: !Ref HandlerCode}
+
+  # V1: SDK（自動計装のレイヤー）から直接送る
+  FnV1:
+    Type: AWS::Lambda::Function
+    DependsOn: LogV1
+    Properties:
+      FunctionName: lgtm-lab-e12-v1
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 30
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Layers: [!Ref PythonLayerArn]
+      LoggingConfig: {LogGroup: /aws/lambda/lgtm-lab-e12-v1}
+      Code: {ZipFile: !Ref HandlerCode}
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_SERVICE_NAME: lgtm-lab-e12-v1
+          OTEL_RESOURCE_ATTRIBUTES: !Sub "lab.run_id=${RunId},lab.variant=v1"
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+          # 送信先が無いときは stdout（console）に出す。V1 の数字は他と同じ条件ではない
+          OTEL_TRACES_EXPORTER: !If [IsGc, otlp, console]
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          OTEL_EXPORTER_OTLP_ENDPOINT: !If [IsGc, !Ref OtlpEndpoint, !Ref "AWS::NoValue"]
+          OTEL_EXPORTER_OTLP_HEADERS: !If
+            - IsGc
+            - !Sub
+              - "Authorization=Basic%20${B64}"
+              - B64: !Base64 {"Fn::Sub": "${OtlpInstanceId}:${OtlpToken}"}
+            - !Ref "AWS::NoValue"
+
+  # V2: SDK + コレクターのレイヤー（batch なし、同期）
+  FnV2:
+    Type: AWS::Lambda::Function
+    DependsOn: LogV2
+    Properties:
+      FunctionName: lgtm-lab-e12-v2
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 30
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Layers: [!Ref PythonLayerArn, !Ref CollectorLayerArn]
+      LoggingConfig: {LogGroup: /aws/lambda/lgtm-lab-e12-v2}
+      Code: {ZipFile: !Ref HandlerCode}
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_SERVICE_NAME: lgtm-lab-e12-v2
+          OTEL_RESOURCE_ATTRIBUTES: !Sub "lab.run_id=${RunId},lab.variant=v2"
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+          OTEL_TRACES_EXPORTER: otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          OPENTELEMETRY_COLLECTOR_CONFIG_URI: env:OTEL_COLLECTOR_CONFIG
+          OTEL_COLLECTOR_CONFIG: !Ref CollectorConfigV2
+          GC_OTLP_ENDPOINT: !If [IsGc, !Ref OtlpEndpoint, !Ref "AWS::NoValue"]
+          GC_OTLP_INSTANCE_ID: !If [IsGc, !Ref OtlpInstanceId, !Ref "AWS::NoValue"]
+          GC_OTLP_TOKEN: !If [IsGc, !Ref OtlpToken, !Ref "AWS::NoValue"]
+
+  # V3: V2 に batch + decouple
+  FnV3:
+    Type: AWS::Lambda::Function
+    DependsOn: LogV3
+    Properties:
+      FunctionName: lgtm-lab-e12-v3
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 30
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Layers: [!Ref PythonLayerArn, !Ref CollectorLayerArn]
+      LoggingConfig: {LogGroup: /aws/lambda/lgtm-lab-e12-v3}
+      Code: {ZipFile: !Ref HandlerCode}
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/otel-instrument
+          OTEL_SERVICE_NAME: lgtm-lab-e12-v3
+          OTEL_RESOURCE_ATTRIBUTES: !Sub "lab.run_id=${RunId},lab.variant=v3"
+          OTEL_METRICS_EXPORTER: none
+          OTEL_LOGS_EXPORTER: none
+          OTEL_TRACES_EXPORTER: otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+          OPENTELEMETRY_COLLECTOR_CONFIG_URI: env:OTEL_COLLECTOR_CONFIG
+          OTEL_COLLECTOR_CONFIG: !Ref CollectorConfigV3
+          GC_OTLP_ENDPOINT: !If [IsGc, !Ref OtlpEndpoint, !Ref "AWS::NoValue"]
+          GC_OTLP_INSTANCE_ID: !If [IsGc, !Ref OtlpInstanceId, !Ref "AWS::NoValue"]
+          GC_OTLP_TOKEN: !If [IsGc, !Ref OtlpToken, !Ref "AWS::NoValue"]

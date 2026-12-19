@@ -1,0 +1,650 @@
+{
+  "experiment": "e04",
+  "title": "TraceQL metrics の精度・表現力・応答時間（span metrics との比較）",
+  "ran_at": "2026-12-19T16:49:13Z",
+  "duration_sec": 277,
+  "versions": {
+    "tempo": "3.1.2",
+    "mimir": "3.2.7"
+  },
+  "params": {
+    "seed": 20261220,
+    "spans_per_sec": 300,
+    "seconds": 240,
+    "run_id": "e04-20261219T164435Z",
+    "tenants": [
+      "e04-traceql",
+      "e04-dims"
+    ],
+    "focus_route": "/api/products",
+    "increase_window_seconds": 306,
+    "bias": {
+      "tier": "free",
+      "region": "ap-northeast-3",
+      "error_rate": 0.4,
+      "base_error_rate": 0.022
+    }
+  },
+  "measurements": {
+    "spans_sent": 72000,
+    "send_seconds": 240,
+    "send_rate_per_sec": 300,
+    "tempo_traceql_visible_after_last_send_sec": 35.2,
+    "error_rate": 0.0511,
+    "truth_seconds": {
+      "all": {
+        "p50": 0.08242,
+        "p90": 0.178787,
+        "p99": 1.668039,
+        "p99.9": 2.735716
+      },
+      "route": {
+        "p50": 0.083633,
+        "p90": 0.182122,
+        "p99": 1.604629,
+        "p99.9": 2.824201
+      }
+    },
+    "methods": {
+      "classic": {
+        "quantile_error": {
+          "p50": 0.08372,
+          "p90": 0.2341,
+          "p99": 0.09909,
+          "p99.9": 0.32289
+        },
+        "quantile_error_route": {
+          "p50": 0.08453,
+          "p90": 0.22763,
+          "p99": 0.13348,
+          "p99.9": 0.26731
+        },
+        "quantile_error_signed": {
+          "p50": 0.08372,
+          "p90": 0.2341,
+          "p99": 0.09909,
+          "p99.9": 0.32289
+        },
+        "quantile_error_route_signed": {
+          "p50": 0.08453,
+          "p90": 0.22763,
+          "p99": 0.13348,
+          "p99.9": 0.26731
+        },
+        "quantile_seconds": {
+          "p50": 0.08932,
+          "p90": 0.220641,
+          "p99": 1.833323,
+          "p99.9": 3.619052
+        },
+        "quantile_seconds_route": {
+          "p50": 0.090702,
+          "p90": 0.223579,
+          "p99": 1.818819,
+          "p99.9": 3.579132
+        },
+        "query_ms": {
+          "median": 7.6,
+          "min": 6.1,
+          "max": 8.2,
+          "runs": 7
+        },
+        "series": 3040,
+        "series_by_name": {
+          "traces_spanmetrics_calls_total": 160,
+          "traces_spanmetrics_latency_bucket": 2400,
+          "traces_spanmetrics_latency_count": 160,
+          "traces_spanmetrics_latency_sum": 160,
+          "traces_spanmetrics_size_total": 160
+        }
+      },
+      "native": {
+        "quantile_error": {
+          "p50": 0.00013,
+          "p90": 0.00269,
+          "p99": 0.00832,
+          "p99.9": 0.0024
+        },
+        "quantile_error_route": {
+          "p50": 0.00162,
+          "p90": 0.01252,
+          "p99": 0.00621,
+          "p99.9": 0.05574
+        },
+        "quantile_error_signed": {
+          "p50": 0.00013,
+          "p90": -0.00269,
+          "p99": -0.00832,
+          "p99.9": 0.0024
+        },
+        "quantile_error_route_signed": {
+          "p50": -0.00162,
+          "p90": 0.01252,
+          "p99": 0.00621,
+          "p99.9": 0.05574
+        },
+        "quantile_seconds": {
+          "p50": 0.08243,
+          "p90": 0.178306,
+          "p99": 1.654164,
+          "p99.9": 2.742277
+        },
+        "quantile_seconds_route": {
+          "p50": 0.083497,
+          "p90": 0.184403,
+          "p99": 1.6146,
+          "p99.9": 2.981634
+        },
+        "query_ms": {
+          "median": 3.4,
+          "min": 3.2,
+          "max": 3.5,
+          "runs": 7
+        },
+        "series": 480,
+        "series_by_name": {
+          "traces_spanmetrics_calls_total": 160,
+          "traces_spanmetrics_latency": 160,
+          "traces_spanmetrics_size_total": 160
+        }
+      },
+      "traceql": {
+        "quantile_error": {
+          "p50": 0.02455,
+          "p90": 0.19525,
+          "p99": 0.08753,
+          "p99.9": 0.30047
+        },
+        "quantile_error_route": {
+          "p50": 0.02947,
+          "p90": 0.20277,
+          "p99": 0.11982,
+          "p99.9": 0.22868
+        },
+        "quantile_error_signed": {
+          "p50": 0.02455,
+          "p90": 0.19525,
+          "p99": 0.08753,
+          "p99.9": 0.30047
+        },
+        "quantile_error_route_signed": {
+          "p50": 0.02947,
+          "p90": 0.20277,
+          "p99": 0.11982,
+          "p99.9": 0.22868
+        },
+        "quantile_seconds": {
+          "p50": 0.084443,
+          "p90": 0.213695,
+          "p99": 1.814034,
+          "p99.9": 3.55771
+        },
+        "quantile_seconds_route": {
+          "p50": 0.086097,
+          "p90": 0.219051,
+          "p99": 1.796893,
+          "p99.9": 3.470046
+        },
+        "query_ms": {
+          "median": 1.9,
+          "min": 1.7,
+          "max": 15.2,
+          "runs": 7
+        },
+        "query_ms_4_quantiles": {
+          "median": 1.8,
+          "min": 1.7,
+          "max": 2.1,
+          "runs": 7
+        },
+        "series": 0,
+        "series_by_name": {}
+      }
+    },
+    "traceql_bucket_model": {
+      "description": "duration を 2 の冪へ切り上げて数え、バケット間を対数補間する計算を送った値から再現した結果",
+      "model_seconds": {
+        "p50": 0.084443,
+        "p90": 0.213695,
+        "p99": 1.814034,
+        "p99.9": 3.55771
+      },
+      "relative_difference_from_actual": {
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.0,
+        "p99.9": 0.0
+      }
+    },
+    "rate_by": {
+      "tier": {
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate() by (span.customer_tier)",
+        "groups": 3,
+        "groups_returned": 3,
+        "window_seconds": 299.9,
+        "effective_denominator_seconds": 275.0,
+        "max_relative_error_vs_window": 0.090567,
+        "max_relative_error": 0.0,
+        "query_ms": {
+          "median": 3.8,
+          "min": 3.1,
+          "max": 4.3,
+          "runs": 7
+        }
+      },
+      "region": {
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate() by (span.region)",
+        "groups": 4,
+        "groups_returned": 4,
+        "window_seconds": 299.9,
+        "effective_denominator_seconds": 275.0,
+        "max_relative_error_vs_window": 0.090567,
+        "max_relative_error": 0.0,
+        "query_ms": {
+          "median": 2.0,
+          "min": 1.8,
+          "max": 2.6,
+          "runs": 7
+        }
+      },
+      "tier_region": {
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate() by (span.customer_tier, span.region)",
+        "groups": 12,
+        "groups_returned": 12,
+        "window_seconds": 299.9,
+        "effective_denominator_seconds": 275.0,
+        "max_relative_error_vs_window": 0.090567,
+        "max_relative_error": 0.0,
+        "query_ms": {
+          "median": 2.4,
+          "min": 2.2,
+          "max": 2.9,
+          "runs": 7
+        }
+      },
+      "count_over_time_tier_exact": true
+    },
+    "error_ratio": {
+      "overall": {
+        "truth": 0.051069,
+        "traceql": 0.051069,
+        "abs_diff": 0.0,
+        "query": "({ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" && status = error } | rate()) / ({ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate())",
+        "query_ms": {
+          "median": 2.2,
+          "min": 1.9,
+          "max": 4.9,
+          "runs": 7
+        }
+      },
+      "by_tier": {
+        "supported": true,
+        "groups": 3,
+        "groups_returned": 3,
+        "max_abs_diff": 0.0,
+        "query_ms": {
+          "median": 2.6,
+          "min": 2.1,
+          "max": 3.2,
+          "runs": 7
+        },
+        "query": "({ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" && status = error } | rate() by (span.customer_tier)) / ({ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate() by (span.customer_tier))"
+      },
+      "by_tier_region": {
+        "supported": true,
+        "groups": 12,
+        "groups_returned": 12,
+        "max_abs_diff": 0.0,
+        "query_ms": {
+          "median": 2.7,
+          "min": 2.5,
+          "max": 3.1,
+          "runs": 7
+        },
+        "query": "({ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" && status = error } | rate() by (span.customer_tier, span.region)) / ({ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate() by (span.customer_tier, span.region))"
+      }
+    },
+    "compare": {
+      "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | compare({status = error})",
+      "top_by_share_difference": [
+        {
+          "attribute": "span.region",
+          "value": "ap-northeast-3",
+          "selection": 2503,
+          "baseline": 15490,
+          "selection_share": 0.6807,
+          "baseline_share": 0.2267,
+          "ratio": 3.002
+        },
+        {
+          "attribute": "span.customer_tier",
+          "value": "free",
+          "selection": 2600,
+          "baseline": 19087,
+          "selection_share": 0.7071,
+          "baseline_share": 0.2794,
+          "ratio": 2.531
+        },
+        {
+          "attribute": "instrumentation:name",
+          "value": "lgtm-lab",
+          "selection": 3677,
+          "baseline": 68323,
+          "selection_share": 1.0,
+          "baseline_share": 1.0,
+          "ratio": 1.0
+        },
+        {
+          "attribute": "instrumentation:version",
+          "value": "",
+          "selection": 3677,
+          "baseline": 68323,
+          "selection_share": 1.0,
+          "baseline_share": 1.0,
+          "ratio": 1.0
+        },
+        {
+          "attribute": "kind",
+          "value": "server",
+          "selection": 3677,
+          "baseline": 68323,
+          "selection_share": 1.0,
+          "baseline_share": 1.0,
+          "ratio": 1.0
+        },
+        {
+          "attribute": "resource.service.name",
+          "value": "shop-api",
+          "selection": 7354,
+          "baseline": 136646,
+          "selection_share": 1.0,
+          "baseline_share": 1.0,
+          "ratio": 1.0
+        }
+      ],
+      "rank_by_share_difference": {
+        "free": 2,
+        "ap-northeast-3": 1
+      },
+      "rank_by_selection_count": {
+        "free": 7,
+        "ap-northeast-3": 8
+      },
+      "query_ms": {
+        "median": 8.3,
+        "min": 8.1,
+        "max": 110.6,
+        "runs": 7
+      },
+      "series_returned": 138,
+      "note": "status、statusMessage、http.response.status_code は、エラーを選んだ時点で当然偏るので除いて順位を出した"
+    },
+    "scaling": [
+      {
+        "fraction": 0.25,
+        "window_seconds": 90,
+        "spans_in_window": 17992,
+        "traceql_quantile_ms": {
+          "median": 2.2,
+          "min": 1.9,
+          "max": 8.8,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 3.2,
+          "min": 2.6,
+          "max": 20.5,
+          "runs": 7
+        },
+        "span_metrics_classic_p99_ms": {
+          "median": 7.4,
+          "min": 6.3,
+          "max": 12.1,
+          "runs": 7
+        }
+      },
+      {
+        "fraction": 0.5,
+        "window_seconds": 150,
+        "spans_in_window": 35973,
+        "traceql_quantile_ms": {
+          "median": 2.3,
+          "min": 2.0,
+          "max": 9.2,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 2.5,
+          "min": 2.2,
+          "max": 18.2,
+          "runs": 7
+        },
+        "span_metrics_classic_p99_ms": {
+          "median": 6.6,
+          "min": 6.3,
+          "max": 8.2,
+          "runs": 7
+        }
+      },
+      {
+        "fraction": 1.0,
+        "window_seconds": 300,
+        "spans_in_window": 72000,
+        "traceql_quantile_ms": {
+          "median": 1.9,
+          "min": 1.8,
+          "max": 15.0,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 2.6,
+          "min": 2.2,
+          "max": 30.1,
+          "runs": 7
+        },
+        "span_metrics_classic_p99_ms": {
+          "median": 8.2,
+          "min": 7.5,
+          "max": 18.7,
+          "runs": 7
+        }
+      }
+    ],
+    "scaling_wide": [
+      {
+        "window_minutes": 15,
+        "spans_in_window": 72000,
+        "traceql_quantile_ms": {
+          "median": 2.2,
+          "min": 1.9,
+          "max": 7.7,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 2.4,
+          "min": 2.2,
+          "max": 22.5,
+          "runs": 7
+        },
+        "tempo_metrics": {
+          "completedJobs": 1,
+          "totalJobs": 1
+        }
+      },
+      {
+        "window_minutes": 30,
+        "spans_in_window": 72000,
+        "traceql_quantile_ms": {
+          "median": 2.1,
+          "min": 1.9,
+          "max": 7.3,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 5.8,
+          "min": 5.5,
+          "max": 24.6,
+          "runs": 7
+        },
+        "tempo_metrics": {
+          "completedJobs": 1,
+          "totalJobs": 1
+        }
+      },
+      {
+        "window_minutes": 60,
+        "spans_in_window": 72000,
+        "traceql_quantile_ms": {
+          "median": 2.2,
+          "min": 2.0,
+          "max": 7.7,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 2.8,
+          "min": 2.2,
+          "max": 27.1,
+          "runs": 7
+        },
+        "tempo_metrics": {
+          "completedJobs": 1,
+          "totalJobs": 1
+        }
+      },
+      {
+        "window_minutes": 120,
+        "spans_in_window": 72000,
+        "traceql_quantile_ms": {
+          "median": 2.0,
+          "min": 1.8,
+          "max": 7.7,
+          "runs": 7
+        },
+        "traceql_rate_by_ms": {
+          "median": 2.5,
+          "min": 2.3,
+          "max": 24.3,
+          "runs": 7
+        },
+        "tempo_metrics": {
+          "completedJobs": 1,
+          "totalJobs": 1
+        }
+      }
+    ],
+    "span_metrics_with_dimensions": {
+      "series": 27303,
+      "series_by_name": {
+        "traces_spanmetrics_calls_total": 1437,
+        "traces_spanmetrics_latency_bucket": 21555,
+        "traces_spanmetrics_latency_count": 1437,
+        "traces_spanmetrics_latency_sum": 1437,
+        "traces_spanmetrics_size_total": 1437
+      },
+      "series_without_extra_dims_classic": 3040,
+      "growth_factor": 8.98,
+      "combinations_without": 160,
+      "combinations_with": 1437,
+      "series_per_combination": 19.0,
+      "series_estimate": 27303,
+      "series_estimate_formula": "次元の組み合わせの数 × 1 組あたりの系列数（calls と size で 2、classic histogram で 17）",
+      "rate_by_tier_max_relative_error": 0.01946,
+      "error_ratio_by_tier_max_abs_diff": 0.000321,
+      "query_ms": {
+        "median": 5.9,
+        "min": 5.0,
+        "max": 6.6,
+        "runs": 7
+      },
+      "extra_dimensions_possible_values": {
+        "customer_tier": 3,
+        "region": 4
+      }
+    },
+    "hints_3_1": {
+      "sample_true": {
+        "works": true,
+        "ms": 8.9,
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | quantile_over_time(duration, .99) with(sample=true)",
+        "p99_seconds": 1.873456197412251,
+        "p99_relative_error": 0.12315
+      },
+      "sample_0_25": {
+        "works": true,
+        "ms": 12.8,
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | quantile_over_time(duration, .99) with(sample=0.25)",
+        "p99_seconds": 1.8354694093869386,
+        "p99_relative_error": 0.10038
+      },
+      "exemplars_true": {
+        "works": true,
+        "ms": 18.7,
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | quantile_over_time(duration, .99) with(exemplars=true)",
+        "exemplars": 32,
+        "note": "range クエリ（step 15 秒）。instant クエリでは 0 件"
+      },
+      "extrapolate_true": {
+        "works": true,
+        "ms": 17.6,
+        "query": "{ resource.service.name = \"shop-api\" && span.lab.run_id = \"e04-20261219T164435Z\" } | rate() with(extrapolate=true)"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "全スパンが Mimir の 2 テナントに届いた",
+      "pass": true,
+      "detail": "{'e04-dims': 72000.0, 'e04-traceql': 72000.0} 期待=72000"
+    },
+    {
+      "name": "全スパンを Tempo が受け付けた",
+      "pass": true,
+      "detail": "rejected=0"
+    },
+    {
+      "name": "TraceQL metrics が数えた件数が送った本数と同じ",
+      "pass": true,
+      "detail": "72000 / 72000"
+    },
+    {
+      "name": "rate() by の各組の比率が送った件数と一致（実効の分母で換算して最大相対誤差 0.1% 以下）",
+      "pass": true,
+      "detail": "{'tier': 0.0, 'region': 0.0, 'tier_region': 0.0}"
+    },
+    {
+      "name": "集計どうしの割り算でエラー率が出る",
+      "pass": true,
+      "detail": "差 0.0"
+    },
+    {
+      "name": "割り算に by を組み合わせられる",
+      "pass": true,
+      "detail": "{'by_tier': True, 'by_tier_region': True}"
+    },
+    {
+      "name": "compare() の上位に free と ap-northeast-3 が出る（差の大きさで上位 3 以内）",
+      "pass": true,
+      "detail": "{'free': 2, 'ap-northeast-3': 1}"
+    },
+    {
+      "name": "次元を足した span metrics のほうが系列が多い",
+      "pass": true,
+      "detail": "27303 > 3040"
+    },
+    {
+      "name": "quantile_over_time の誤差が 2 倍幅バケットの理論上の上限（100%）以内",
+      "pass": true,
+      "detail": "{'p50': 0.02455, 'p90': 0.19525, 'p99': 0.08753, 'p99.9': 0.30047}"
+    },
+    {
+      "name": "2 冪バケット＋対数補間の再現が実測と 1% 以内で合う",
+      "pass": true,
+      "detail": "{'p50': 0.0, 'p90': 0.0, 'p99': 0.0, 'p99.9': 0.0}"
+    }
+  ],
+  "notes": [
+    "TraceQL metrics の rate() は件数を（終了 - 開始）秒で割った値。instant クエリの窓がそのまま分母になる",
+    "compare() の baseline には selection が含まれない（baseline_total + selection_total が全体）",
+    "テナントの上書きは defaults と混ざらない。dimensions は上書きなので、既存の次元も全部書く"
+  ]
+}

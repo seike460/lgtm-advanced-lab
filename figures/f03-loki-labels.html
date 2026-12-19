@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>F3 Loki のラベルと Pod 名</title>
+<meta name="figure-size" content="800x470">
+<link rel="stylesheet" href="kit/kit.css">
+</head>
+<body>
+<div id="figure"></div>
+<script src="kit/kit.js"></script>
+<script>
+// F3 「守る」の 1 枚目。同じ 20 万行を既定の A と Pod 名を降ろした B に送った比較。数字はすべて results/e01.json から読む。
+(async () => {
+  try {
+    const { data } = await Kit.loadFirst(["../results/e01.json"]);
+    const P = data.params, V = data.versions, M = data.measurements;
+    const S = M.streams, I = M.after_ingest, K = M.chunks, Q = M.queries.q1_one_pod;
+    const C = Kit.css, F = Kit.fmt;
+    const ratio = Math.round(S.A.series_api / S.B.series_api);
+    const mb = (b) => Math.round(b / 1e6) + " MB";
+    const bytes = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : (b >= 1e5 ? Math.round(b / 1e3) : (b / 1e3).toFixed(1)) + " KB");
+    const f = Kit.frame({
+      title: `Loki の OTLP は既定で Pod 名をラベルにする。外すとストリームは ${ratio} 分の 1`,
+      sub: `同じ ${F.man(P.lines).replace("万", " 万")}行を 2 台の Loki に送った。A は既定のまま、B は Pod 名を structured metadata に降ろした`,
+      foot: `測定: Loki ${V.loki}（1 台）。${P.services} サービス × ${P.pods_per_service} Pod。results/e01.json`,
+    });
+    f.el.querySelector(".f-title").innerHTML = f.el.querySelector(".f-title").textContent.replace("にする。", "にする。<br>");
+    const { svg: s, w, h } = f, g = Kit.add(s, "g");
+    const ink = C("--ink"), guard = C("--guard"), neutral = C("--neutral");
+    const fs = (px) => `font-size:${px}px;`;
+    const gap = 14, sep = 26, pw = 160, valW = 80;
+    const px = [0, pw + gap, 2 * (pw + gap), 3 * (pw + gap) + sep - 4], pw4 = w - px[3] - 6;
+    const panels = [
+      { h1: "ストリーム数", h2: "ラベルの組の数", a: S.A.series_api, b: S.B.series_api, f: F.int },
+      { h1: "ingester のメモリ", h2: "取り込み後の heap", a: I.A.heap_inuse_bytes, b: I.B.heap_inuse_bytes, f: mb },
+      { h1: "チャンクの数", h2: "書き出した数", a: K.A.chunks_flushed, b: K.B.chunks_flushed, f: F.int,
+        note: `1 本の平均 ${bytes(K.A.avg_chunk_stored_bytes)} → ${bytes(K.B.avg_chunk_stored_bytes)}` },
+      { h1: "1 つの Pod を探すとき", h2: "読んだ量", a: Q.A.stats.total_bytes_processed, b: Q.B.stats.total_bytes_processed, f: bytes, up: true,
+        note: `応答の中央値 ${Q.A.median_ms.toFixed(1)} ms → ${Q.B.median_ms.toFixed(1)} ms` },
+    ];
+    const top = 0, headH = 62, rowH = 62, plotH = headH + rowH * 2 + 44;
+    // 4 つ目の地（代わりに増えるもの）
+    Kit.rect(g, px[3] - 8, top, w - px[3] + 8, plotH, { rx: 6, fill: C("--neutral-soft") });
+    Kit.text(g, px[3], top + 14, "代わりに増えるもの", { cls: "t-b", fill: guard, style: fs(12) });
+    panels.forEach((p, i) => {
+      const x = px[i], y0 = top + 30;
+      Kit.text(g, x, y0, p.h1, { cls: "t-b", style: fs(14) });
+      Kit.text(g, x, y0 + 17, p.h2, { cls: "t-2", style: fs(12) });
+      const barMax = (p.up ? pw4 : pw) - valW - 4, sc = Kit.linear(0, Math.max(p.a, p.b), 0, barMax);
+      [["A", "既定", p.a, neutral], ["B", "Pod 名を降ろした", p.b, guard]].forEach(([k, nm, v, col], r) => {
+        const y = top + headH + 14 + r * rowH;
+        Kit.text(g, x, y, `${k}  ${nm}`, { cls: "t-b", style: fs(12), fill: k === "B" ? guard : ink });
+        Kit.hbar(g, x, y + 12, Math.max(sc(v), 2), 22, col);
+        Kit.text(g, x + Math.max(sc(v), 2) + 6, y + 23, p.f(v), { cls: "t-b", style: fs(p.up || i < 3 ? 17 : 17) });
+      });
+      if (p.note) Kit.text(g, x, top + headH + rowH * 2 + 26, p.note, { cls: "t-2", style: fs(12) });
+    });
+    Kit.line(g, px[3] - 8 - sep / 2 + 4, top, px[3] - 8 - sep / 2 + 4, top + plotH, { stroke: C("--axis") });
+    // 下の帯: ラベル名。A にだけある名前を太字にする
+    const by = plotH + 20, onlyA = S.A.label_names.filter((n) => !S.B.label_names.includes(n));
+    Kit.line(g, 0, by - 14, w, by - 14, { stroke: C("--axis") });
+    [["A", S.A.label_names, 0], ["B", S.B.label_names, 1]].forEach(([k, names, r]) => {
+      const t = Kit.add(g, "text", { x: 0, y: by + 8 + r * 24, "dominant-baseline": "central", style: fs(12) });
+      Kit.add(t, "tspan", { "font-weight": 700 }, `${k} のラベル: `);
+      names.forEach((n, i) => {
+        Kit.add(t, "tspan", { "font-weight": onlyA.includes(n) ? 700 : 400, fill: onlyA.includes(n) ? guard : C("--ink-2") }, n + (i < names.length - 1 ? ", " : ""));
+      });
+    });
+    Kit.done();
+  } catch (e) { Kit.fail(e); }
+})();
+</script>
+</body>
+</html>

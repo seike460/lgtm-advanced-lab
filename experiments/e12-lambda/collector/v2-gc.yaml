@@ -1,0 +1,27 @@
+# V2（Grafana Cloud）: batch なし。sending_queue も切り、送信が終わるまで応答を返さない。
+# 認証は Basic（ユーザー=インスタンス ID、パスワード=トークン）。値は環境変数から読む。
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: "localhost:4318"
+extensions:
+  basicauth/gc:
+    client_auth:
+      username: ${env:GC_OTLP_INSTANCE_ID}
+      password: ${env:GC_OTLP_TOKEN}
+exporters:
+  debug:
+    verbosity: basic
+  otlphttp/gc:
+    endpoint: ${env:GC_OTLP_ENDPOINT}
+    auth:
+      authenticator: basicauth/gc
+    sending_queue:
+      enabled: false
+service:
+  extensions: [basicauth/gc]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug, otlphttp/gc]

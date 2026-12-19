@@ -1,0 +1,18 @@
+# E2: ログから作る recording rule（テナント e02-logs）。結果は Mimir の同じテナントへ remote write される。
+# 参照: https://grafana.com/docs/loki/v3.7.x/alert/ と https://grafana.com/docs/loki/v3.7.x/query/metric_queries/
+# - json で本文を読み、パースに失敗した行は __error__ で除く。
+# - unwrap の変換に失敗した行も、unwrap のあとの __error__ で除く。
+# - experiments/e02-logs-to-metrics/lab.py は、この式の中の {service_name="e02-api"} だけを
+#   実行ごとの run ラベル付きに置き換えて、同じ式を range query で比べる。式を変えるときは 1 行 1 式を保つ。
+groups:
+  - name: e02-access
+    interval: 15s
+    rules:
+      - record: e02:http_requests:count1m
+        expr: sum by (route, run) (count_over_time({service_name="e02-api"} | json | __error__="" [1m]))
+      - record: e02:http_errors:count1m
+        expr: sum by (route, run) (count_over_time({service_name="e02-api"} | json | __error__="" | status >= 500 [1m]))
+      - record: e02:http_error_ratio:1m
+        expr: sum by (route, run) (count_over_time({service_name="e02-api"} | json | __error__="" | status >= 500 [1m])) / sum by (route, run) (count_over_time({service_name="e02-api"} | json | __error__="" [1m]))
+      - record: e02:http_duration_ms:p95_1m
+        expr: quantile_over_time(0.95, {service_name="e02-api"} | json | __error__="" | unwrap duration_ms | __error__="" [1m]) by (route, run)

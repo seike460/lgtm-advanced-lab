@@ -1,0 +1,2528 @@
+{
+  "experiment": "e08",
+  "title": "SLO の複数ウィンドウ・バーンレートアラート",
+  "ran_at": "2026-12-19T17:24:52Z",
+  "duration_sec": 1231,
+  "versions": {
+    "mimir": "3.2.7",
+    "prometheus": "3.17.0"
+  },
+  "params": {
+    "slo": 0.999,
+    "threshold_burn_rate": 14.4,
+    "window_long_sec": 300.0,
+    "window_short_sec": 25.0,
+    "naive_window_sec": 60.0,
+    "naive_threshold_error_ratio": 0.01,
+    "naive_for_sec": 120.0,
+    "scale": "1/12（1h→5m、5m→25s）",
+    "tenant": "e08-slo",
+    "run_id": "r1797699859",
+    "rule_interval_sec": 5,
+    "scrape_interval_sec": 5,
+    "requests_per_sec": 100
+  },
+  "measurements": {
+    "schedule": {
+      "phases": [
+        {
+          "name": "normal",
+          "duration_sec": 300.0,
+          "error_ratio": 0.0005
+        },
+        {
+          "name": "outage",
+          "duration_sec": 480.0,
+          "error_ratio": 0.02
+        },
+        {
+          "name": "recovery",
+          "duration_sec": 360.0,
+          "error_ratio": 0.0005
+        }
+      ],
+      "outage_start_sec": 300.0,
+      "outage_end_sec": 780.0,
+      "total_sec": 1140.0,
+      "burn_rate_in_outage": 20.0
+    },
+    "alerts": {
+      "BurnMultiWindow": {
+        "fire_after_outage_start_sec": 216.86234068870544,
+        "resolve_after_recovery_sec": 11.906458616256714,
+        "pending_after_outage_start_sec": 216.86234068870544,
+        "theory_fire_sec": 216.0,
+        "theory_resolve_sec": 6.999999999999998,
+        "ideal_sim_fire_sec": 213.89999999999998,
+        "ideal_sim_resolve_sec": 7.2000000000000455,
+        "diff_fire_sec": 0.8623406887054443,
+        "diff_resolve_sec": 4.906458616256716
+      },
+      "BurnLongOnly": {
+        "fire_after_outage_start_sec": 216.86234068870544,
+        "resolve_after_recovery_sec": 92.22657251358032,
+        "pending_after_outage_start_sec": 216.86234068870544,
+        "theory_fire_sec": 216.0,
+        "theory_resolve_sec": 83.99999999999997,
+        "ideal_sim_fire_sec": 213.89999999999998,
+        "ideal_sim_resolve_sec": 86.20000000000005,
+        "diff_fire_sec": 0.8623406887054443,
+        "diff_resolve_sec": 8.22657251358035
+      },
+      "NaiveThreshold": {
+        "fire_after_outage_start_sec": 152.57116150856018,
+        "resolve_after_recovery_sec": 31.996569633483887,
+        "pending_after_outage_start_sec": 32.167192697525024,
+        "theory_fire_sec": 150.0,
+        "theory_resolve_sec": 30.0,
+        "ideal_sim_fire_sec": 149.3,
+        "ideal_sim_resolve_sec": 30.800000000000068,
+        "diff_fire_sec": 2.5711615085601807,
+        "diff_resolve_sec": 1.9965696334838867
+      }
+    },
+    "rule_evaluation": {
+      "configured_interval_sec": 5,
+      "observed_count": 244,
+      "observed_median_sec": 5.0,
+      "observed_min_sec": 5.0,
+      "observed_max_sec": 5.0
+    },
+    "alertmanager": {
+      "first_active_after_outage_start_sec": 152.58197665214539,
+      "last_active_after_outage_start_sec": 570.2288575172424,
+      "gone_after_recovery_sec": 92.23242855072021,
+      "alert_names": [
+        "BurnLongOnly",
+        "BurnMultiWindow",
+        "NaiveThreshold"
+      ]
+    },
+    "warmup_false_alerts": [],
+    "timeseries": [
+      {
+        "t": 20,
+        "error_ratio_short": 0.0,
+        "error_ratio_long": 0.0,
+        "burn_short": 0.0,
+        "burn_long": 0.0,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 25,
+        "error_ratio_short": 0.0,
+        "error_ratio_long": 0.0,
+        "burn_short": 0.0,
+        "burn_long": 0.0,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 30,
+        "error_ratio_short": 0.0005877615475720489,
+        "error_ratio_long": 0.000587761547572049,
+        "burn_short": 0.5877615475720489,
+        "burn_long": 0.587761547572049,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 35,
+        "error_ratio_short": 0.00047221312752494517,
+        "error_ratio_long": 0.0004521472686359937,
+        "burn_short": 0.47221312752494515,
+        "burn_long": 0.4521472686359937,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 40,
+        "error_ratio_short": 0.00047221312752494517,
+        "error_ratio_long": 0.00036786781960204446,
+        "burn_short": 0.47221312752494515,
+        "burn_long": 0.36786781960204445,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 45,
+        "error_ratio_short": 0.00047221312752494517,
+        "error_ratio_long": 0.00031026286030786277,
+        "burn_short": 0.47221312752494515,
+        "burn_long": 0.31026286030786276,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 50,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.000536697247706422,
+        "burn_short": 0.5,
+        "burn_long": 0.536697247706422,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 55,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.000472903733022474,
+        "burn_short": 0.5,
+        "burn_long": 0.47290373302247396,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 60,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00042271403104482804,
+        "burn_short": 0.5,
+        "burn_long": 0.422714031044828,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 65,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0003821846762551462,
+        "burn_short": 0.5,
+        "burn_long": 0.3821846762551462,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 70,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005231517639970544,
+        "burn_short": 0.5,
+        "burn_long": 0.5231517639970544,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 75,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.000481101215799724,
+        "burn_short": 0.5,
+        "burn_long": 0.481101215799724,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 80,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004453194723149235,
+        "burn_short": 0.5,
+        "burn_long": 0.4453194723149235,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 85,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00041449989441824463,
+        "burn_short": 0.5,
+        "burn_long": 0.41449989441824464,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 90,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005169032491390153,
+        "burn_short": 0.5,
+        "burn_long": 0.5169032491390153,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 95,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00048549073119746834,
+        "burn_short": 0.5,
+        "burn_long": 0.48549073119746833,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 100,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004576815056332117,
+        "burn_short": 0.5,
+        "burn_long": 0.4576815056332117,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 105,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004328886217022359,
+        "burn_short": 0.5,
+        "burn_long": 0.4328886217022359,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 110,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005133090239008052,
+        "burn_short": 0.5,
+        "burn_long": 0.5133090239008051,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 115,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00048822552334279695,
+        "burn_short": 0.5,
+        "burn_long": 0.48822552334279695,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 120,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00046548107067932124,
+        "burn_short": 0.5,
+        "burn_long": 0.4654810706793212,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 125,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00044476284991162287,
+        "burn_short": 0.5,
+        "burn_long": 0.44476284991162285,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 130,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005109746903607969,
+        "burn_short": 0.5,
+        "burn_long": 0.5109746903607969,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 135,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004900928761882104,
+        "burn_short": 0.5,
+        "burn_long": 0.49009287618821046,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 140,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00047085168958910456,
+        "burn_short": 0.5,
+        "burn_long": 0.47085168958910456,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 145,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004530647401227901,
+        "burn_short": 0.5,
+        "burn_long": 0.4530647401227901,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 150,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005093367734620145,
+        "burn_short": 0.5,
+        "burn_long": 0.5093367734620144,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 155,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004914490063052349,
+        "burn_short": 0.5,
+        "burn_long": 0.4914490063052349,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 160,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004747755385192901,
+        "burn_short": 0.5,
+        "burn_long": 0.4747755385192901,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 165,
+        "error_ratio_short": 0.0004999999999999999,
+        "error_ratio_long": 0.00045919673561073307,
+        "burn_short": 0.4999999999999999,
+        "burn_long": 0.45919673561073304,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 170,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005081241477904121,
+        "burn_short": 0.5,
+        "burn_long": 0.508124147790412,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 175,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004924785720198364,
+        "burn_short": 0.5,
+        "burn_long": 0.4924785720198364,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 180,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004777679980306698,
+        "burn_short": 0.5,
+        "burn_long": 0.47776799803066977,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 185,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004639110175860514,
+        "burn_short": 0.5,
+        "burn_long": 0.46391101758605136,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 190,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005071902353834831,
+        "burn_short": 0.5,
+        "burn_long": 0.5071902353834831,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 195,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004932868551317443,
+        "burn_short": 0.5,
+        "burn_long": 0.49328685513174425,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 200,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.000480125582924682,
+        "burn_short": 0.5,
+        "burn_long": 0.480125582924682,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 205,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004676485329372053,
+        "burn_short": 0.5,
+        "burn_long": 0.4676485329372053,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 210,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005064488655198616,
+        "burn_short": 0.5,
+        "burn_long": 0.5064488655198616,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 215,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004939382728777889,
+        "burn_short": 0.5,
+        "burn_long": 0.4939382728777889,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 220,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004820309954641348,
+        "burn_short": 0.5,
+        "burn_long": 0.48203099546413475,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 225,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004706844105207143,
+        "burn_short": 0.5,
+        "burn_long": 0.4706844105207143,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 230,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005058460664673541,
+        "burn_short": 0.5,
+        "burn_long": 0.5058460664673541,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 235,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004944744509002858,
+        "burn_short": 0.5,
+        "burn_long": 0.4944744509002858,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 240,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.000483602959452956,
+        "burn_short": 0.5,
+        "burn_long": 0.483602959452956,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 245,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004731993033793833,
+        "burn_short": 0.5,
+        "burn_long": 0.47319930337938326,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 250,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005053463123813658,
+        "burn_short": 0.5,
+        "burn_long": 0.5053463123813658,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 255,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00049492348402891,
+        "burn_short": 0.5,
+        "burn_long": 0.49492348402891,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 260,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00048492197462194204,
+        "burn_short": 0.5,
+        "burn_long": 0.48492197462194203,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 265,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00047531674038533625,
+        "burn_short": 0.5,
+        "burn_long": 0.4753167403853362,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 270,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005049252640230631,
+        "burn_short": 0.5,
+        "burn_long": 0.5049252640230631,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 275,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004953050209735681,
+        "burn_short": 0.5,
+        "burn_long": 0.49530502097356804,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 280,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004860445556733651,
+        "burn_short": 0.5,
+        "burn_long": 0.4860445556733651,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 285,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00047712405368924955,
+        "burn_short": 0.5,
+        "burn_long": 0.47712405368924954,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 290,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005045656872979592,
+        "burn_short": 0.5,
+        "burn_long": 0.5045656872979593,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 295,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004956332163906207,
+        "burn_short": 0.5,
+        "burn_long": 0.4956332163906207,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 300,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004870115468987296,
+        "burn_short": 0.5,
+        "burn_long": 0.4870115468987296,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 305,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004786847331857874,
+        "burn_short": 0.5,
+        "burn_long": 0.4786847331857874,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 310,
+        "error_ratio_short": 0.0035000000000000005,
+        "error_ratio_long": 0.0007085684387697998,
+        "burn_short": 3.5000000000000004,
+        "burn_long": 0.7085684387697998,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 315,
+        "error_ratio_short": 0.0085,
+        "error_ratio_long": 0.0010459836238908874,
+        "burn_short": 8.5,
+        "burn_long": 1.0459836238908875,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 320,
+        "error_ratio_short": 0.013500000000000002,
+        "error_ratio_long": 0.0013833998689218676,
+        "burn_short": 13.500000000000002,
+        "burn_long": 1.3833998689218676,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 325,
+        "error_ratio_short": 0.018500000000000003,
+        "error_ratio_long": 0.0016949152542372883,
+        "burn_short": 18.500000000000004,
+        "burn_long": 1.6949152542372883,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 330,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.002033898305084746,
+        "burn_short": 20.0,
+        "burn_long": 2.0338983050847457,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 335,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.0023728813559322033,
+        "burn_short": 20.0,
+        "burn_long": 2.3728813559322033,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 340,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.002711864406779661,
+        "burn_short": 20.0,
+        "burn_long": 2.7118644067796613,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 345,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.0030169491525423734,
+        "burn_short": 20.0,
+        "burn_long": 3.0169491525423733,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 350,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.003355932203389831,
+        "burn_short": 20.0,
+        "burn_long": 3.355932203389831,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 355,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.0036949152542372883,
+        "burn_short": 20.0,
+        "burn_long": 3.694915254237288,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 360,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.004033898305084746,
+        "burn_short": 20.0,
+        "burn_long": 4.033898305084746,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 365,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.0043389830508474584,
+        "burn_short": 20.0,
+        "burn_long": 4.3389830508474585,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 370,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.004677966101694916,
+        "burn_short": 20.0,
+        "burn_long": 4.677966101694916,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 375,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.0050169491525423725,
+        "burn_short": 20.0,
+        "burn_long": 5.016949152542373,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 380,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.00535593220338983,
+        "burn_short": 20.0,
+        "burn_long": 5.35593220338983,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 385,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.005661016949152542,
+        "burn_short": 20.0,
+        "burn_long": 5.6610169491525415,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 390,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.006000000000000001,
+        "burn_short": 20.0,
+        "burn_long": 6.000000000000001,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 395,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.006338983050847458,
+        "burn_short": 20.0,
+        "burn_long": 6.338983050847458,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 400,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.006677966101694915,
+        "burn_short": 20.0,
+        "burn_long": 6.677966101694915,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 405,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.006983050847457627,
+        "burn_short": 20.0,
+        "burn_long": 6.983050847457626,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 410,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.007322033898305086,
+        "burn_short": 20.0,
+        "burn_long": 7.322033898305086,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 415,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.0076610169491525435,
+        "burn_short": 20.0,
+        "burn_long": 7.661016949152543,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 420,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.008,
+        "burn_short": 20.0,
+        "burn_long": 8.0,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 425,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.008305084745762713,
+        "burn_short": 20.0,
+        "burn_long": 8.305084745762713,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 430,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.00864406779661017,
+        "burn_short": 20.0,
+        "burn_long": 8.64406779661017,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 435,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.008983050847457628,
+        "burn_short": 20.0,
+        "burn_long": 8.983050847457628,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 440,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.009322033898305085,
+        "burn_short": 20.0,
+        "burn_long": 9.322033898305085,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 445,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.009627118644067796,
+        "burn_short": 20.0,
+        "burn_long": 9.627118644067796,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 450,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.009966101694915254,
+        "burn_short": 20.0,
+        "burn_long": 9.966101694915253,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "pending"
+      },
+      {
+        "t": 455,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.010305084745762713,
+        "burn_short": 20.0,
+        "burn_long": 10.305084745762713,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 460,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.010644067796610169,
+        "burn_short": 20.0,
+        "burn_long": 10.644067796610168,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 465,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.010949152542372881,
+        "burn_short": 20.0,
+        "burn_long": 10.94915254237288,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 470,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.011288135593220339,
+        "burn_short": 20.0,
+        "burn_long": 11.288135593220339,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 475,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.011627118644067798,
+        "burn_short": 20.0,
+        "burn_long": 11.627118644067798,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 480,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.011966101694915255,
+        "burn_short": 20.0,
+        "burn_long": 11.966101694915254,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 485,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.012271186440677966,
+        "burn_short": 20.0,
+        "burn_long": 12.271186440677965,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 490,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.012610169491525422,
+        "burn_short": 20.0,
+        "burn_long": 12.610169491525422,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 495,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.012949152542372883,
+        "burn_short": 20.0,
+        "burn_long": 12.949152542372882,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 500,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.01328813559322034,
+        "burn_short": 20.0,
+        "burn_long": 13.28813559322034,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 505,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.01359322033898305,
+        "burn_short": 20.0,
+        "burn_long": 13.59322033898305,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 510,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.013932203389830509,
+        "burn_short": 20.0,
+        "burn_long": 13.932203389830509,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 515,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.014271186440677965,
+        "burn_short": 20.0,
+        "burn_long": 14.271186440677964,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 520,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.014610169491525427,
+        "burn_short": 20.0,
+        "burn_long": 14.610169491525427,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 525,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.014915254237288136,
+        "burn_short": 20.0,
+        "burn_long": 14.915254237288137,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 530,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.015254237288135592,
+        "burn_short": 20.0,
+        "burn_long": 15.254237288135592,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 535,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.015593220338983051,
+        "burn_short": 20.0,
+        "burn_long": 15.59322033898305,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 540,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.01593220338983051,
+        "burn_short": 20.0,
+        "burn_long": 15.93220338983051,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 545,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.01623728813559322,
+        "burn_short": 20.0,
+        "burn_long": 16.237288135593218,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 550,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.016576271186440675,
+        "burn_short": 20.0,
+        "burn_long": 16.576271186440675,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 555,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.016915254237288135,
+        "burn_short": 20.0,
+        "burn_long": 16.915254237288135,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 560,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.017254237288135594,
+        "burn_short": 20.0,
+        "burn_long": 17.254237288135595,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 565,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.017559322033898303,
+        "burn_short": 20.0,
+        "burn_long": 17.5593220338983,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 570,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.017898305084745762,
+        "burn_short": 20.0,
+        "burn_long": 17.89830508474576,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 575,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.018237288135593218,
+        "burn_short": 20.0,
+        "burn_long": 18.237288135593218,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 580,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.018576271186440677,
+        "burn_short": 20.0,
+        "burn_long": 18.576271186440678,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 585,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.01888135593220339,
+        "burn_short": 20.0,
+        "burn_long": 18.88135593220339,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 590,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.019220338983050846,
+        "burn_short": 20.0,
+        "burn_long": 19.220338983050844,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 595,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.019559322033898305,
+        "burn_short": 20.0,
+        "burn_long": 19.559322033898304,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 600,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.01989830508474576,
+        "burn_short": 20.0,
+        "burn_long": 19.89830508474576,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 605,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 610,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 615,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 620,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 625,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 630,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 635,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 640,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 645,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 650,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 655,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 660,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 665,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 670,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 675,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 680,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 685,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 690,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 695,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 700,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 705,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 710,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 715,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 720,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 725,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 730,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 735,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 740,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 745,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 750,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 755,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 760,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 765,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 770,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 775,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 780,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 785,
+        "error_ratio_short": 0.02,
+        "error_ratio_long": 0.02,
+        "burn_short": 20.0,
+        "burn_long": 20.0,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 790,
+        "error_ratio_short": 0.016999999999999998,
+        "error_ratio_long": 0.019796610169491524,
+        "burn_short": 16.999999999999996,
+        "burn_long": 19.796610169491522,
+        "state_BurnMultiWindow": "firing",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 795,
+        "error_ratio_short": 0.012,
+        "error_ratio_long": 0.01945762711864407,
+        "burn_short": 12.0,
+        "burn_long": 19.45762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 800,
+        "error_ratio_short": 0.006999999999999999,
+        "error_ratio_long": 0.019118644067796613,
+        "burn_short": 6.999999999999999,
+        "burn_long": 19.118644067796613,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 805,
+        "error_ratio_short": 0.002,
+        "error_ratio_long": 0.018779661016949153,
+        "burn_short": 2.0,
+        "burn_long": 18.779661016949152,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 810,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.01847457627118644,
+        "burn_short": 0.5,
+        "burn_long": 18.47457627118644,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "firing"
+      },
+      {
+        "t": 815,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.018135593220338985,
+        "burn_short": 0.5,
+        "burn_long": 18.135593220338986,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 820,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.017796610169491526,
+        "burn_short": 0.5,
+        "burn_long": 17.796610169491526,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 825,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.01745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 17.45762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 830,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.017152542372881358,
+        "burn_short": 0.5,
+        "burn_long": 17.152542372881356,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 835,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0168135593220339,
+        "burn_short": 0.5,
+        "burn_long": 16.8135593220339,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 840,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.01647457627118644,
+        "burn_short": 0.5,
+        "burn_long": 16.47457627118644,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 845,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.016135593220338983,
+        "burn_short": 0.5,
+        "burn_long": 16.135593220338983,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 850,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.01583050847457627,
+        "burn_short": 0.5,
+        "burn_long": 15.83050847457627,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 855,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.015491525423728813,
+        "burn_short": 0.5,
+        "burn_long": 15.491525423728813,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 860,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.015152542372881354,
+        "burn_short": 0.5,
+        "burn_long": 15.152542372881353,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 865,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0148135593220339,
+        "burn_short": 0.5,
+        "burn_long": 14.8135593220339,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 870,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.014508474576271186,
+        "burn_short": 0.5,
+        "burn_long": 14.508474576271185,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "firing",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 875,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.014169491525423728,
+        "burn_short": 0.5,
+        "burn_long": 14.169491525423728,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 880,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.01383050847457627,
+        "burn_short": 0.5,
+        "burn_long": 13.83050847457627,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 885,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.013491525423728813,
+        "burn_short": 0.5,
+        "burn_long": 13.491525423728813,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 890,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0131864406779661,
+        "burn_short": 0.5,
+        "burn_long": 13.1864406779661,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 895,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.012847457627118643,
+        "burn_short": 0.5,
+        "burn_long": 12.847457627118644,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 900,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.012508474576271187,
+        "burn_short": 0.5,
+        "burn_long": 12.508474576271187,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 905,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.012169491525423728,
+        "burn_short": 0.5,
+        "burn_long": 12.169491525423728,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 910,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.011864406779661017,
+        "burn_short": 0.5,
+        "burn_long": 11.864406779661017,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 915,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.01152542372881356,
+        "burn_short": 0.5,
+        "burn_long": 11.525423728813559,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 920,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0111864406779661,
+        "burn_short": 0.5,
+        "burn_long": 11.1864406779661,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 925,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.010847457627118645,
+        "burn_short": 0.5,
+        "burn_long": 10.847457627118645,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 930,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.010542372881355932,
+        "burn_short": 0.5,
+        "burn_long": 10.542372881355933,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 935,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.010203389830508473,
+        "burn_short": 0.5,
+        "burn_long": 10.203389830508472,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 940,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.009864406779661017,
+        "burn_short": 0.5,
+        "burn_long": 9.864406779661017,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 945,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00952542372881356,
+        "burn_short": 0.5,
+        "burn_long": 9.525423728813559,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 950,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.009220338983050847,
+        "burn_short": 0.5,
+        "burn_long": 9.220338983050848,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 955,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00888135593220339,
+        "burn_short": 0.5,
+        "burn_long": 8.88135593220339,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 960,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.008542372881355932,
+        "burn_short": 0.5,
+        "burn_long": 8.542372881355933,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 965,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.008203389830508475,
+        "burn_short": 0.5,
+        "burn_long": 8.203389830508474,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 970,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.007898305084745762,
+        "burn_short": 0.5,
+        "burn_long": 7.898305084745762,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 975,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0075593220338983046,
+        "burn_short": 0.5,
+        "burn_long": 7.5593220338983045,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 980,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.007220338983050847,
+        "burn_short": 0.5,
+        "burn_long": 7.220338983050847,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 985,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0068813559322033905,
+        "burn_short": 0.5,
+        "burn_long": 6.88135593220339,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 990,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.006576271186440678,
+        "burn_short": 0.5,
+        "burn_long": 6.576271186440677,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 995,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0062372881355932195,
+        "burn_short": 0.5,
+        "burn_long": 6.23728813559322,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1000,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.005898305084745763,
+        "burn_short": 0.5,
+        "burn_long": 5.898305084745763,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1005,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.005559322033898305,
+        "burn_short": 0.5,
+        "burn_long": 5.559322033898305,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1010,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.005254237288135593,
+        "burn_short": 0.5,
+        "burn_long": 5.2542372881355925,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1015,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.004915254237288135,
+        "burn_short": 0.5,
+        "burn_long": 4.915254237288135,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1020,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.004576271186440678,
+        "burn_short": 0.5,
+        "burn_long": 4.576271186440677,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1025,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.00423728813559322,
+        "burn_short": 0.5,
+        "burn_long": 4.237288135593221,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1030,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.003932203389830508,
+        "burn_short": 0.5,
+        "burn_long": 3.9322033898305078,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1035,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0035932203389830507,
+        "burn_short": 0.5,
+        "burn_long": 3.5932203389830506,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1040,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.003254237288135593,
+        "burn_short": 0.5,
+        "burn_long": 3.254237288135593,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1045,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0029152542372881357,
+        "burn_short": 0.5,
+        "burn_long": 2.915254237288136,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1050,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0026101694915254235,
+        "burn_short": 0.5,
+        "burn_long": 2.6101694915254234,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1055,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.002271186440677966,
+        "burn_short": 0.5,
+        "burn_long": 2.271186440677966,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1060,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0019322033898305085,
+        "burn_short": 0.5,
+        "burn_long": 1.9322033898305084,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1065,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0015932203389830506,
+        "burn_short": 0.5,
+        "burn_long": 1.5932203389830506,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1070,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0012881355932203389,
+        "burn_short": 0.5,
+        "burn_long": 1.2881355932203389,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1075,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0009491525423728814,
+        "burn_short": 0.5,
+        "burn_long": 0.9491525423728814,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1080,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0006101694915254237,
+        "burn_short": 0.5,
+        "burn_long": 0.6101694915254237,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1085,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 0.4745762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1090,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1095,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1100,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1105,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 0.4745762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1110,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1115,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1120,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1125,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 0.4745762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1130,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1135,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1140,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1145,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 0.4745762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1150,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1155,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1160,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1165,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 0.4745762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1170,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1175,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1180,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1185,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0004745762711864407,
+        "burn_short": 0.5,
+        "burn_long": 0.4745762711864407,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1190,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1195,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      },
+      {
+        "t": 1200,
+        "error_ratio_short": 0.0005,
+        "error_ratio_long": 0.0005084745762711864,
+        "burn_short": 0.5,
+        "burn_long": 0.5084745762711864,
+        "state_BurnMultiWindow": "inactive",
+        "state_BurnLongOnly": "inactive",
+        "state_NaiveThreshold": "inactive"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "BurnMultiWindow が発火し、解除された",
+      "pass": true,
+      "detail": "発火 216.86234068870544 秒、解除 11.906458616256714 秒"
+    },
+    {
+      "name": "BurnMultiWindow の発火・解除が理論値の 20 秒以内",
+      "pass": true,
+      "detail": "差 発火 0.9 秒、解除 4.9 秒"
+    },
+    {
+      "name": "BurnLongOnly が発火し、解除された",
+      "pass": true,
+      "detail": "発火 216.86234068870544 秒、解除 92.22657251358032 秒"
+    },
+    {
+      "name": "BurnLongOnly の発火・解除が理論値の 20 秒以内",
+      "pass": true,
+      "detail": "差 発火 0.9 秒、解除 8.2 秒"
+    },
+    {
+      "name": "NaiveThreshold が発火し、解除された",
+      "pass": true,
+      "detail": "発火 152.57116150856018 秒、解除 31.996569633483887 秒"
+    },
+    {
+      "name": "NaiveThreshold の発火・解除が理論値の 20 秒以内",
+      "pass": true,
+      "detail": "差 発火 2.6 秒、解除 2.0 秒"
+    },
+    {
+      "name": "複数ウィンドウは長い窓だけより早く解除される",
+      "pass": true,
+      "detail": "11.906458616256714 秒 対 92.22657251358032 秒"
+    },
+    {
+      "name": "Mimir の alertmanager でアラートが active になった",
+      "pass": true,
+      "detail": "初めて見えたのは障害開始から 152.6 秒後"
+    },
+    {
+      "name": "ルールの評価間隔が 5 秒前後",
+      "pass": true,
+      "detail": "中央値 5.0 秒（244 回）"
+    }
+  ],
+  "notes": [
+    "理論値は 発火=W×T/B、解除=短い窓×(1−T/B)（短い窓なし: W×(1−T/B)）。ideal_sim は遅れのない理想の窓で 0.1 秒刻みに求めた値",
+    "発火・解除は ruler の alerts API を 2 秒ごとに見た時刻で、2 秒の粒度を持つ。障害の開始以降の最初の遷移だけを採る",
+    "起動直後（最初の約 15 秒）は窓にサンプルが少なく、長い窓のルールが誤って発火することがある（warmup_false_alerts）。平常 300 秒を置いて、窓が満ちてから障害を起こす",
+    "Mimir の ruler は評価の遅延の既定が 1 分。テナント e08-slo だけ ruler_evaluation_delay_duration: 0s にした（config/mimir/runtime.yaml）"
+  ]
+}

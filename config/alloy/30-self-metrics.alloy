@@ -1,0 +1,28 @@
+// 基盤自身のメトリクスを集め、テナント lab-meta で Mimir へ remote write する。
+// 参照: https://grafana.com/docs/alloy/v1.23/reference/components/prometheus/prometheus.scrape/
+//       https://grafana.com/docs/alloy/v1.23/reference/components/prometheus/prometheus.remote_write/
+
+prometheus.exporter.self "alloy" {}
+
+prometheus.scrape "lab_meta" {
+  scrape_interval = "15s"
+  targets = array.concat(
+    [
+      {"__address__" = "mimir:9009", "job" = "mimir"},
+      {"__address__" = "loki:3100", "job" = "loki"},
+      {"__address__" = "tempo:3200", "job" = "tempo"},
+      {"__address__" = "pyroscope:4040", "job" = "pyroscope"},
+    ],
+    prometheus.exporter.self.alloy.targets,
+  )
+  forward_to = [prometheus.remote_write.lab_meta.receiver]
+}
+
+prometheus.remote_write "lab_meta" {
+  endpoint {
+    url = "http://mimir:9009/api/v1/push"
+    headers = {
+      "X-Scope-OrgID" = "lab-meta",
+    }
+  }
+}

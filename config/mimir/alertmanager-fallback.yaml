@@ -1,0 +1,5 @@
+# テナントごとの設定がないときに使う alertmanager の既定（通知は捨てる）
+route:
+  receiver: blackhole
+receivers:
+  - name: blackhole

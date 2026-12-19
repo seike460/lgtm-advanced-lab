@@ -1,0 +1,28 @@
+// OTLP の受け口。受けたデータはテナント team-a として、各バックエンドへ流す。
+// 参照: https://grafana.com/docs/alloy/v1.23/reference/components/otelcol/otelcol.receiver.otlp/
+//
+// 実験で tail sampling や spanmetrics connector を足すときは、
+// output の traces を、新しいファイルのコンポーネントの input に差し替える。
+
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+    metrics = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    logs    = [otelcol.exporter.otlphttp.loki.input]
+    traces  = [otelcol.exporter.otlp.tempo.input]
+    metrics = [otelcol.exporter.otlphttp.mimir.input]
+  }
+}

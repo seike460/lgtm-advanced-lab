@@ -1,0 +1,167 @@
+# テナントごとの上書き（Tempo は定期的に再読み込みする）
+# 参照: https://grafana.com/docs/tempo/v3.1.x/configuration/#overrides
+#
+# 注意: テナントを書くと defaults とはフィールド単位で混ざらない。
+# processors など必要な値は、そのテナントのブロックに全部書く。
+# 何も書かないテナントは tempo.yaml の overrides.defaults が使われる。
+#
+# 例（実験で系列数の上限だけ下げたいとき）:
+# overrides:
+#   "e03-cardinality":
+#     metrics_generator:
+#       processors: ["span-metrics", "service-graphs"]
+#       generate_native_histograms: both
+#       max_active_series: 500
+overrides:
+  # ---- E3/E4 ここから（span metrics と TraceQL metrics の比較） ----
+  # 参照: https://grafana.com/docs/tempo/v3.1.x/configuration/#overrides
+  # E3: 同じスパンを classic だけ、native だけのテナントへ送って比べる
+  "e03-classic":
+    ingestion:
+      # テナントの上書きは defaults と混ざらないので、取り込みの上限も書く（書かないと 0 で 429 になる）
+      rate_limit_bytes: 20000000
+      burst_size_bytes: 40000000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 20000
+      collection_interval: 15s
+  "e03-native":
+    ingestion:
+      # テナントの上書きは defaults と混ざらないので、取り込みの上限も書く（書かないと 0 で 429 になる）
+      rate_limit_bytes: 20000000
+      burst_size_bytes: 40000000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: native
+      # 既定値を明示（バケットの伸び率 1.1、最大 100 個）
+      native_histogram_bucket_factor: 1.1
+      native_histogram_max_bucket_number: 100
+      max_active_series: 20000
+      collection_interval: 15s
+  # E4: 3 方式を同じテナントで比べる（classic と native の両方を出す）
+  "e04-traceql":
+    ingestion:
+      # テナントの上書きは defaults と混ざらないので、取り込みの上限も書く（書かないと 0 で 429 になる）
+      rate_limit_bytes: 20000000
+      burst_size_bytes: 40000000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: both
+      max_active_series: 20000
+      collection_interval: 15s
+  # E4: 「次元を足せば span metrics でも答えられる」ことの確認用。
+  # customer_tier と region を次元に足す（dimensions は上書きなので全部書く）
+  "e04-dims":
+    ingestion:
+      # テナントの上書きは defaults と混ざらないので、取り込みの上限も書く（書かないと 0 で 429 になる）
+      rate_limit_bytes: 20000000
+      burst_size_bytes: 40000000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 50000
+      collection_interval: 15s
+      processor:
+        span_metrics:
+          dimensions:
+            - http.request.method
+            - http.route
+            - http.response.status_code
+            - customer_tier
+            - region
+  # ---- E3/E4 ここまで ----
+  # e09-begin
+  # E9: 取り込みレートの上限（1KB/秒、バースト 2KB）。
+  # テナントのブロックは defaults と混ざらない。書かない項目は 0 になる（下の e09-tsize で実測した落とし穴）
+  "e09-trate":
+    ingestion:
+      rate_limit_bytes: 1000
+      burst_size_bytes: 2000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics", "service-graphs"]
+  # E9: 1 トレースの大きさの上限（2KB）。レートは十分に大きくして、この上限だけを試す
+  "e09-tsize":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    global:
+      max_bytes_per_trace: 2000
+    metrics_generator:
+      processors: ["span-metrics", "service-graphs"]
+
+  # E9: metrics-generator の系列数の上限（200 系列）。processors などは全部書く。
+  # 系列は約 15 分は枠を使い続けるので、繰り返し実行できるように 6 つ用意し、空いているものを使う
+  "e09-tgen-1":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 200
+      collection_interval: 15s
+  # E9: metrics-generator の系列数の上限（200 系列）。processors などは全部書く。
+  # 系列は約 15 分は枠を使い続けるので、繰り返し実行できるように 6 つ用意し、空いているものを使う
+  "e09-tgen-2":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 200
+      collection_interval: 15s
+  # E9: metrics-generator の系列数の上限（200 系列）。processors などは全部書く。
+  # 系列は約 15 分は枠を使い続けるので、繰り返し実行できるように 6 つ用意し、空いているものを使う
+  "e09-tgen-3":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 200
+      collection_interval: 15s
+  # E9: metrics-generator の系列数の上限（200 系列）。processors などは全部書く。
+  # 系列は約 15 分は枠を使い続けるので、繰り返し実行できるように 6 つ用意し、空いているものを使う
+  "e09-tgen-4":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 200
+      collection_interval: 15s
+  # E9: metrics-generator の系列数の上限（200 系列）。processors などは全部書く。
+  # 系列は約 15 分は枠を使い続けるので、繰り返し実行できるように 6 つ用意し、空いているものを使う
+  "e09-tgen-5":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 200
+      collection_interval: 15s
+  # E9: metrics-generator の系列数の上限（200 系列）。processors などは全部書く。
+  # 系列は約 15 分は枠を使い続けるので、繰り返し実行できるように 6 つ用意し、空いているものを使う
+  "e09-tgen-6":
+    ingestion:
+      rate_limit_bytes: 15000000
+      burst_size_bytes: 20000000
+      max_traces_per_user: 10000
+    metrics_generator:
+      processors: ["span-metrics"]
+      generate_native_histograms: classic
+      max_active_series: 200
+      collection_interval: 15s
+  # e09-end

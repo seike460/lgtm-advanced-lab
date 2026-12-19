@@ -1,0 +1,56 @@
+# Mimir 3.2.7 monolithic（1 コンテナ）。起動:
+#   make up（個別なら docker compose -p lgtm-lab-mimir -f compose/mimir.yaml --project-directory . up -d）
+# native histogram と exemplar の材料を書く Prometheus は profile "feeder" で別にしてある
+services:
+  mimir:
+    image: grafana/mimir:3.2.7
+    command:
+      - -config.file=/etc/mimir/mimir.yaml
+    ports:
+      - "127.0.0.1:19009:9009"
+    volumes:
+      # 設定はフォルダごとマウントする。ファイル単位でマウントすると、
+      # エディタが作り直したファイル（inode が変わる）がコンテナから見えなくなる。
+      - ./config/mimir:/etc/mimir:ro
+      - lgtm-lab-mimir-data:/data
+    networks: [lab]
+    mem_limit: 1536m   # E4 の e04-dims（約 2.7 万系列）などで 1g では OOM になったため引き上げ
+    # mimir のイメージには sh も wget もない（distroless 相当）。healthcheck は下の mimir-health が代わる
+
+  # mimir の /ready を外から見張る sidecar（busybox の wget を使う）
+  mimir-health:
+    image: prom/prometheus:v3.17.0
+    entrypoint: ["/bin/sleep", "infinity"]
+    networks: [lab]
+    mem_limit: 16m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://mimir:9009/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 10s
+
+  # 自分自身をスクレイプして Mimir へ remote write する（native histogram と exemplar を含む）
+  prom-feeder:
+    profiles: ["feeder"]
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --enable-feature=native-histograms,exemplar-storage
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./config/mimir/prometheus-feeder.yml:/etc/prometheus/prometheus.yml:ro
+    networks: [lab]
+    mem_limit: 256m
+    depends_on:
+      mimir-health:
+        condition: service_healthy
+
+volumes:
+  lgtm-lab-mimir-data:
+    name: lgtm-lab-mimir-data
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true

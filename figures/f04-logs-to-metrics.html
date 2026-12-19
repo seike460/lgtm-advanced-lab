@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>F4 ログからメトリクス</title>
+<meta name="figure-size" content="800x520">
+<link rel="stylesheet" href="kit/kit.css">
+<style>#figure { height: 520px; }</style>
+</head>
+<body>
+<div id="figure"></div>
+<script src="kit/kit.js"></script>
+<script>
+// F4 ログの集計を recording rule に移す。左: 見る期間と応答時間の折れ線、右: 代償の数字 3 つ。
+// 数字はすべて results/e02.json から読む。
+(async () => {
+  try {
+    const { data } = await Kit.loadFirst(["../results/e02.json"]);
+    const m = data.measurements, P = data.params, V = data.versions;
+    const C = Kit.css, F = Kit.fmt;
+    const cmp = m.comparison;
+    const ratios = ["requests", "p95", "error_ratio"].map((k) => cmp[k].speedup_median);
+    const lo = Math.round(Math.min(...ratios)), hi = Math.round(Math.max(...ratios));
+    const sc = m.logql_scaling;
+    const al = m.aligned_instant_vs_recorded.requests;
+    if (al.recorded_equals_pushed_by_eval_ratio !== 1) throw new Error("記録値が評価時点までの送信行数と一致しません: " + al.recorded_equals_pushed_by_eval_ratio);
+    const nSeries = m.mimir_series_total, nRule = Math.round(nSeries / P.routes);
+    const f = Kit.frame({
+      title: `ログの集計を recording rule に移すと、応答は ${lo}〜${hi} 倍速くなる`,
+      sub: `毎秒 ${F.int(P.lines_per_sec)} 行のログから、件数・p95・エラー率のグラフを作る。LogQL でその場で計算する場合と、Loki の ruler が Mimir に記録した値を読む場合を比べた`,
+      foot: `測定: Loki ${V.loki} の ruler → Mimir ${V.mimir}。評価の間隔 ${P.rule_interval_sec} 秒。results/e02.json`,
+    });
+    const last = sc[sc.length - 1], win = Math.round(P.compare_window_sec / 60);
+    f.el.querySelector(".f-title").innerHTML = `LogQL の集計は、見る期間に比例して遅くなる。<br>recording rule なら、${last.minutes} 分でも約 ${Math.round(last.promql_requests.median_ms)}ms で返る`;
+    const { svg: s, w, h } = f, g = Kit.add(s, "g");
+    const ink = C("--ink"), connect = C("--connect"), neutral = C("--neutral"), ink2 = C("--ink-2");
+    const logql = sc.map((d) => [d.minutes, d.requests.median_ms]);
+    const mimir = sc.map((d) => [d.minutes, d.promql_requests.median_ms]);
+
+    // 左のグラフ
+    const lw = Math.round(w * 0.6), ax = 48, top = 26, bot = h - 40;
+    const plotR = lw - 138;
+    const maxMin = Math.max(...sc.map((d) => d.minutes));
+    const lMax = Math.max(...logql.map((p) => p[1]));
+    const yStep = Kit.ticks(lMax, 4)[1];
+    const yMax = Math.ceil(lMax / yStep) * yStep;
+    const yTicks = Array.from({ length: Math.round(yMax / yStep) + 1 }, (_, i) => i * yStep);
+    const xs = Kit.linear(0, maxMin, ax, plotR), ys = Kit.linear(0, yMax, bot, top);
+    Kit.text(g, 0, 8, "応答時間（ms）", { cls: "t-2" });
+    yTicks.forEach((v) => {
+      Kit.line(g, ax, ys(v), plotR + 8, ys(v), { stroke: C("--grid") });
+      Kit.text(g, ax - 8, ys(v), F.int(v), { anchor: "end", cls: "t-2" });
+    });
+    Kit.line(g, ax, bot, plotR + 8, bot, { stroke: C("--axis") });
+    sc.forEach((d) => {
+      Kit.line(g, xs(d.minutes), bot, xs(d.minutes), bot + 4, { stroke: C("--axis") });
+      Kit.text(g, xs(d.minutes), bot + 16, String(d.minutes), { anchor: "middle", cls: "t-2" });
+    });
+    Kit.text(g, (ax + plotR) / 2, bot + 32, "見る期間（分）", { anchor: "middle", cls: "t-2" });
+    Kit.polyline(g, logql.map(([a, b]) => [xs(a), ys(b)]), neutral);
+    Kit.polyline(g, mimir.map(([a, b]) => [xs(a), ys(b)]), connect);
+    logql.forEach(([a, b]) => Kit.dot(g, xs(a), ys(b), neutral, 3));
+    mimir.forEach(([a, b]) => Kit.dot(g, xs(a), ys(b), connect, 3));
+    const le = logql[logql.length - 1], me = mimir[mimir.length - 1];
+    Kit.text(g, xs(le[0]) + 12, ys(le[1]) - 9, "LogQL", { cls: "t-b", style: "font-size:14px" });
+    Kit.text(g, xs(le[0]) + 12, ys(le[1]) + 10, F.int(le[1]) + " ms", { cls: "t-b", style: "font-size:18px" });
+    Kit.text(g, xs(me[0]) + 12, ys(me[1]) - 54, "Mimir", { cls: "t-b", style: `font-size:14px;fill:${connect}` });
+    Kit.text(g, xs(me[0]) + 12, ys(me[1]) - 36, "recording rule", { cls: "t-2" });
+    Kit.text(g, xs(me[0]) + 12, ys(me[1]) - 14, F.num(me[1]) + " ms", { cls: "t-b", style: `font-size:18px;fill:${connect}` });
+
+    // 右の数字 3 つ
+    const rx = lw + 20, rw = w - rx, rowH = (h - 8) / 3;
+    const rr = ["requests", "p95", "error_ratio"].map((k) => Math.round(cmp[k].speedup_median));
+    const rows = [
+      { k: `同じ ${win} 分のグラフで`, big: `${lo}〜${hi} 倍速い`, sub: "", note: `件数 ${rr[0]} 倍、p95 ${rr[1]} 倍、エラー率 ${rr[2]} 倍` },
+      { k: "記録された件数のずれ", big: `平均 ${F.pct(al.mean_rel_diff, 1)}`, sub: `最大 ${F.pct(al.max_rel_diff, 1)} 少ない`, note: "評価の瞬間に届いていない行の分" },
+      { k: "Mimir に増える系列", big: `${F.int(nSeries)} 本`, sub: "", note: `${nRule} rule × ${P.routes} route` },
+    ];
+    rows.forEach((r, i) => {
+      const y0 = 4 + i * rowH;
+      if (i > 0) Kit.line(g, rx, y0 - 4, w, y0 - 4, { stroke: C("--grid") });
+      Kit.text(g, rx, y0 + 14, r.k, { cls: "t-b", style: "font-size:14px" });
+      Kit.text(g, rx, y0 + 44, r.big, { cls: "t-b", style: "font-size:28px" });
+      let yy = y0 + 70;
+      if (r.sub) { Kit.text(g, rx, yy, r.sub, { cls: "t-b", style: "font-size:16px" }); yy += 20; }
+      if (r.note) Kit.text(g, rx, yy, r.note, { cls: "t-2" });
+    });
+    Kit.done();
+  } catch (e) { Kit.fail(e); }
+})();
+</script>
+</body>
+</html>

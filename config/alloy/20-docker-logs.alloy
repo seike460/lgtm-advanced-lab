@@ -1,0 +1,45 @@
+// コンテナの標準出力を集めて Loki（テナント team-a）へ送る。
+// compose のプロジェクト名が lgtm-lab- で始まるコンテナだけを対象にする。
+// 参照: https://grafana.com/docs/alloy/v1.23/reference/components/loki/loki.source.docker/
+
+discovery.docker "lab" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "lab_containers" {
+  targets = discovery.docker.lab.targets
+
+  // プロジェクト名が lgtm-lab- で始まらないコンテナは捨てる
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "lgtm-lab-.+"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service_name"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "lab" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.lab_containers.output
+  relabel_rules = discovery.relabel.lab_containers.rules
+  forward_to    = [loki.write.team_a.receiver]
+}
+
+loki.write "team_a" {
+  endpoint {
+    url       = "http://loki:3100/loki/api/v1/push"
+    tenant_id = "team-a"
+  }
+}

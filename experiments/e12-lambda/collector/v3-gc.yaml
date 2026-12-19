@@ -1,0 +1,30 @@
+# V3（Grafana Cloud）: V2 に batch と decouple を足す。decouple は processors の最後に置く。
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: "localhost:4318"
+processors:
+  batch: {}
+  decouple: {}
+extensions:
+  basicauth/gc:
+    client_auth:
+      username: ${env:GC_OTLP_INSTANCE_ID}
+      password: ${env:GC_OTLP_TOKEN}
+exporters:
+  debug:
+    verbosity: basic
+  otlphttp/gc:
+    endpoint: ${env:GC_OTLP_ENDPOINT}
+    auth:
+      authenticator: basicauth/gc
+    sending_queue:
+      enabled: false
+service:
+  extensions: [basicauth/gc]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch, decouple]
+      exporters: [debug, otlphttp/gc]

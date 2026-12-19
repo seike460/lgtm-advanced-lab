@@ -1,0 +1,14 @@
+# ダッシュボードの provider。同じフォルダの *.json を Grafana に読み込む。
+# 参照: https://grafana.com/docs/grafana/v13.4/administration/provisioning/#dashboards
+apiVersion: 1
+
+providers:
+  - name: lgtm-lab
+    orgId: 1
+    folder: LGTM Lab
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards

@@ -1,0 +1,55 @@
+# テナントごとの runtime overrides（10 秒ごとに再読み込み）
+# https://grafana.com/docs/loki/v3.7.x/send-data/otel/
+overrides:
+  # 属性 request.id をインデックスのラベルにする
+  e01-label:
+    otlp_config:
+      resource_attributes:
+        attributes_config:
+          - action: index_label
+            attributes:
+              - request.id
+  # request.id は structured metadata のまま（既定の扱い）
+  e01-sm:
+    otlp_config:
+      resource_attributes:
+        attributes_config:
+          - action: structured_metadata
+            attributes:
+              - request.id
+  # 暴走するテナント。ストリーム数を 1,000 までにする
+  e09-noisy:
+    max_global_streams_per_user: 1000
+  # e09-begin
+  # E9: ストリーム数の上限（push API 用と OTLP 用を分ける）。ストリームは約 30 分アクティブのまま残るので、
+  # 繰り返し実行できるようにスロットを用意し、空いているものを使う
+  e09-lstream-push-1:
+    max_global_streams_per_user: 100
+  e09-lstream-otlp-1:
+    max_global_streams_per_user: 100
+  # E9: ストリーム数の上限（push API 用と OTLP 用を分ける）。ストリームは約 30 分アクティブのまま残るので、
+  # 繰り返し実行できるようにスロットを用意し、空いているものを使う
+  e09-lstream-push-2:
+    max_global_streams_per_user: 100
+  e09-lstream-otlp-2:
+    max_global_streams_per_user: 100
+  # E9: ストリーム数の上限（push API 用と OTLP 用を分ける）。ストリームは約 30 分アクティブのまま残るので、
+  # 繰り返し実行できるようにスロットを用意し、空いているものを使う
+  e09-lstream-push-3:
+    max_global_streams_per_user: 100
+  e09-lstream-otlp-3:
+    max_global_streams_per_user: 100
+  # E9: ストリーム数の上限（push API 用と OTLP 用を分ける）。ストリームは約 30 分アクティブのまま残るので、
+  # 繰り返し実行できるようにスロットを用意し、空いているものを使う
+  e09-lstream-push-4:
+    max_global_streams_per_user: 100
+  e09-lstream-otlp-4:
+    max_global_streams_per_user: 100
+  # E9: 取り込みレートの上限（約 10KB/秒、バースト 10KB）
+  e09-lrate-push:
+    ingestion_rate_mb: 0.01
+    ingestion_burst_size_mb: 0.01
+  e09-lrate-otlp:
+    ingestion_rate_mb: 0.01
+    ingestion_burst_size_mb: 0.01
+  # e09-end

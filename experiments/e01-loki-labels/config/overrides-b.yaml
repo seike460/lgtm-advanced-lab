@@ -1,0 +1,16 @@
+# B「降ろす」: 既定の一覧を無効にし、3 つの属性だけをインデックスのラベルにする。
+# それ以外の属性（k8s.pod.name、service.instance.id など）は structured metadata になる。
+# 無効にしないと、既定の index_label が先に一致して勝つ（[docs/source-reading.md](../../../../docs/source-reading.md) の Loki の表）。
+# https://grafana.com/docs/loki/v3.7.x/send-data/otel/
+overrides:
+  # auth_enabled: false のときのテナント名は "fake"
+  fake:
+    otlp_config:
+      resource_attributes:
+        ignore_defaults: true
+        attributes_config:
+          - action: index_label
+            attributes:
+              - service.name
+              - k8s.namespace.name
+              - deployment.environment.name

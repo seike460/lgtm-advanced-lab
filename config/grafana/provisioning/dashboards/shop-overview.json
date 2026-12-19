@@ -1,0 +1,169 @@
+{
+  "uid": "shop-overview",
+  "title": "shop-overview",
+  "tags": [
+    "lgtm-lab",
+    "shop"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "description": "order-api のルート別の p99、リクエスト数、エラー率。p99 の線に重なる点が exemplar。点をクリックすると Tempo のトレースが開く。",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "ルート別 p99（点は exemplar。クリックでトレースへ）",
+      "description": "メトリクス http_server_request_duration（OTel SDK）。exemplar の trace_id は Tempo (team-a) へ飛ぶ。",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir-team-a"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir-team-a"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le, http_route) (rate(http_server_request_duration_bucket{job=\"shop/order-api\"}[1m])))",
+          "legendFormat": "{{http_route}}",
+          "range": true,
+          "exemplar": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "リクエスト数（件/秒）",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir-team-a"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir-team-a"
+          },
+          "expr": "sum by (http_route) (rate(http_server_request_duration_count{job=\"shop/order-api\"}[1m]))",
+          "legendFormat": "{{http_route}}",
+          "range": true,
+          "exemplar": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "エラー率（5xx の割合）",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir-team-a"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir-team-a"
+          },
+          "expr": "sum(rate(http_server_request_duration_count{job=\"shop/order-api\",http_response_status_code=~\"5..\"}[1m])) / sum(rate(http_server_request_duration_count{job=\"shop/order-api\"}[1m]))",
+          "legendFormat": "5xx 率",
+          "range": true,
+          "exemplar": false
+        }
+      ]
+    }
+  ]
+}

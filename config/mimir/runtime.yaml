@@ -1,0 +1,38 @@
+# テナントごとの上限。ファイルを書き換えると 5 秒以内に反映される（再起動不要）
+# 参照: https://grafana.com/docs/mimir/v3.2.x/configure/about-runtime-configuration/
+overrides:
+  # 暴走テナント。系列数 5,000、取り込みレートも低くする
+  e09-noisy:
+    max_global_series_per_user: 5000
+    ingestion_rate: 500
+    ingestion_burst_size: 2000
+  # e09-begin
+  # E9: 系列数の上限だけを試すテナント（取り込みレートは既定のまま）
+  e09-series:
+    max_global_series_per_user: 1000
+  # E9: 巻き添え実験の暴走役。上限あり（5,000 系列）
+  e09-capped:
+    max_global_series_per_user: 5000
+  # E9: 巻き添え実験の暴走役。上限を緩めた（100 万系列）
+  e09-loose:
+    max_global_series_per_user: 1000000
+  # E9: B を小さく試すとき用（E09_B_TEST=1）
+  e09-capped-test:
+    max_global_series_per_user: 700
+  e09-loose-test:
+    max_global_series_per_user: 1000000
+  # E9: 巻き添えを測る役は既定の上限（mimir.yaml の limits）のまま。ここには書かない
+  # e09-end
+  # e08-begin
+  # E8: ruler の評価遅延の既定は 1 分。時間を縮めた SLO の実験では 0 にする
+  e08-slo:
+    ruler_evaluation_delay_duration: 0s
+  # e08-end
+  # e06-begin
+  # E6: exemplar の上限を上流の既定（0）に戻したテナント。mimir.yaml の全体既定は 100000 なので、ここで 0 にする
+  e06-off:
+    max_global_exemplars_per_user: 0
+  # E6: 上限を明示したテナント（全体既定と同じ 100000）
+  e06-on:
+    max_global_exemplars_per_user: 100000
+  # e06-end

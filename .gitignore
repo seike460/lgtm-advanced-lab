@@ -1,0 +1,17 @@
+.env
+node_modules/
+dist/
+*.log
+.DS_Store
+tmp/
+
+# 負荷発生器の正解ファイル
+load/out/
+
+# 道具が作る作業用のフォルダ
+.claude/
+.yomiyasu/
+
+# Python の実行時に作られるもの
+__pycache__/
+*.pyc

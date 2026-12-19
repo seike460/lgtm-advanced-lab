@@ -1,0 +1,43 @@
+# Grafana 13.4.0（匿名 Admin、データソースを uid 固定でプロビジョニング）
+# 参照: https://grafana.com/docs/grafana/v13.4/administration/provisioning/
+name: lgtm-lab-grafana
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true
+
+volumes:
+  grafana-data:
+    name: lgtm-lab-grafana-data
+
+services:
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      # ローカル検証専用。ポートは 127.0.0.1 にしか開かない
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      # SQL expressions は 13 系で GA。明示しても害はないので、意図が読めるように書く
+      GF_FEATURE_TOGGLES_ENABLE: sqlExpressions
+      GF_SERVER_ROOT_URL: http://127.0.0.1:13000
+      # Drilldown アプリが同梱されていなければ、起動時に入れる（compose の .env で上書き可）
+      GF_INSTALL_PLUGINS: ${GF_INSTALL_PLUGINS:-}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:13000:3000"
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped

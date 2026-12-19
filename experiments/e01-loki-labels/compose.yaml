@@ -1,0 +1,24 @@
+# E1 専用の Loki を 2 つ立てる。起動は run.sh が行う（-p lgtm-lab-e01）。
+# WORK_DIR は run.sh が作る、設定のコピー置き場（A の上限を途中で変える場合に備える）
+services:
+  loki-a:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/loki.yaml", "-runtime-config.file=/etc/loki/overrides-a.yaml", "-config.expand-env=false"]
+    ports: ["127.0.0.1:13101:3100"]
+    volumes:
+      - ${WORK_DIR}:/etc/loki:ro
+      - lgtm-lab-e01-a-data:/loki
+    mem_limit: 1g
+  loki-b:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/loki.yaml", "-runtime-config.file=/etc/loki/overrides-b.yaml", "-config.expand-env=false"]
+    ports: ["127.0.0.1:13102:3100"]
+    volumes:
+      - ${WORK_DIR}:/etc/loki:ro
+      - lgtm-lab-e01-b-data:/loki
+    mem_limit: 1g
+volumes:
+  lgtm-lab-e01-a-data:
+    name: lgtm-lab-e01-a-data
+  lgtm-lab-e01-b-data:
+    name: lgtm-lab-e01-b-data

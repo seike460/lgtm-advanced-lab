@@ -1,0 +1,35 @@
+# Tempo 3.1.2 monolithic（1 コンテナ）。起動:
+#   make up（個別なら docker compose -p lgtm-lab-tempo -f compose/tempo.yaml --project-directory . up -d）
+# OTLP（4317、4318）は lgtm-lab-net の中だけに出す。ホストへは 3200 だけ公開する
+services:
+  tempo:
+    image: grafana/tempo:3.1.2
+    command:
+      - -target=all
+      - -config.file=/etc/tempo/tempo.yaml
+    ports:
+      - "127.0.0.1:13200:3200"
+      - "127.0.0.1:13318:4318"   # OTLP HTTP。実験がテナントを指定して直接送るための口
+    volumes:
+      # 設定はフォルダごとマウントする。ファイル単位でマウントすると、
+      # エディタが作り直したファイル（inode が変わる）がコンテナから見えなくなる。
+      - ./config/tempo:/etc/tempo:ro
+      - lgtm-lab-tempo-data:/var/tempo
+    networks: [lab]
+    mem_limit: 1536m   # E3/E4 の負荷（2 テナント x 毎秒 300 本）で 1g では OOM になったため引き上げ
+    healthcheck:
+      # イメージにシェルも wget も無いので、Tempo 自身の -health を使う
+      test: ["CMD", "/tempo", "-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+volumes:
+  lgtm-lab-tempo-data:
+    name: lgtm-lab-tempo-data
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true

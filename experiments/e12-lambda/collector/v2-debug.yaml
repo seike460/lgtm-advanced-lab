@@ -1,0 +1,15 @@
+# V2（送信先なし）: コレクターのレイヤー。batch なし。同期で debug exporter に流す。
+# 参照: https://github.com/open-telemetry/opentelemetry-lambda/tree/layer-collector/0.25.0/collector
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: "localhost:4318"
+exporters:
+  debug:
+    verbosity: basic
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]

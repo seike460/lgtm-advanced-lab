@@ -1,0 +1,38 @@
+# Alloy 1.23.0（OTLP 受信、コンテナログ収集、基盤メトリクスのスクレイプ、プロファイル受信）
+# 参照: https://grafana.com/docs/alloy/v1.23/
+name: lgtm-lab-alloy
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true
+
+services:
+  alloy:
+    image: grafana/alloy:v1.23.0
+    # ディレクトリを渡すと、中の *.alloy を全部読み込む。用途別のファイルを足すだけで拡張できる
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy
+    volumes:
+      - ./config/alloy:/etc/alloy:ro
+      # loki.source.docker がコンテナの標準出力を読むために使う（読み取りだけ）
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:12345:12345"
+      - "127.0.0.1:34317:4317"
+      - "127.0.0.1:34318:4318"
+      - "127.0.0.1:34041:4041"   # pyroscope.receive_http
+      - "127.0.0.1:34328:4328"   # E10（サンプリングの順序）専用の OTLP HTTP 受信口
+    networks:
+      - lab
+    healthcheck:
+      # イメージに curl が無いので、bash の /dev/tcp で /-/ready を叩く
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/ready HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q 200"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped

@@ -1,0 +1,32 @@
+# Pyroscope 2.5.1（単一バイナリ、ストレージは既定のまま、マルチテナント有効）
+# 参照: https://grafana.com/docs/pyroscope/latest/configure-server/
+name: lgtm-lab-pyroscope
+
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true
+
+volumes:
+  pyroscope-data:
+    name: lgtm-lab-pyroscope-data
+
+services:
+  pyroscope:
+    image: grafana/pyroscope:2.5.1
+    # distroless のため、コンテナ内に shell も curl もない。healthcheck は付けられない（README に注意として書く）
+    command:
+      - -auth.multitenancy-enabled=true
+      # 既定だと起動後 15 秒ほど ready にならない。単一インスタンスの検証用なので 0 にする
+      - -metastore.min-ready-duration=0
+      - -ingester.min-ready-duration=0
+      - -segment-writer.min-ready-duration=0
+      # マルチテナントでは自己プロファイルにも tenant が要る。無いと 401 が出続ける
+      - -self-profiling.tenant-id=lab-meta
+    volumes:
+      - pyroscope-data:/data
+    ports:
+      - "127.0.0.1:14040:4040"
+    networks:
+      - lab
+    restart: unless-stopped

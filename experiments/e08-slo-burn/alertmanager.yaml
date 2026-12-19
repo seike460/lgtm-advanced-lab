@@ -1,0 +1,10 @@
+# テナント e08-slo の alertmanager 設定。受け先は存在しない webhook（通知の到達までは見ない）
+alertmanager_config: |
+  route:
+    receiver: sink
+    group_wait: 0s
+    group_by: [alertname]
+  receivers:
+    - name: sink
+      webhook_configs:
+        - url: http://127.0.0.1:9/hook

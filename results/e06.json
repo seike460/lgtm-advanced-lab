@@ -1,0 +1,245 @@
+{
+  "experiment": "e06",
+  "title": "exemplar でメトリクスからトレースへ飛ぶ",
+  "ran_at": "2026-12-19T16:59:45Z",
+  "duration_sec": 231,
+  "versions": {
+    "mimir": "3.2.7",
+    "tempo": "3.1.2",
+    "grafana": "13.4.0"
+  },
+  "params": {
+    "rate_rps": 20,
+    "duration": "180s",
+    "run_id": "e06-165554",
+    "app_tenant": "team-a",
+    "part_a_datapoints": 50,
+    "slow_threshold": "正解ファイルの duration_ms の p99"
+  },
+  "measurements": {
+    "negative_control": {
+      "trace_id": "927e4fc23c1009446a3cbe1c2ddc6a0a",
+      "v1": {
+        "status": 404,
+        "body_head": "",
+        "has_spans": false
+      },
+      "v2": {
+        "status": 200,
+        "body_head": "{\"trace\":{},\"metrics\":{}}",
+        "has_spans": false
+      }
+    },
+    "reach_criterion": "v1 /api/traces/<id> の本文に spans が 1 つ以上",
+    "part_a_tenants": {
+      "e06-off": {
+        "sent_datapoints_with_exemplar": 50,
+        "http_status": 200,
+        "http_body": "{}",
+        "query_exemplars_count": 0,
+        "series_count_of_samples": 2,
+        "metric_deltas": {
+          "cortex_discarded_exemplars_total": 0,
+          "cortex_distributor_exemplars_in_total": 50.0,
+          "cortex_ingester_ingested_exemplars_total": 0,
+          "cortex_ingester_tsdb_exemplar_exemplars_appended_total": 0.0,
+          "cortex_ingester_tsdb_exemplar_exemplars_in_storage": 0
+        },
+        "discarded_by_reason": {},
+        "log_lines_mentioning_tenant": 0,
+        "log_sample": []
+      },
+      "e06-on": {
+        "sent_datapoints_with_exemplar": 50,
+        "http_status": 200,
+        "http_body": "{}",
+        "query_exemplars_count": 50,
+        "series_count_of_samples": 2,
+        "metric_deltas": {
+          "cortex_discarded_exemplars_total": 0,
+          "cortex_distributor_exemplars_in_total": 50.0,
+          "cortex_ingester_ingested_exemplars_total": 0,
+          "cortex_ingester_tsdb_exemplar_exemplars_appended_total": 50.0,
+          "cortex_ingester_tsdb_exemplar_exemplars_in_storage": 0
+        },
+        "discarded_by_reason": {},
+        "log_lines_mentioning_tenant": 0,
+        "log_sample": []
+      }
+    },
+    "run_id": "e06-165554",
+    "exemplar_label_keys": {
+      "app": [
+        "span_id",
+        "trace_id"
+      ],
+      "tempo": [
+        "traceID"
+      ]
+    },
+    "load_sec": 180.5,
+    "truth_p95_ms": 8.52,
+    "truth_p99_ms": 13.593,
+    "settle_seconds_app": 10.0,
+    "settle_seconds_tempo": 20.1,
+    "settle_seconds_last_change": 20.1,
+    "settle_history": [
+      [
+        15.1,
+        96,
+        83
+      ],
+      [
+        20.1,
+        96,
+        87
+      ],
+      [
+        25.1,
+        96,
+        87
+      ],
+      [
+        30.1,
+        96,
+        87
+      ],
+      [
+        35.2,
+        96,
+        87
+      ],
+      [
+        40.2,
+        96,
+        87
+      ]
+    ],
+    "app": {
+      "exemplar_points_total": 96,
+      "unique_trace_ids": 96,
+      "unique_trace_ids_mine": 96,
+      "unique_trace_ids_foreign": 0,
+      "requests": 3620,
+      "request_share_with_exemplar": 0.0265,
+      "reach_tempo_200": 96,
+      "reach_rate": 1.0,
+      "slow_threshold_ms": 13.6,
+      "slow_exemplars": 17,
+      "slow_exemplars_with_fault": 17,
+      "hit_rate": 1.0,
+      "fault_share_among_all_my_exemplars": 0.2396,
+      "fault_share_among_all_requests": 0.0307,
+      "coverage_by_fault": {
+        "n_plus_one": {
+          "requests": 81,
+          "with_exemplar": 1,
+          "coverage": 0.0123
+        },
+        "slow_inventory": {
+          "requests": 23,
+          "with_exemplar": 17,
+          "coverage": 0.7391
+        },
+        "inventory_error": {
+          "requests": 7,
+          "with_exemplar": 5,
+          "coverage": 0.7143
+        },
+        "none": {
+          "requests": 3509,
+          "with_exemplar": 73,
+          "coverage": 0.0208
+        }
+      }
+    },
+    "tempo": {
+      "exemplar_points_total": 97,
+      "unique_trace_ids": 97,
+      "unique_trace_ids_mine": 87,
+      "unique_trace_ids_foreign": 10,
+      "requests": 3620,
+      "request_share_with_exemplar": 0.024,
+      "reach_tempo_200": 87,
+      "reach_rate": 1.0,
+      "slow_threshold_ms": 13.6,
+      "slow_exemplars": 14,
+      "slow_exemplars_with_fault": 12,
+      "hit_rate": 0.8571,
+      "fault_share_among_all_my_exemplars": 0.2759,
+      "fault_share_among_all_requests": 0.0307,
+      "coverage_by_fault": {
+        "n_plus_one": {
+          "requests": 81,
+          "with_exemplar": 7,
+          "coverage": 0.0864
+        },
+        "slow_inventory": {
+          "requests": 23,
+          "with_exemplar": 12,
+          "coverage": 0.5217
+        },
+        "inventory_error": {
+          "requests": 7,
+          "with_exemplar": 5,
+          "coverage": 0.7143
+        },
+        "none": {
+          "requests": 3509,
+          "with_exemplar": 63,
+          "coverage": 0.018
+        }
+      }
+    },
+    "app_at_p95": {
+      "slow_threshold_ms": 8.5,
+      "slow_exemplars": 36,
+      "slow_exemplars_with_fault": 17,
+      "hit_rate": 0.4722
+    },
+    "tempo_at_p95": {
+      "slow_threshold_ms": 8.5,
+      "slow_exemplars": 24,
+      "slow_exemplars_with_fault": 12,
+      "hit_rate": 0.5
+    }
+  },
+  "checks": [
+    {
+      "name": "上限 0 のテナントでは exemplar が 0 件",
+      "pass": true,
+      "detail": "e06-off: 0 件（送信 50 件）"
+    },
+    {
+      "name": "上限を上げたテナントでは exemplar が 1 件以上",
+      "pass": true,
+      "detail": "e06-on: 50 件（送信 50 件）"
+    },
+    {
+      "name": "上限 0 でもサンプル（本体の値）は入る",
+      "pass": true,
+      "detail": "e06-off の系列数: 2"
+    },
+    {
+      "name": "アプリの exemplar の到達率が 95% 以上（Tempo が 200 を返す）",
+      "pass": true,
+      "detail": "96/96 = 1.0（しきい値 95%。Tempo の取り込み遅延は数秒なので 95% を許容）"
+    },
+    {
+      "name": "Tempo 由来の exemplar の到達率が 95% 以上",
+      "pass": true,
+      "detail": "87/87 = 1.0"
+    },
+    {
+      "name": "陰性対照: 存在しない trace_id は「開けない」と判定される（v1・v2 とも）",
+      "pass": true,
+      "detail": "v1 404 '' / v2 200 '{\"trace\":{},\"metrics\":{}}'"
+    },
+    {
+      "name": "自分の実行の exemplar が 1 件以上ある",
+      "pass": true,
+      "detail": "アプリ 96 件、Tempo 87 件"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,86 @@
+# Loki 3.7.11 single binary（TSDB、ファイルシステム保存、レプリカ 1）
+# 参照した公式ドキュメント:
+#   https://grafana.com/docs/loki/v3.7.x/configure/
+#   https://grafana.com/docs/loki/v3.7.x/send-data/otel/
+#   https://grafana.com/docs/loki/v3.7.x/operations/storage/schema/
+#   https://grafana.com/docs/loki/v3.7.x/alert/
+auth_enabled: true
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: info
+
+common:
+  path_prefix: /loki
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+
+schema_config:
+  configs:
+    - from: "2024-01-01"
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+# テナントごとの上限と OTLP の扱いは runtime overrides で上書きする
+runtime_config:
+  file: /etc/loki/overrides.yaml
+  period: 10s
+
+limits_config:
+  allow_structured_metadata: true
+  volume_enabled: true
+  # 24 時間前からの流し込みを許す。既定は 168h だが、実験の前提として明示する
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+  creation_grace_period: 10m
+  # 既定のストリーム上限。実験テナントは overrides で変える
+  max_global_streams_per_user: 5000
+  max_query_series: 5000
+  ingestion_rate_mb: 16
+  ingestion_burst_size_mb: 32
+  retention_period: 0s
+
+ingester:
+  # 古い時刻のログを時刻順に流し込むとき、チャンクが閉じるのを早める
+  chunk_idle_period: 30m
+  max_chunk_age: 2h
+
+pattern_ingester:
+  enabled: true
+
+querier:
+  multi_tenant_queries_enabled: true
+
+ruler:
+  enable_api: true
+  rule_path: /loki/rules-temp
+  storage:
+    type: local
+    local:
+      directory: /loki/rules
+  wal:
+    dir: /loki/ruler-wal
+  evaluation_interval: 10s
+  poll_interval: 10s
+  ring:
+    kvstore:
+      store: inmemory
+  remote_write:
+    enabled: true
+    client:
+      url: http://mimir:9009/api/v1/push
+      # テナントごとの X-Scope-OrgID は ruler が自動で付ける
+
+analytics:
+  reporting_enabled: false

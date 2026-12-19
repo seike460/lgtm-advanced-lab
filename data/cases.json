@@ -1,0 +1,1412 @@
+{
+  "generated_at": "2026-12-20",
+  "cases": [
+    {
+      "id": "J01",
+      "org": "GO",
+      "country": "JP",
+      "date": "2025-09-02",
+      "title": "Grafana スタックを活用したオブザーバビリティ基盤の紹介（第6回 Grafana Meetup）",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "mimir",
+        "tempo",
+        "grafana",
+        "oncall"
+      ],
+      "scale": "ログ 2〜3TB/日、トレース 100GB/日、テナント 40 以上。Loki 100 pod、Mimir 70 pod、Tempo 20 pod（p13）。専用 EKS、S3",
+      "migrated_from": [
+        "SaaS（メトリクス）",
+        "BigQuery（ログ）"
+      ],
+      "patterns": [
+        "multi-tenant",
+        "self-hosted-scale",
+        "slo-alerting",
+        "cost-control",
+        "migration"
+      ],
+      "pattern_evidence": {
+        "multi-tenant": "テナント 40 以上（p13）。OpenResty 製の OAuth ゲートウェイ（p21）",
+        "self-hosted-scale": "Loki 100・Mimir 70・Tempo 20 pod（p13）。replication factor 1（p26）",
+        "slo-alerting": "Argo Rollouts が Mimir のエラー率・SLI で自動ロールバック（p60）",
+        "cost-control": "SaaS はデータ量課金でコストが増える（p15）",
+        "migration": "移行前はメトリクスが SaaS、ログが BigQuery（p10）"
+      },
+      "pitfalls": [
+        "障害時に Mimir がメモリ不足で停止（p27）",
+        "replication factor 1 で運用（p26）"
+      ],
+      "source_url": "https://speakerdeck.com/player/46fd2892cc3d48d08e8244c86c4799cb",
+      "source_type": "slide",
+      "verified": true,
+      "note": "移行元は「SaaS と BigQuery で料金が高かった」と書く（BigQuery の従量課金という語は資料にない）。OnCall は p50 で 2026 年 3 月末にアーカイブ予定。同じ資料の通常ページ: https://speakerdeck.com/mot_techtalk/grafanasutatukuwohuruhuo-yong-sitaobuzababiriteiji-pan-noshao-jie"
+    },
+    {
+      "id": "J02",
+      "org": "GO",
+      "country": "JP",
+      "date": "2025-02-05",
+      "title": "Grafana Loki によるサバログのコスト削減（TechTalk 資料）",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "grafana"
+      ],
+      "scale": "Loki 専用 EKS、Promtail、S3。SRE 7 名（p3）",
+      "migrated_from": [
+        "Google Cloud Logging",
+        "BigQuery Streaming Insert"
+      ],
+      "patterns": [
+        "cost-control",
+        "migration"
+      ],
+      "pattern_evidence": {
+        "cost-control": "ログコストを最大 80% 削減（p13）。読み込み側のスケジュールスケーリングで約 50% 減（p12）。VPC ピアリングで NAT を回避（p12）",
+        "migration": "移行元の課金は Cloud Logging のインジェストと BigQuery の Streaming Insert（p7）"
+      },
+      "pitfalls": [],
+      "source_url": "https://speakerdeck.com/mot_techtalk/grafana-loki-niyorusabarogunokosutoxue-jian",
+      "source_type": "slide",
+      "verified": true,
+      "note": "80% は「最大」。50% 減は読み込み側の計算費。資料は RI 購入で約 30% 減も挙げる。登壇は 2025-01-28。"
+    },
+    {
+      "id": "J03",
+      "org": "OPEN8",
+      "country": "JP",
+      "date": "2023-12-26",
+      "title": "Loki で Splunk Cloud を置き換えた記録",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "grafana"
+      ],
+      "scale": "規模の数字なし。ECS 上の Loki モノリシック、S3 のみ、Amazon Managed Grafana",
+      "migrated_from": [
+        "Splunk Cloud"
+      ],
+      "patterns": [
+        "migration"
+      ],
+      "pattern_evidence": {
+        "migration": "Splunk を解約することになり Loki へ"
+      },
+      "pitfalls": [
+        "Promtail は S3 への転送に未対応で不採用",
+        "Fluent Bit は S3 キーを JST にできず不採用"
+      ],
+      "source_url": "https://zenn.dev/open8/articles/564b77ae994d64",
+      "source_type": "blog",
+      "verified": true,
+      "note": "採用したのは Fluentd。Loki と S3 の両方へ送る。"
+    },
+    {
+      "id": "J04",
+      "org": "note",
+      "country": "JP",
+      "date": "2024-12-23",
+      "title": "Datadog から Loki へ（EKS 分散構成）",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "grafana"
+      ],
+      "scale": "保持 3 年（retention_period 1095d）。distributor・ingester は HPA で 4〜40。ingestion_rate_mb を 100 に設定",
+      "migrated_from": [
+        "Datadog"
+      ],
+      "patterns": [
+        "migration",
+        "self-hosted-scale",
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "migration": "移行元は Datadog",
+        "self-hosted-scale": "distributor・ingester とも HPA の min 4・max 40",
+        "cost-control": "Datadog へはログの数％だけを送り、日予算を使い切ってログが取れない時間が出た"
+      },
+      "pitfalls": [
+        "Amazon Managed Grafana のタイムアウトが 60 秒固定で、logcli で回避"
+      ],
+      "source_url": "https://qiita.com/takashi-fkd/items/54bd8d349ee70b9734fd",
+      "source_type": "blog",
+      "verified": true,
+      "note": "100MB/s ではなく、設定値 ingestion_rate_mb: 100 と書く。"
+    },
+    {
+      "id": "J05",
+      "org": "匿名 S 社インターン",
+      "country": "JP",
+      "date": "2025-10-28",
+      "title": "Loki（Simple Scalable）と CloudWatch の費用比較",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "grafana"
+      ],
+      "scale": "検証。Grafana 側 18.99 ドル、CloudWatch 14.42 ドル（差は約 4.6 ドル）",
+      "migrated_from": [],
+      "patterns": [
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "cost-control": "小規模では CloudWatch が安い。1 日 5,446 回クエリするまでは CloudWatch が安い"
+      },
+      "pitfalls": [
+        "小規模では自前 Loki が割高"
+      ],
+      "source_url": "https://zenn.dev/shunsei/articles/6ba398ec17ca2c",
+      "source_type": "blog",
+      "verified": true,
+      "note": "保存単価は CloudWatch が S3 の約 50 倍。"
+    },
+    {
+      "id": "J06",
+      "org": "フューチャーアーキテクト",
+      "country": "JP",
+      "date": "2025-09-10",
+      "title": "Alloy を ECS Fargate へ移行",
+      "hosting": "unknown",
+      "components": [
+        "alloy",
+        "loki",
+        "mimir"
+      ],
+      "scale": "規模の数字なし",
+      "migrated_from": [
+        "EC2 上の Alloy"
+      ],
+      "patterns": [
+        "serverless",
+        "as-code"
+      ],
+      "pattern_evidence": {
+        "serverless": "EC2 から ECS on Fargate へリアーキ。Alloy から Mimir・Loki へ転送",
+        "as-code": "設定をファイルに分け、Alloy コンテナの起動時に取得。環境差は sys.env で吸収"
+      },
+      "pitfalls": [],
+      "source_url": "https://future-architect.github.io/articles/20250910a/",
+      "source_type": "blog",
+      "verified": true,
+      "note": "公開日は 09-10（09-02 は Meetup の開催日）。「S3 から設定を取得」「サイドカー」は記事にない。S3（remote.s3）は質疑で出た未検証の案。"
+    },
+    {
+      "id": "J07",
+      "org": "MIXI みてね",
+      "country": "JP",
+      "date": "2024-04-24",
+      "title": "Grafana Meetup Japan #1 LT",
+      "hosting": "unknown",
+      "components": [
+        "grafana",
+        "loki"
+      ],
+      "scale": "規模の数字なし。Prometheus、AMP、Promtail、New Relic 併用",
+      "migrated_from": [],
+      "patterns": [],
+      "pattern_evidence": {},
+      "pitfalls": [],
+      "source_url": "https://speakerdeck.com/isaoshimizu/grafana-meetup-japan-vol-dot-1-lt",
+      "source_type": "slide",
+      "verified": true,
+      "reference": true,
+      "note": "Loki は「ログを見る」程度の記述で、LGTM の事例としては薄い。毎朝の朝会でダッシュボードを見る運用。"
+    },
+    {
+      "id": "J08",
+      "org": "グリー",
+      "country": "JP",
+      "date": "2026-07-29",
+      "title": "60 サービスを Grafana Cloud へ移行",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "約 60 サービス。監視チームは 8 名（実働は約 5 名）",
+      "migrated_from": [
+        "Ganglia（オンプレ）",
+        "OSS Prometheus（クラウド）"
+      ],
+      "patterns": [
+        "cardinality",
+        "migration"
+      ],
+      "pattern_evidence": {
+        "cardinality": "GKE の高カーディナリティで Prometheus が高負荷で停止",
+        "migration": "kube-prometheus-stack から remote write で Grafana Cloud へ"
+      },
+      "pitfalls": [
+        "高カーディナリティで Prometheus が停止"
+      ],
+      "source_url": "https://grafana.com/ja/blog/gree-modernized-monitoring-migrating-60-services-grafana-cloud/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "Mimir・Loki の名称は出てこない。Grafana と Prometheus は AWS 移行時（2015 年）に採用したもの。"
+    },
+    {
+      "id": "J09",
+      "org": "CTW",
+      "country": "JP",
+      "date": "2026-06-30",
+      "title": "ゲームごとの監視環境を Grafana Cloud で自動作成",
+      "hosting": "cloud",
+      "components": [
+        "loki",
+        "mimir",
+        "tempo",
+        "grafana",
+        "alloy"
+      ],
+      "scale": "アクティブ系列を約 40% 削減（2026 年 5 月）",
+      "migrated_from": [
+        "自社 ELK（ログ）",
+        "Datadog（メトリクス）"
+      ],
+      "patterns": [
+        "migration",
+        "cardinality",
+        "multi-tenant",
+        "as-code",
+        "ai-agent"
+      ],
+      "pattern_evidence": {
+        "migration": "ログは ELK、メトリクスは Datadog から",
+        "cardinality": "Adaptive Metrics と送信元の整理で、アクティブ系列を約 40% 削減",
+        "multi-tenant": "ゲームごとの読み取り権限とアクセスポリシーで分離",
+        "as-code": "社内 PaaS「Publisher」に Observability as Code のテンプレートを組み込み、Grafana Cloud API で連携",
+        "ai-agent": "Grafana MCP サーバーを導入"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/ja/blog/how-ctw-provisions-full-stack-game-observability-in-seconds-with-grafana-cloud/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "「Terraform」は本文にない。"
+    },
+    {
+      "id": "J10",
+      "org": "パナソニック コネクト",
+      "country": "JP",
+      "date": "2026-11-16",
+      "title": "Grafana Cloud を統合基盤に採用",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "規模の数字は記載なし。Azure 上の Kubernetes。既存の OTel Collector を継続",
+      "migrated_from": [],
+      "patterns": [
+        "ai-agent"
+      ],
+      "pattern_evidence": {
+        "ai-agent": "Agent Observability で LLM 呼び出しとツール実行をトレースとして記録。Grafana Assistant も使用"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/ja/blog/jp-panasonic-connect-selects-grafana-cloud-as-the-unified-observability-platform/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true,
+      "note": "日本語版は 2026-11-16、英語版 URL は 2026/11/10。"
+    },
+    {
+      "id": "J11",
+      "org": "DearOne",
+      "country": "JP",
+      "date": "2026-11-27",
+      "title": "ModuleApps の基盤に Grafana Cloud",
+      "hosting": "cloud",
+      "components": [
+        "grafana",
+        "alloy"
+      ],
+      "scale": "ModuleApps 上のアプリの累計ダウンロード 1 億 5,000 万回超（DearOne 自身のアプリではない）",
+      "migrated_from": [],
+      "patterns": [
+        "cost-control",
+        "ai-agent"
+      ],
+      "pattern_evidence": {
+        "cost-control": "Adaptive Telemetry で使われていないデータを特定して削減",
+        "ai-agent": "Grafana Assistant を利用"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/ja/blog/jp-dearone-selects-grafana-cloud-as-the-observability-platform-for-moduleapps",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true,
+      "note": "移行元の記載なし。"
+    },
+    {
+      "id": "J12",
+      "org": "GO",
+      "country": "JP",
+      "date": "2023-09-12",
+      "title": "LGTM! オブザーバビリティ基盤 第1話",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "mimir",
+        "tempo",
+        "grafana"
+      ],
+      "scale": "専用 EKS、S3 はコンポーネントごと。稼働半年以上。ログ反映の遅延は 2〜10 分",
+      "migrated_from": [
+        "fluent-bit から BigQuery"
+      ],
+      "patterns": [
+        "migration",
+        "cost-control",
+        "multi-tenant",
+        "self-hosted-scale"
+      ],
+      "pattern_evidence": {
+        "migration": "fluent-bit で収集して BigQuery へ。SQL 必須で UX が低く、メトリクスとトレースを扱えない",
+        "cost-control": "旧基盤比で約 30% のコスト削減。Grafana Enterprise（月 $3500＋1 アクティブユーザー $36）と Grafana Cloud は見送り",
+        "multi-tenant": "X-Scope-OrgID に namespace を対応づけ。OpenResty と Lua の OAuth ゲートウェイで Azure AD グループごとに許可テナントを制御。Prometheus は cortex-tenant 経由",
+        "self-hosted-scale": "稼働半年で運用負担は想定より小さい"
+      },
+      "pitfalls": [
+        "NAT と Streaming Insert の費用が旧基盤の課題",
+        "EKS は VPC ピアリング、GKE は Cloud NAT の固定 IP で IP 制限"
+      ],
+      "source_url": "https://techblog.goinc.jp/entry/2023/09/12/090000",
+      "source_type": "blog",
+      "verified": true,
+      "note": "OpenSearch、New Relic、Cloud Operations、CloudWatch と 10 項目で採点比較。第 2 話の公開 URL は未確認。"
+    },
+    {
+      "id": "J13",
+      "org": "GO",
+      "country": "JP",
+      "date": "2024-05-17",
+      "title": "LGTM! オブザーバビリティ基盤 第3話（分散トレーシング）",
+      "hosting": "self",
+      "components": [
+        "tempo",
+        "grafana"
+      ],
+      "scale": "規模の数字なし。Tempo（S3）、OTel Collector、Istio",
+      "migrated_from": [],
+      "patterns": [
+        "sampling",
+        "correlation"
+      ],
+      "pattern_evidence": {
+        "sampling": "Istio の Telemetry で randomSamplingPercentage 100。自前運用でインジェスト課金がなく全リクエストを追える",
+        "correlation": "アクセスログに trace_id を出力し、ログからトレースへたどる"
+      },
+      "pitfalls": [
+        "Beyla は成熟度が足りず本番では見送り",
+        "Redis の DB 文は本番では記録しない"
+      ],
+      "source_url": "https://techblog.goinc.jp/entry/2024/05/17/153729",
+      "source_type": "blog",
+      "verified": true,
+      "note": "span metrics と exemplar は記載なし。"
+    },
+    {
+      "id": "J14",
+      "org": "GO",
+      "country": "JP",
+      "date": "2024-12-05",
+      "title": "LogQL 解説",
+      "hosting": "self",
+      "components": [
+        "loki"
+      ],
+      "scale": "規模の数字なし",
+      "migrated_from": [],
+      "patterns": [
+        "query-protection"
+      ],
+      "pattern_evidence": {
+        "query-protection": "メトリクスクエリで系列数の上限（max_query_series）に達して失敗する例。sum by で集約して回避"
+      },
+      "pitfalls": [
+        "系列数が上限に達してクエリが失敗"
+      ],
+      "source_url": "https://techblog.goinc.jp/entry/2024/12/05/183855",
+      "source_type": "blog",
+      "verified": true,
+      "reference": true,
+      "note": "上限の既定値 500 は本文が既定と明言していない。recording rule の記述なし。"
+    },
+    {
+      "id": "J15",
+      "org": "GO",
+      "country": "JP",
+      "date": "2025-06-26",
+      "title": "Prometheus 3.x 移行記録",
+      "hosting": "self",
+      "components": [
+        "mimir"
+      ],
+      "scale": "規模の数字なし。Prometheus Agent モード → cortex-tenant → Mimir",
+      "migrated_from": [],
+      "patterns": [
+        "multi-tenant"
+      ],
+      "pattern_evidence": {
+        "multi-tenant": "cortex-tenant が namespace ごとに別の Mimir テナントへ書き込む"
+      },
+      "pitfalls": [
+        "Remote Write 2.0 でドット入りラベルが Mimir に拒否された（write_relabel_configs で置換）",
+        "le ラベルの値の変化（50 → 50.0）で histogram_quantile のグラフが乱れた疑い",
+        "cortex-tenant の max_conns_per_host（既定 64）不足で 400 エラー"
+      ],
+      "source_url": "https://techblog.goinc.jp/entry/2025/06/26/131419",
+      "source_type": "blog",
+      "verified": true,
+      "note": "Alloy は登場しない（実験導入は OTel Collector）。アラートは Mimir Rules と Alertmanager。"
+    },
+    {
+      "id": "J16",
+      "org": "GO",
+      "country": "JP",
+      "date": "2025-03-04",
+      "title": "TechTalk #30（Loki 自前運用）",
+      "hosting": "self",
+      "components": [
+        "loki"
+      ],
+      "scale": "削減額の数字なし",
+      "migrated_from": [
+        "マネージドサービス",
+        "SaaS（検討のみ）"
+      ],
+      "patterns": [
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "cost-control": "SaaS は基本的に全部高いと判断。Loki で見る期間は短くし、コンプライアンス用の長期保存は別系統"
+      },
+      "pitfalls": [],
+      "source_url": "https://techblog.goinc.jp/entry/2025/03/04/200956",
+      "source_type": "blog",
+      "verified": true,
+      "note": "開催は 2025-01-28。Mimir と Tempo の記述なし。"
+    },
+    {
+      "id": "J17",
+      "org": "ABEMA（AbemaTV）",
+      "country": "JP",
+      "date": "2024-10-10",
+      "title": "Grafana エコシステムの活用事例 on ABEMA（Grafana Meetup Japan #3）",
+      "hosting": "unknown",
+      "components": [
+        "loki",
+        "tempo",
+        "pyroscope",
+        "alloy",
+        "grafana"
+      ],
+      "scale": "メトリクス 23 兆超データポイント、アクティブ 1,000 万系列超、毎秒 45 万超、20TiB。EKS と GKE のマルチクラウド",
+      "migrated_from": [],
+      "patterns": [
+        "traces-to-metrics",
+        "sampling",
+        "profiles",
+        "as-code"
+      ],
+      "pattern_evidence": {
+        "traces-to-metrics": "TraceQL で status=error のスパン数をメトリクス化",
+        "sampling": "多段 OTel Collector の tail-based 構成を本番へ導入中",
+        "profiles": "Pyroscope SDK。入れられない所は Alloy で pprof を送る",
+        "as-code": "Terraform provider でアラートをテンプレート化"
+      },
+      "pitfalls": [],
+      "source_url": "https://speakerdeck.com/tetsuya28/grafana-ekosisutemunohuo-yong-shi-li-on-abema",
+      "source_type": "slide",
+      "verified": true,
+      "note": "自前か Cloud かは不明。VictoriaMetrics は構成図に描かれているだけで説明なし。Prometheus は Agent モードで 1 つに統合。開催レポート: https://dev.classmethod.jp/articles/abema-ztv-grafana-meetup-japan-3-grafanajp（開催日は本文になく、10-14 と推測されるが未確定）"
+    },
+    {
+      "id": "J18",
+      "org": "LY Corporation",
+      "country": "JP",
+      "date": null,
+      "title": "Loki の I/O 性能チューニング（連載 II）",
+      "hosting": "self",
+      "components": [
+        "loki"
+      ],
+      "scale": "ingester の replica 12（helm 設定例）。zone-aware。チャンクキャッシュのヒット率は大半の時間で 70% 以上",
+      "migrated_from": [],
+      "patterns": [
+        "self-hosted-scale",
+        "query-protection",
+        "multi-tenant"
+      ],
+      "pattern_evidence": {
+        "self-hosted-scale": "max-chunk-age を 2h から 4h へ。readiness-check-ring-health を false にして ingester の再起動待ちを約 10 分から約 2 分へ",
+        "query-protection": "Memcached に extstore 向け設定を入れてチャンクキャッシュを安定させ、大半のクエリを 10 秒未満に",
+        "multi-tenant": "tenant ごとの ingestion-rate-limit は、Loki Operational Dashboard の MBs Per Tenant の PromQL で量を測って決める（推奨手順）"
+      },
+      "pitfalls": [
+        "Memcached を既定設定で入れると cache 比率が低く、チャンク取得が 10 秒超でタイムアウト"
+      ],
+      "source_url": "https://techblog.lycorp.co.jp/zh-hant/Loki-io-performance-tunning",
+      "source_type": "blog",
+      "verified": true,
+      "note": "繁体字版のみ（日本語版 URL は 404）。公開日と Loki のバージョンは本文になし。replica 12 は設定例で、実配備数とは書かれていない。tenant 別の上限は推奨手順で、実測値は載っていない。"
+    },
+    {
+      "id": "J19",
+      "org": "LY Corporation",
+      "country": "JP",
+      "date": null,
+      "title": "Loki 2.8 から 3.3 へのアップグレード（連載 I）",
+      "hosting": "self",
+      "components": [
+        "loki"
+      ],
+      "scale": "ストリーム数 最大約 20K → 約 3K。ingester 30 → 12 replica。メモリ 90GB → 21GB。専用ノード 30 → 12 台（月約 7 万円減の見込み）",
+      "migrated_from": [
+        "Loki 2.8"
+      ],
+      "patterns": [
+        "migration",
+        "cardinality",
+        "logs-to-metrics",
+        "cost-control",
+        "self-hosted-scale"
+      ],
+      "pattern_evidence": {
+        "migration": "新クラスタを並行構築。Vector で本番ログを複製し、サンプル率 10・33・50・100% と上げる",
+        "cardinality": "pod や nodename を structured metadata へ移した",
+        "logs-to-metrics": "Vector の Log to Metric で Loki Ruler の役割を置き換え",
+        "cost-control": "専用ノードの削減で月約 7 万円減（見込み）",
+        "self-hosted-scale": "ingester とメモリの削減。Promtail 比でメモリ 30% 以下（Vector）"
+      },
+      "pitfalls": [
+        "移行前は S3 の 429（レート制限）が出ていた（新版では解消）"
+      ],
+      "source_url": "https://techblog.lycorp.co.jp/zh-hant/grafana-loki-upgrade-1",
+      "source_type": "blog",
+      "verified": true,
+      "note": "繁体字版。公開日は本文になし。月 7 万円は見込み。"
+    },
+    {
+      "id": "J20",
+      "org": "千株式会社",
+      "country": "JP",
+      "date": "2025-10-02",
+      "title": "SLI/SLO の導入経緯と導入後の変化（AWS builders.flash）",
+      "hosting": "unknown",
+      "components": [
+        "loki",
+        "tempo",
+        "grafana"
+      ],
+      "scale": "規模の数字なし。Amazon Managed Grafana、OTel。カートのレイテンシ SLO が 91% から 99%",
+      "migrated_from": [],
+      "patterns": [
+        "slo-alerting",
+        "correlation"
+      ],
+      "pattern_evidence": {
+        "slo-alerting": "Amazon Managed Grafana に SLI/SLO のダッシュボードとアラート。窓は 2 時間・1 日・7 日・28 日。厳密なバーンレートではないと明記",
+        "correlation": "トレースで N+1 クエリを特定"
+      },
+      "pitfalls": [
+        "バーンレートアラートの運用は未達",
+        "SLO の見直しは開発者だけでは手間が大きい"
+      ],
+      "source_url": "https://aws.amazon.com/jp/builders-flash/202510/sen-sli-slo-initiatives/",
+      "source_type": "blog",
+      "verified": true,
+      "note": "Loki と Tempo の運用形態は本文に記載なし。ページ中の英語表記は「Chi Corp」。"
+    },
+    {
+      "id": "J21",
+      "org": "グリー",
+      "country": "JP",
+      "date": "2025-02-25",
+      "title": "ObservabilityCON on the Road Tokyo（登壇: 岩堀氏）",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "系列数や人数は記載なし",
+      "migrated_from": [
+        "Ganglia（オンプレ）",
+        "OSS Grafana と Prometheus"
+      ],
+      "patterns": [
+        "migration"
+      ],
+      "pattern_evidence": {
+        "migration": "2015 年頃 OSS の Grafana と Prometheus。2020 年 GKE で Grafana Cloud。2021 年にオンプレを Ganglia から Grafana Cloud へ"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/events/observabilitycon-on-the-road/2025/tokyo/agenda/gree-grafana-cloud",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "J08 と同じ組織。"
+    },
+    {
+      "id": "J22",
+      "org": "tripla",
+      "country": "JP",
+      "date": "2026-12-14",
+      "title": "セルフサービスのためのプラットフォームに Grafana Cloud",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "約 10,000 施設（導入先の数で、テレメトリ量ではない）",
+      "migrated_from": [],
+      "patterns": [
+        "as-code",
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "as-code": "設定をコードとして定義し、新サービスにダッシュボードとアラートを標準で付ける",
+        "cost-control": "Adaptive Telemetry とチーム別のコスト配賦・使用量アラート"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/ja/blog/jp-tripla-selects-grafana-cloud-for-self-service-engineering",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "Loki と Tempo の名称は本文になし。東京発表は 12-15。"
+    },
+    {
+      "id": "J23",
+      "org": "FRAIM",
+      "country": "JP",
+      "date": "2024-10-15",
+      "title": "OpenTelemetry の Signals を Grafana Cloud に送る（LT）",
+      "hosting": "cloud",
+      "components": [
+        "loki",
+        "tempo",
+        "mimir"
+      ],
+      "scale": "5 分の LT。規模の数字なし",
+      "migrated_from": [],
+      "patterns": [],
+      "pattern_evidence": {},
+      "pitfalls": [
+        "トレース・メトリクス・ログでデータ構造の対応づけに注意"
+      ],
+      "source_url": "https://dev.classmethod.jp/articles/abema-ztv-grafana-meetup-japan-3-grafanajp",
+      "source_type": "blog",
+      "verified": true,
+      "reference": true,
+      "note": "本番事例ではない。公開日は開催レポートの日付。"
+    },
+    {
+      "id": "J24",
+      "org": "グリー",
+      "country": "JP",
+      "date": null,
+      "title": "日経 BP 特集（グリー、JAXA、デンソー）",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "運用負荷を半減、60 サービスを統合監視（記事の記述）",
+      "migrated_from": [
+        "AWS 上の OSS Grafana"
+      ],
+      "patterns": [
+        "migration"
+      ],
+      "pattern_evidence": {
+        "migration": "AWS 上の OSS 版 Grafana から Grafana Cloud へ"
+      },
+      "pitfalls": [],
+      "source_url": "https://special.nikkeibp.co.jp/atclh/NXT/26/grafana0220/",
+      "source_type": "media",
+      "verified": true,
+      "reference": true,
+      "note": "掲載日は本文になく、URL から 2026-02 頃と推測。Grafana Labs 寄りの内容。Loki・Tempo・Mimir の名称なし。"
+    },
+    {
+      "id": "J25",
+      "org": "個人",
+      "country": "JP",
+      "date": "2025-06-15",
+      "title": "ECS Fargate に OTel Collector・Tempo・Loki を同居させる検証",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "tempo"
+      ],
+      "scale": "検証。タスク数は 1 に制限",
+      "migrated_from": [],
+      "patterns": [
+        "serverless",
+        "correlation"
+      ],
+      "pattern_evidence": {
+        "serverless": "ECS Fargate の 1 コンテナに OTel Collector、Tempo、Loki を同居",
+        "correlation": "trace to logs と、ログからトレースは動作。exemplar は AWS 上で動かなかった"
+      },
+      "pitfalls": [
+        "exemplar の設定が AWS 上でうまくいかない",
+        "AMG は IP を固定できず NLB で遮断しきれない",
+        "2 タスク以上でデータ不整合（作者は本番は EKS を推奨）"
+      ],
+      "source_url": "https://qiita.com/ht_okg/items/39c6bc76fd79b214ed6e",
+      "source_type": "blog",
+      "verified": true,
+      "reference": true,
+      "note": "検証記事。更新は 2025-10-12。"
+    },
+    {
+      "id": "W01",
+      "org": "Dropbox",
+      "country": "海外",
+      "date": "2025-06-28",
+      "title": "How Dropbox rebuilt its logging stack with Grafana Loki",
+      "hosting": "self",
+      "components": [
+        "loki"
+      ],
+      "scale": "5〜6GB/秒、30 日保持で常時 4〜5PB",
+      "migrated_from": [],
+      "patterns": [
+        "self-hosted-scale",
+        "cardinality"
+      ],
+      "pattern_evidence": {
+        "self-hosted-scale": "データセンター停電で、Loki を置いた唯一の拠点が停止したのが発端。DNS で Promtail の送信先を切替。1〜2 万ホストずつ段階展開",
+        "cardinality": "高カーディナリティで OOM"
+      },
+      "pitfalls": [
+        "高カーディナリティで OOM",
+        "単一拠点に置いて停電で停止"
+      ],
+      "source_url": "https://grafana.com/blog/2025/06/27/how-dropbox-rebuilt-its-logging-stack-with-grafana-loki-after-a-data-center-went-dark/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "「自前運用」の語はなく、「Dropbox hosted Grafana Loki」から読み取る。"
+    },
+    {
+      "id": "W02",
+      "org": "CERN",
+      "country": "海外",
+      "date": "2025-01-03",
+      "title": "How CERN uses Grafana and Mimir",
+      "hosting": "self",
+      "components": [
+        "mimir",
+        "grafana"
+      ],
+      "scale": "pilot で 3,000 万系列・29 テナント。試算上は最大 1.5 億系列。保持 40 日",
+      "migrated_from": [
+        "InfluxDB を中心にした構想（2020 年着手、将来のスケールが難しいと判断）"
+      ],
+      "patterns": [
+        "multi-tenant",
+        "migration",
+        "self-hosted-scale"
+      ],
+      "pattern_evidence": {
+        "multi-tenant": "pilot で 29 テナント",
+        "migration": "InfluxDB から Mimir へ",
+        "self-hosted-scale": "自社の Kubernetes と Amazon S3 で運用"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/blog/2025/01/02/how-cern-uses-grafana-and-mimir-to-monitor-the-worlds-largest-computer-grid",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "3,000 万系列は 2023 年開始の pilot の数字。Tempo は検討中。"
+    },
+    {
+      "id": "W03",
+      "org": "Unity",
+      "country": "海外",
+      "date": "2024-09-25",
+      "title": "How Unity scaled Grafana Mimir to 150 million active series",
+      "hosting": "unknown",
+      "components": [
+        "mimir",
+        "loki",
+        "tempo"
+      ],
+      "scale": "題名は 1.5 億系列、本文は約 2 億系列。80 テナント、600 万サンプル/秒",
+      "migrated_from": [],
+      "patterns": [
+        "multi-tenant"
+      ],
+      "pattern_evidence": {
+        "multi-tenant": "80 テナント。チームごとにバラバラだった監視を統合"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/events/observabilitycon/2024/how-unity-scaled-grafana-mimir-to-150-million-active-series/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "題名（1.5 億）と本文（約 2 億）が食い違う。自前か Grafana Cloud かの記載なし。"
+    },
+    {
+      "id": "W04",
+      "org": "Booking.com",
+      "country": "海外",
+      "date": "2025-04-26",
+      "title": "One platform for logs, metrics, traces, profiles and OpenTelemetry",
+      "hosting": "cloud",
+      "components": [
+        "mimir",
+        "loki",
+        "pyroscope",
+        "grafana"
+      ],
+      "scale": "Graphite 約 8 億 active series（300 台超）。移行後は Mimir に約 8,500 万 metrics（series とは書かれていない）",
+      "migrated_from": [
+        "Graphite",
+        "Elasticsearch（一部）",
+        "Thanos",
+        "AppDynamics"
+      ],
+      "patterns": [
+        "migration",
+        "profiles"
+      ],
+      "pattern_evidence": {
+        "migration": "Graphite、Thanos、AppDynamics を廃止。Elasticsearch は複数クラスタを廃止（全文検索用は残す）",
+        "profiles": "Grafana Cloud Profiles（中身は Pyroscope）を導入。メトリクス、ログ、トレース、プロファイルを 1 か所で見る"
+      },
+      "pitfalls": [
+        "「人」が最大の障害と記述"
+      ],
+      "source_url": "https://grafana.com/blog/one-platform-for-logs-metrics-traces-profiles-and-opentelemetry-inside-booking-coms-move-to-grafana-cloud/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "公開日はページのメタデータで 2025-04-26。"
+    },
+    {
+      "id": "W05",
+      "org": "Ocado",
+      "country": "海外",
+      "date": "2026-01-06",
+      "title": "Why Ocado migrated to Grafana Cloud",
+      "hosting": "cloud",
+      "components": [
+        "loki",
+        "grafana"
+      ],
+      "scale": "1 日あたりメトリクス 18TB、ログ 15TB。ツールは 16 系統",
+      "migrated_from": [
+        "New Relic",
+        "OpenSearch"
+      ],
+      "patterns": [
+        "migration"
+      ],
+      "pattern_evidence": {
+        "migration": "Fluent Bit サイドカーで直送。移行をアプリの再デプロイに連動させた"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/blog/cost-efficient-and-open-observability-why-ocado-migrated-to-grafana-cloud",
+      "source_type": "vendor-blog",
+      "verified": true
+    },
+    {
+      "id": "W06",
+      "org": "Delivery Hero",
+      "country": "海外",
+      "date": null,
+      "title": "Grafana Cloud migration at scale（ObservabilityCON 2025）",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "人数は 2,000 超（ページ題）、約 3,100（現時点）、約 5,000（総数）と講演で揺れる",
+      "migrated_from": [
+        "New Relic",
+        "Datadog",
+        "既存 Grafana"
+      ],
+      "patterns": [
+        "migration"
+      ],
+      "pattern_evidence": {
+        "migration": "ダッシュボードの約 80% を移行対象から外した"
+      },
+      "pitfalls": [
+        "失敗の中心は技術より計画と人"
+      ],
+      "source_url": "https://grafana.com/events/observabilitycon/2025/agenda/deliveryhero-grafana-cloud-migration-at-scale",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "コスト比率 15〜25% から約 6% は発表者が直接比較できないと断っている。日付はページになし。"
+    },
+    {
+      "id": "W07",
+      "org": "Property Finder",
+      "country": "海外",
+      "date": null,
+      "title": "Property Finder success story",
+      "hosting": "cloud",
+      "components": [
+        "mimir",
+        "loki",
+        "alloy"
+      ],
+      "scale": "マイクロサービス 300 超、Lambda 数千",
+      "migrated_from": [
+        "Datadog"
+      ],
+      "patterns": [
+        "migration",
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "migration": "Datadog と Alloy へ二重送信し、再計装を避けた",
+        "cost-control": "コスト 50% 超減。保持期間を 7 日から 30 日に戻した"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/success/property-finder/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "「約 3 か月」は期限の記述。数千の Lambda は規模の記述で、Lambda からの送信の説明ではない。日付なし。"
+    },
+    {
+      "id": "W08",
+      "org": "Ataccama",
+      "country": "海外",
+      "date": "2025-04-04",
+      "title": "Observability at Ataccama",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "mimir",
+        "tempo",
+        "grafana"
+      ],
+      "scale": "日次取り込み ログ 62GB、メトリクス 47GB、トレース 64.5GB。全リージョン合計で月約 7,400 ドル。EKS・S3・複数リージョン",
+      "migrated_from": [
+        "Elastic Cloud"
+      ],
+      "patterns": [
+        "self-hosted-scale",
+        "cost-control",
+        "migration"
+      ],
+      "pattern_evidence": {
+        "self-hosted-scale": "Mimir と Tempo の replication factor は 1",
+        "cost-control": "Datadog は価格とデータ所在地で見送り",
+        "migration": "移行元は Elastic Cloud"
+      },
+      "pitfalls": [
+        "AZ 間転送費が想定外",
+        "データ量の見積もりが甘かった"
+      ],
+      "source_url": "https://jobs.ataccama.com/blog/observability-at-ataccama",
+      "source_type": "blog",
+      "verified": true
+    },
+    {
+      "id": "W09",
+      "org": "STCLab",
+      "country": "海外",
+      "date": "2025-12-16",
+      "title": "Cost-effective observability platform with OpenTelemetry",
+      "hosting": "self",
+      "components": [
+        "loki",
+        "mimir",
+        "tempo",
+        "grafana"
+      ],
+      "scale": "前のベンダー比でコスト 72% 減（根拠の記載なし）",
+      "migrated_from": [],
+      "patterns": [
+        "sampling",
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "sampling": "APM トレースを全環境で 100% 収集（従来は本番 5%）",
+        "cost-control": "72% 減（前のベンダー比）"
+      },
+      "pitfalls": [
+        "DaemonSet でメトリクスが 20〜40 倍",
+        "Target Allocator 0.127.0 と Collector 0.128.0 の不整合"
+      ],
+      "source_url": "https://www.cncf.io/blog/2025/12/16/how-to-build-a-cost-effective-observability-platform-with-opentelemetry/",
+      "source_type": "blog",
+      "verified": true
+    },
+    {
+      "id": "W10",
+      "org": "匿名の金融系・ブロックチェーン企業",
+      "country": "海外",
+      "date": null,
+      "title": "From Datadog to Grafana Cloud",
+      "hosting": "cloud",
+      "components": [
+        "mimir",
+        "tempo"
+      ],
+      "scale": "10 million series 超を使用。Adaptive Metrics で約 2,000 万から 1,300 万へ（別の記述）",
+      "migrated_from": [
+        "Datadog",
+        "Sumo Logic",
+        "Sentry"
+      ],
+      "patterns": [
+        "cardinality",
+        "cost-control",
+        "migration"
+      ],
+      "pattern_evidence": {
+        "cardinality": "Adaptive Metrics で約 2,000 万から 1,300 万系列へ",
+        "cost-control": "年約 30% 減",
+        "migration": "移行に約 1 年"
+      },
+      "pitfalls": [
+        "ダッシュボードとアラートの変換が重い"
+      ],
+      "source_url": "https://grafana.com/success/blockchain-from-datadog-to-grafana-cloud/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "日付はページになし。既存に Grafana Enterprise と Prometheus。"
+    },
+    {
+      "id": "W11",
+      "org": "Apify",
+      "country": "海外",
+      "date": "2025-02-18",
+      "title": "Scaling observability hub",
+      "hosting": "self",
+      "components": [
+        "mimir",
+        "loki",
+        "grafana"
+      ],
+      "scale": "アクティブ系列 600〜1,000 万、ログ 130GB。EKS・Graviton。単一 AZ。移行は 6 か月超",
+      "migrated_from": [
+        "New Relic（2020 年から）"
+      ],
+      "patterns": [
+        "cost-control",
+        "traces-to-metrics",
+        "migration",
+        "self-hosted-scale"
+      ],
+      "pattern_evidence": {
+        "cost-control": "Grafana Cloud は月 6〜8 万ドルと見積もり、自前は約 1/10 と判断",
+        "traces-to-metrics": "OTel Collector 内でトレースをメトリクスに集約（個々のトレースは失う）",
+        "migration": "New Relic はサンプリングでスパイク時のデバッグが難しかった",
+        "self-hosted-scale": "3 AZ から単一 AZ へ"
+      },
+      "pitfalls": [
+        "Tempo は予算超過で調整（削除したとは明記されていない）"
+      ],
+      "source_url": "https://blog.apify.com/scaling-observability-hub/",
+      "source_type": "blog",
+      "verified": true
+    },
+    {
+      "id": "W12",
+      "org": "Gopuff",
+      "country": "海外",
+      "date": "2026-03-10",
+      "title": "How Gopuff cut observability costs 40% with Grafana Cloud",
+      "hosting": "cloud",
+      "components": [
+        "loki",
+        "tempo",
+        "mimir",
+        "alloy"
+      ],
+      "scale": "500 超のマイクロサービス。複数クラウド。2024 年に移行。総支出を約 40% 減",
+      "migrated_from": [],
+      "patterns": [
+        "cardinality",
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "cardinality": "ユーザー ID や生 URL のラベルがコストを押し上げた。Adaptive Telemetry が未使用の高カーディナリティメトリクスを特定",
+        "cost-control": "総支出を約 40% 削減。k6 Operator で本番を定期的に負荷試験"
+      },
+      "pitfalls": [
+        "高カーディナリティなラベルが、気づかないうちにコストを押し上げた"
+      ],
+      "source_url": "https://grafana.com/events/observabilitycon-on-the-road/2026/new-york-city/agenda/how-gopuff-cut-observability-costs-40-with-grafana-cloud",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "note": "移行元ベンダー名は記載なし。クラウドの数は書かれていない（複数クラウド）。"
+    },
+    {
+      "id": "R01",
+      "org": "Grafana Labs",
+      "country": "海外",
+      "date": null,
+      "title": "Operating Mimir and Tempo at scale（GrafanaCON 2026）",
+      "hosting": "self",
+      "components": [
+        "mimir",
+        "tempo"
+      ],
+      "scale": "",
+      "migrated_from": [],
+      "patterns": [
+        "query-protection"
+      ],
+      "pattern_evidence": {
+        "query-protection": "Mimir の「query of death」と Tempo のクエリアの OOM"
+      },
+      "pitfalls": [
+        "query of death",
+        "Tempo の OOM"
+      ],
+      "source_url": "https://grafana.com/events/grafanacon/2026/agenda/operating-mimir-tempo-at-scale",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true,
+      "note": "事案は 2023 年 3 月の Mimir 最大クラスタの件。講演日の記載なし。"
+    },
+    {
+      "id": "R02",
+      "org": "JAXA",
+      "country": "JP",
+      "date": "2026-04-01",
+      "title": "SLIM の着陸姿勢解析",
+      "hosting": "unknown",
+      "components": [
+        "grafana"
+      ],
+      "scale": "",
+      "migrated_from": [],
+      "patterns": [],
+      "pattern_evidence": {},
+      "pitfalls": [],
+      "source_url": "https://grafana.com/ja/blog/jaxa-s-lunar-mission-instant-landing-attitude-analysis-with-grafana/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true,
+      "note": "Grafana の変数機能と JAXA 製プラグインが主役。Loki は Web サーバーログの言及のみ。"
+    },
+    {
+      "id": "R03",
+      "org": "インターステラテクノロジズ",
+      "country": "JP",
+      "date": "2026-09-18",
+      "title": "Grafana Meetup #10 レポート",
+      "hosting": "unknown",
+      "components": [
+        "grafana"
+      ],
+      "scale": "",
+      "migrated_from": [],
+      "patterns": [],
+      "pattern_evidence": {},
+      "pitfalls": [],
+      "source_url": "https://dev.classmethod.jp/articles/grafanameetup10-ist-report/",
+      "source_type": "blog",
+      "verified": true,
+      "reference": true,
+      "note": "InfluxDB と Grafana Live が中心。登壇は 09-07。"
+    },
+    {
+      "id": "R04",
+      "org": "Blinkit ほか 3 社（Paradigm、Houzz、Exabeam）",
+      "country": "海外",
+      "date": "2023-12-05",
+      "title": "Log management with Grafana Cloud: 4 experts",
+      "hosting": "cloud",
+      "components": [
+        "loki"
+      ],
+      "scale": "Blinkit は月最大 60TB のログ",
+      "migrated_from": [
+        "ELK（Blinkit）"
+      ],
+      "patterns": [
+        "migration"
+      ],
+      "pattern_evidence": {
+        "migration": "Blinkit は ELK から Loki へ"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/blog/log-management-with-grafana-cloud-4-observability-experts-share-their-move-from-oss-to-grafana-cloud-logs/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true
+    },
+    {
+      "id": "R05",
+      "org": "LexisNexis",
+      "country": "海外",
+      "date": "2025-02-11",
+      "title": "From Datadog to Grafana Cloud",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "4 か月で移行。コスト 50% 超減。クエリ 30 秒から 1 秒未満（一部のユースケース）",
+      "migrated_from": [
+        "Datadog"
+      ],
+      "patterns": [
+        "migration",
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "migration": "Datadog から 4 か月で移行",
+        "cost-control": "コスト 50% 超減"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/blog/2025/02/10/from-datadog-to-grafana-cloud-why-companies-migrate-and-how-it-changes-business-for-the-better/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true,
+      "note": "ページの日付は 02-11（URL は 02/10）。"
+    },
+    {
+      "id": "R06",
+      "org": "MiQ",
+      "country": "海外",
+      "date": null,
+      "title": "MiQ success story",
+      "hosting": "cloud",
+      "components": [
+        "grafana"
+      ],
+      "scale": "送信量を約 80% 削減（手作業の整理による）",
+      "migrated_from": [],
+      "patterns": [
+        "cost-control"
+      ],
+      "pattern_evidence": {
+        "cost-control": "送信量を約 80% 削減"
+      },
+      "pitfalls": [],
+      "source_url": "https://grafana.com/success/miq/",
+      "source_type": "vendor-blog",
+      "verified": true,
+      "reference": true,
+      "note": "記事内に数字の食い違いあり（対応時間の削減、費用、ツール数）。"
+    }
+  ],
+  "patterns": [
+    {
+      "key": "logs-to-metrics",
+      "label": "ログからメトリクスを作る",
+      "axis": "connect"
+    },
+    {
+      "key": "traces-to-metrics",
+      "label": "トレースからメトリクスを作る",
+      "axis": "connect"
+    },
+    {
+      "key": "correlation",
+      "label": "トレースとログの相関（exemplar を含む）",
+      "axis": "connect"
+    },
+    {
+      "key": "profiles",
+      "label": "継続プロファイリング",
+      "axis": "connect"
+    },
+    {
+      "key": "slo-alerting",
+      "label": "SLO とアラート、自動ロールバック",
+      "axis": "connect"
+    },
+    {
+      "key": "multi-tenant",
+      "label": "マルチテナントと上限",
+      "axis": "guard"
+    },
+    {
+      "key": "cardinality",
+      "label": "カーディナリティの削減",
+      "axis": "guard"
+    },
+    {
+      "key": "sampling",
+      "label": "サンプリング",
+      "axis": "guard"
+    },
+    {
+      "key": "cost-control",
+      "label": "費用の統制",
+      "axis": "guard"
+    },
+    {
+      "key": "query-protection",
+      "label": "重いクエリからの保護とキャッシュ",
+      "axis": "guard"
+    },
+    {
+      "key": "migration",
+      "label": "他の製品からの移行",
+      "axis": "platform"
+    },
+    {
+      "key": "self-hosted-scale",
+      "label": "自前運用の規模と調整",
+      "axis": "platform"
+    },
+    {
+      "key": "serverless",
+      "label": "Lambda や Fargate からの送信",
+      "axis": "platform"
+    },
+    {
+      "key": "as-code",
+      "label": "設定のコード化",
+      "axis": "platform"
+    },
+    {
+      "key": "ai-agent",
+      "label": "MCP や AI アシスタント",
+      "axis": "platform"
+    }
+  ],
+  "gaps": [
+    {
+      "label": "Lambda からの送信",
+      "note": "日本の本番事例は見つからなかった。W07（Property Finder、海外）は数千の Lambda を持つが、送信方法の記述ではない。探した範囲: 第 1・2 回の調査で出た日本の資料 25 件と、メルカリ、ZOZO、DeNA、freee、SmartHR、リクルート、楽天、LayerX など 23 社の技術ブログの検索結果。存在しないとは断定しない。"
+    },
+    {
+      "label": "Fargate の Alloy サイドカー",
+      "note": "J06（フューチャーアーキテクト）は Alloy を ECS Fargate で動かすが、記事に「サイドカー」の語はない。海外の W05（Ocado）は Fluent Bit サイドカー。J25 は Fargate の 1 コンテナに同居させた検証。日本の本番事例としては見つからなかった。"
+    },
+    {
+      "label": "本番での exemplar",
+      "note": "日本の事例で、本番で exemplar を使った記述は見つからなかった。J25（個人の検証）は exemplar が AWS 上で動かなかったと書く。J13（GO 第 3 話）は trace_id をログに出す形で、exemplar の記載なし。"
+    },
+    {
+      "label": "Tempo の span metrics",
+      "note": "日本の事例で span metrics の記述は見つからなかった。近い例は J17（ABEMA）の TraceQL によるエラースパン数のメトリクス化で、span metrics ではない。J13 は記載なし。海外の W11（Apify）は OTel Collector 内でトレースをメトリクス化している。"
+    },
+    {
+      "label": "SRE NEXT、CloudNative Days、Platform Engineering Kaigi、JAWS-UG",
+      "note": "LGTM の顧客事例の発表は検索に出なかった（Grafana Labs の SRE NEXT 2026 資料は Loki の設計解説で、顧客事例ではない）。ObservabilityCON Tokyo 2025 は J21 以外を確認できなかった。"
+    }
+  ],
+  "counts": {
+    "cases": 43,
+    "orgs": 34,
+    "jp": 27,
+    "overseas": 16,
+    "reference": 13,
+    "main": 30,
+    "verified": 43,
+    "pattern_counts": {
+      "logs-to-metrics": 1,
+      "traces-to-metrics": 2,
+      "correlation": 3,
+      "profiles": 2,
+      "slo-alerting": 2,
+      "multi-tenant": 7,
+      "cardinality": 6,
+      "sampling": 3,
+      "cost-control": 17,
+      "query-protection": 3,
+      "migration": 20,
+      "self-hosted-scale": 9,
+      "serverless": 2,
+      "as-code": 4,
+      "ai-agent": 3
+    }
+  }
+}

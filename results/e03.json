@@ -1,0 +1,309 @@
+{
+  "experiment": "e03",
+  "title": "トレースからメトリクスを作る 3 方式（classic / native / TraceQL metrics）の比較",
+  "ran_at": "2026-12-19T16:44:35Z",
+  "duration_sec": 275,
+  "versions": {
+    "tempo": "3.1.2",
+    "mimir": "3.2.7"
+  },
+  "params": {
+    "seed": 20261220,
+    "spans_per_sec": 300,
+    "seconds": 240,
+    "run_id": "e03-20261219T164000Z",
+    "tenants": [
+      "e03-classic",
+      "e03-native"
+    ],
+    "focus_route": "/api/products",
+    "increase_window_seconds": 306
+  },
+  "measurements": {
+    "spans_sent": 72000,
+    "send_seconds": 240,
+    "send_rate_per_sec": 300,
+    "error_rate": 0.0511,
+    "dimension_combinations": 160,
+    "dimension_combinations_note": "span_name（メソッド＋ルート）と status_code の組み合わせ。service は 1 つ",
+    "truth_seconds": {
+      "all": {
+        "p50": 0.08242,
+        "p90": 0.178787,
+        "p99": 1.668039,
+        "p99.9": 2.735716
+      },
+      "route": {
+        "p50": 0.083633,
+        "p90": 0.182122,
+        "p99": 1.604629,
+        "p99.9": 2.824201
+      }
+    },
+    "tempo_traceql_count": 72000,
+    "tempo_traceql_visible_after_last_send_sec": 35.3,
+    "mimir_increase_count": 71651.9,
+    "default_classic_boundaries_seconds": [
+      0.002,
+      0.004,
+      0.008,
+      0.016,
+      0.032,
+      0.064,
+      0.128,
+      0.256,
+      0.512,
+      1.024,
+      2.048,
+      4.096,
+      8.192,
+      16.384
+    ],
+    "methods": {
+      "classic": {
+        "quantile_error": {
+          "p50": 0.08378,
+          "p90": 0.23436,
+          "p99": 0.09925,
+          "p99.9": 0.32302
+        },
+        "quantile_error_route": {
+          "p50": 0.08485,
+          "p90": 0.22784,
+          "p99": 0.13379,
+          "p99.9": 0.26789
+        },
+        "quantile_error_signed": {
+          "p50": 0.08378,
+          "p90": 0.23436,
+          "p99": 0.09925,
+          "p99.9": 0.32302
+        },
+        "quantile_error_route_signed": {
+          "p50": 0.08485,
+          "p90": 0.22784,
+          "p99": 0.13379,
+          "p99.9": 0.26789
+        },
+        "quantile_seconds": {
+          "p50": 0.089325,
+          "p90": 0.220687,
+          "p99": 1.833595,
+          "p99.9": 3.6194
+        },
+        "quantile_seconds_route": {
+          "p50": 0.090729,
+          "p90": 0.223618,
+          "p99": 1.819305,
+          "p99.9": 3.580784
+        },
+        "query_ms": {
+          "median": 9.0,
+          "min": 7.4,
+          "max": 31.1,
+          "runs": 7
+        },
+        "series": 3040,
+        "series_by_name": {
+          "traces_spanmetrics_calls_total": 160,
+          "traces_spanmetrics_latency_bucket": 2400,
+          "traces_spanmetrics_latency_count": 160,
+          "traces_spanmetrics_latency_sum": 160,
+          "traces_spanmetrics_size_total": 160
+        },
+        "series_per_combination": 19.0,
+        "buckets": {
+          "boundaries_seconds": [
+            0.002,
+            0.004,
+            0.008,
+            0.016,
+            0.032,
+            0.064,
+            0.128,
+            0.256,
+            0.512,
+            1.024,
+            2.048,
+            4.096,
+            8.192,
+            16.384
+          ],
+          "count_with_inf": 15
+        }
+      },
+      "native": {
+        "quantile_error": {
+          "p50": 0.00024,
+          "p90": 0.00242,
+          "p99": 0.00804,
+          "p99.9": 0.00253
+        },
+        "quantile_error_route": {
+          "p50": 0.00131,
+          "p90": 0.01275,
+          "p99": 0.0064,
+          "p99.9": 0.0558
+        },
+        "quantile_error_signed": {
+          "p50": 0.00024,
+          "p90": -0.00242,
+          "p99": -0.00804,
+          "p99.9": 0.00253
+        },
+        "quantile_error_route_signed": {
+          "p50": -0.00131,
+          "p90": 0.01275,
+          "p99": 0.0064,
+          "p99.9": 0.0558
+        },
+        "quantile_seconds": {
+          "p50": 0.08244,
+          "p90": 0.178355,
+          "p99": 1.654624,
+          "p99.9": 2.74264
+        },
+        "quantile_seconds_route": {
+          "p50": 0.083523,
+          "p90": 0.184445,
+          "p99": 1.614901,
+          "p99.9": 2.981801
+        },
+        "query_ms": {
+          "median": 4.7,
+          "min": 4.1,
+          "max": 5.7,
+          "runs": 7
+        },
+        "series": 480,
+        "series_by_name": {
+          "traces_spanmetrics_calls_total": 160,
+          "traces_spanmetrics_latency": 160,
+          "traces_spanmetrics_size_total": 160
+        },
+        "series_per_combination": 3.0,
+        "buckets": {
+          "series": 160,
+          "per_series_max": 67,
+          "per_series_median": 26.0,
+          "merged": 71
+        },
+        "config": {
+          "native_histogram_bucket_factor": 1.1,
+          "native_histogram_max_bucket_number": 100,
+          "native_histogram_min_reset_duration": "15m（既定）"
+        }
+      },
+      "traceql": {
+        "quantile_error": {
+          "p50": 0.02455,
+          "p90": 0.19525,
+          "p99": 0.08753,
+          "p99.9": 0.30047
+        },
+        "quantile_error_route": {
+          "p50": 0.02947,
+          "p90": 0.20277,
+          "p99": 0.11982,
+          "p99.9": 0.22868
+        },
+        "quantile_error_signed": {
+          "p50": 0.02455,
+          "p90": 0.19525,
+          "p99": 0.08753,
+          "p99.9": 0.30047
+        },
+        "quantile_error_route_signed": {
+          "p50": 0.02947,
+          "p90": 0.20277,
+          "p99": 0.11982,
+          "p99.9": 0.22868
+        },
+        "quantile_seconds": {
+          "p50": 0.084443,
+          "p90": 0.213695,
+          "p99": 1.814034,
+          "p99.9": 3.55771
+        },
+        "quantile_seconds_route": {
+          "p50": 0.086097,
+          "p90": 0.219051,
+          "p99": 1.796893,
+          "p99.9": 3.470046
+        },
+        "query_ms": {
+          "median": 1.8,
+          "min": 1.5,
+          "max": 13.5,
+          "runs": 7
+        },
+        "query_ms_4_quantiles": {
+          "median": 1.7,
+          "min": 1.6,
+          "max": 1.8,
+          "runs": 7
+        },
+        "series": 0,
+        "series_by_name": {}
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "送った全スパンを Tempo が受け付けた",
+      "pass": true,
+      "detail": "rejected=0"
+    },
+    {
+      "name": "全スパンが classic の Mimir に届いた",
+      "pass": true,
+      "detail": "累計の増分=72000.0 期待=72000"
+    },
+    {
+      "name": "全スパンが native の Mimir に届いた",
+      "pass": true,
+      "detail": "累計の増分=72000.0 期待=72000"
+    },
+    {
+      "name": "TraceQL metrics が数えた件数が送った本数と同じ",
+      "pass": true,
+      "detail": "72000 / 72000"
+    },
+    {
+      "name": "classic のバケット境界が 2ms から 2 倍刻みの 14 個",
+      "pass": true,
+      "detail": "[0.002, 0.004, 0.008, 0.016, 0.032, 0.064, 0.128, 0.256, 0.512, 1.024, 2.048, 4.096, 8.192, 16.384]"
+    },
+    {
+      "name": "native のバケット数が上限 100 以下",
+      "pass": true,
+      "detail": "{'series': 160, 'per_series_max': 67, 'per_series_median': 26.0, 'merged': 71}"
+    },
+    {
+      "name": "classic の系列数が native より多い",
+      "pass": true,
+      "detail": "classic=3040 native=480"
+    },
+    {
+      "name": "classic の分位点の誤差が理論上の上限（100%）以内",
+      "pass": true,
+      "detail": "最大 32.302%"
+    },
+    {
+      "name": "traceql の分位点の誤差が理論上の上限（100%）以内",
+      "pass": true,
+      "detail": "最大 30.047%"
+    },
+    {
+      "name": "native の分位点の誤差が理論上の上限（10%）以内",
+      "pass": true,
+      "detail": "最大 0.804%"
+    }
+  ],
+  "notes": [
+    "テナントの上書きは defaults と混ざらない。ingestion の上限も書かないと 429 になる（rate_limit_bytes が 0 になる）",
+    "increase() は系列の作成直後に外挿が働く。窓の始めを送信開始の 30 秒前にして影響を小さくしている",
+    "TraceQL metrics の分位点は 2 の冪のバケットを対数補間する。誤差の出方は README を参照",
+    "Mimir に届く時刻は collection_interval（15 秒）単位。送信完了後に累計が送った本数になるまで待っている"
+  ]
+}
