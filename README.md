@@ -1,17 +1,17 @@
 # lgtm-advanced-lab
 
-Grafana の LGTM スタック（Loki、Grafana、Tempo、Mimir）の高度な使い方を、手元の 1 台で確かめる検証一式です。
+Grafana の LGTM スタック（Loki、Grafana、Tempo、Mimir）の使い方を、手元の 1 台で試した検証一式です。
 設定、クエリ、測定値、落とし穴を、実験ごとに置いています。
 [Grafana Advent Calendar 2026](https://qiita.com/advent-calendar/2026/grafana) の記事は図で要点を伝え、このリポジトリが再現の手順と数字を持つ「長い版」です。
 
 ## つなぐと守る
 
-LGTM の高度な使い方は 2 つに分かれます。
+試した使い方は 2 つに分かれます。
 1 つはシグナルを「つなぐ」使い方です。ログやトレースからメトリクスを作り、exemplar や相関でシグナルを行き来し、構造演算子と SLO アラートで原因に近づきます。
 もう 1 つは基盤を「守る」使い方です。カーディナリティ、テナントの上限、サンプリングで、基盤そのものを壊さないようにします。
 この検証には 2 つの使い方を確かめる実験が 11 本あります。
 
-![LGTM の高度な使い方は、つなぐと守るの 2 つ](article/figures/f01.png)
+![試した使い方は、つなぐと守るの 2 つ](article/figures/f01.png)
 
 ## 実験の一覧
 
@@ -31,7 +31,7 @@ LGTM の高度な使い方は 2 つに分かれます。
 | E10 | tail sampling と span metrics の順序 | 間引いたあとに数えると、エラー率 2% が 14% に見える | [F9](article/figures/f09.png) | [README](experiments/e10-sampling-order/README.md) | [e10.json](results/e10.json) |
 | E12 | AWS Lambda から OTLP で送る | decouple なら、呼び出し側の待ち時間は増えない。ただしトレースは、10 回中 7 回が次に呼ぶまで届かなかった | [F11](article/figures/f11.png) | [README](experiments/e12-lambda/README.md) | [e12.json](results/e12.json) |
 
-どれから入れるかを探すときは、図 [F12](article/figures/f12.png)「最初に入れるのは、設定だけで済む 3 つ。次の 3 つは、データの流れを変える」を見てください。
+変更の手間と効果は、図 [F12](article/figures/f12.png)「設定だけで試せたものが 3 つ。データの流れを変えたものが 3 つ」にまとめています。
 
 ## 動かし方
 
@@ -116,7 +116,7 @@ Loki、Tempo、Mimir、Pyroscope はマルチテナントです。ヘッダー�
 ## 資料
 
 - [docs/cases.md](docs/cases.md): 公開事例 43 件の表です。データは [data/cases.json](data/cases.json) にあります。
-  図は [F2](article/figures/f02.png) です。利用例 43 件の中心は移行と費用で、「つなぐ」話は 8 件だけでした。
+  図は [F2](article/figures/f02.png) です。
 - [docs/source-reading.md](docs/source-reading.md): ソースを読んで確かめたことです。Loki、Tempo、Mimir の該当行を、バージョンを固定した permalink で示します。
 - [docs/pitfalls.md](docs/pitfalls.md): この検証で踏んだ落とし穴を、部品ごとにまとめたものです。
 

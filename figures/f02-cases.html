@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>F2 公開事例の俯瞰</title>
+<meta name="figure-size" content="800x440">
 <link rel="stylesheet" href="kit/kit.css">
 </head>
 <body>
@@ -25,20 +26,17 @@
       sampling: "サンプリング", "cost-control": "コスト管理", "query-protection": "クエリ保護", migration: "移行",
       "self-hosted-scale": "自前運用の規模", serverless: "サーバーレス", "as-code": "コード化", "ai-agent": "AI エージェント",
     };
-    const trial = { "Lambda からの送信": "E12 で試す", "本番での exemplar": "E6 で試す", "Tempo の span metrics": "E3 で試す", "Fargate の Alloy サイドカー": "" };
     const axisOf = Object.fromEntries(data.patterns.map((p) => [p.key, p.axis]));
     const count = (pk, c) => data.cases.filter((x) => x.patterns.includes(pk) && (!c || x.country === c)).length;
     const rows = data.patterns.map((p) => ({ ...p, jp: count(p.key, "JP"), ov: count(p.key, "海外"), n: count(p.key) }));
-    const top2 = [...rows].sort((a, b) => b.n - a.n).slice(0, 2).map((r) => r.key).sort().join();
-    if (top2 !== "cost-control,migration") throw new Error("件数の上位 2 つが移行とコスト管理ではありません。題名を見直してください: " + top2);
     const inAxis = (ax) => data.cases.filter((x) => x.patterns.some((k) => axisOf[k] === ax)).length;
     const f = Kit.frame({
-      title: `利用例 ${data.counts.cases} 件の中心は移行と費用。「つなぐ」話は ${inAxis("connect")} 件だけ`,
-      sub: "公開された利用例を、使い方の型で数えた。1 件が複数の型に入る。色 = 日本、灰色 = 海外",
+      title: `公開されている利用例 ${data.counts.cases} 件を、使い方の型で数えた`,
+      sub: "1 件が複数の型に入る。色 = 日本、灰色 = 海外",
       foot: `元データ: data/cases.json（${data.counts.cases} 件、${data.counts.orgs} 組織、調べた日 ${data.generated_at}）。出典の一覧は docs/cases.md`,
     });
     const { svg: s, w, h } = f, g = Kit.add(s, "g");
-    const gapX = 16, colW = (w - gapX * 2) / 3, headH = 26, bandH = 80;
+    const gapX = 16, colW = (w - gapX * 2) / 3, headH = 26, bandH = 28;
     const rowH = (h - headH - bandH) / 5;
     const max = Math.max(...rows.map((r) => r.n));
     const sc = Kit.linear(0, max, 0, colW - 4 - 84), bh = 13, sep = 2;
@@ -61,19 +59,12 @@
         Kit.text(g, end + 14 + String(r.n).length * 9, by + bh / 2 + 0.5, `日本 ${r.jp}`, { cls: "t-2 t-sm" });
       });
     });
-    // 下の帯: 日本の利用例で見つからなかった使い方
+    // 下の帯: 日本と海外の色の凡例
     const by0 = h - bandH + 6;
     Kit.line(g, 0, by0 - 4, w, by0 - 4, { stroke: C("--axis") });
-    Kit.text(g, 0, by0 + 8, "日本の利用例で見つからなかった使い方", { cls: "t-b", style: "font-size:14px" });
     axes.forEach((a, i) => Kit.hbar(g, w - 190 + i * 12, by0 + 2, 10, 11, a.color));
     Kit.text(g, w - 152, by0 + 8, "日本", { cls: "t-2 t-sm" });
     Kit.hbar(g, w - 112, by0 + 2, 22, 11, gray); Kit.text(g, w - 84, by0 + 8, "海外", { cls: "t-2 t-sm" });
-    const items = data.gaps.map((x) => x.label).filter((l) => l in trial);
-    items.forEach((l, i) => {
-      const x = (i % 2) * (w / 2), y = by0 + 24 + Math.floor(i / 2) * 26;
-      const pw = Kit.pill(g, x, y, l, { stroke: gray, cls: "t-b" });
-      if (trial[l]) Kit.text(g, x + pw + 8, y + 9.5, trial[l], { cls: "t-2 t-sm" });
-    });
     Kit.done();
   } catch (e) { Kit.fail(e); }
 })();

@@ -1361,28 +1361,6 @@
       "axis": "platform"
     }
   ],
-  "gaps": [
-    {
-      "label": "Lambda からの送信",
-      "note": "日本の本番事例は見つからなかった。W07（Property Finder、海外）は数千の Lambda を持つが、送信方法の記述ではない。探した範囲: 第 1・2 回の調査で出た日本の資料 25 件と、メルカリ、ZOZO、DeNA、freee、SmartHR、リクルート、楽天、LayerX など 23 社の技術ブログの検索結果。存在しないとは断定しない。"
-    },
-    {
-      "label": "Fargate の Alloy サイドカー",
-      "note": "J06（フューチャーアーキテクト）は Alloy を ECS Fargate で動かすが、記事に「サイドカー」の語はない。海外の W05（Ocado）は Fluent Bit サイドカー。J25 は Fargate の 1 コンテナに同居させた検証。日本の本番事例としては見つからなかった。"
-    },
-    {
-      "label": "本番での exemplar",
-      "note": "日本の事例で、本番で exemplar を使った記述は見つからなかった。J25（個人の検証）は exemplar が AWS 上で動かなかったと書く。J13（GO 第 3 話）は trace_id をログに出す形で、exemplar の記載なし。"
-    },
-    {
-      "label": "Tempo の span metrics",
-      "note": "日本の事例で span metrics の記述は見つからなかった。近い例は J17（ABEMA）の TraceQL によるエラースパン数のメトリクス化で、span metrics ではない。J13 は記載なし。海外の W11（Apify）は OTel Collector 内でトレースをメトリクス化している。"
-    },
-    {
-      "label": "SRE NEXT、CloudNative Days、Platform Engineering Kaigi、JAWS-UG",
-      "note": "LGTM の顧客事例の発表は検索に出なかった（Grafana Labs の SRE NEXT 2026 資料は Loki の設計解説で、顧客事例ではない）。ObservabilityCON Tokyo 2025 は J21 以外を確認できなかった。"
-    }
-  ],
   "counts": {
     "cases": 43,
     "orgs": 34,

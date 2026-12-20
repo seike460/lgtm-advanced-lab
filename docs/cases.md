@@ -2,8 +2,7 @@
 
 調べた日: 2026-12-20。全 43 件（参考 13 件を含む）、組織は 34 です（組織名の文字列で数えます）。
 内訳は日本 27 件、海外 16 件です。同じ組織の資料は、資料ごとに 1 行です（GO 7 行、グリー 3 行、LY Corporation 2 行）。
-型で多いのは、migration（20）、cost-control（17）、self-hosted-scale（9）、multi-tenant（7） です。logs-to-metrics は 1 件、profiles は 2 件にとどまります。
-日本の事例では、Lambda からの送信、Fargate の Alloy サイドカー、本番での exemplar、Tempo の span metrics は見つかりませんでした。存在しないとは断定しません。
+型で多いのは、migration（20）、cost-control（17）、self-hosted-scale（9）、multi-tenant（7） です。logs-to-metrics は 1 件、profiles は 2 件です。
 データは [data/cases.json](../data/cases.json) にあります。「型」は出典の記述だけを根拠に付け、根拠は JSON の `pattern_evidence` に残しています。
 
 ## 表 1: 日本
@@ -85,14 +84,6 @@
 | platform | serverless（Lambda や Fargate からの送信） | 2 |
 | platform | as-code（設定のコード化） | 4 |
 | platform | ai-agent（MCP や AI アシスタント） | 3 |
-
-## 日本の公開事例で見つからなかったもの
-
-- **Lambda からの送信**: 日本の本番事例は見つからなかった。W07（Property Finder、海外）は数千の Lambda を持つが、送信方法の記述ではない。探した範囲: 第 1・2 回の調査で出た日本の資料 25 件と、メルカリ、ZOZO、DeNA、freee、SmartHR、リクルート、楽天、LayerX など 23 社の技術ブログの検索結果。存在しないとは断定しない。
-- **Fargate の Alloy サイドカー**: J06（フューチャーアーキテクト）は Alloy を ECS Fargate で動かすが、記事に「サイドカー」の語はない。海外の W05（Ocado）は Fluent Bit サイドカー。J25 は Fargate の 1 コンテナに同居させた検証。日本の本番事例としては見つからなかった。
-- **本番での exemplar**: 日本の事例で、本番で exemplar を使った記述は見つからなかった。J25（個人の検証）は exemplar が AWS 上で動かなかったと書く。J13（GO 第 3 話）は trace_id をログに出す形で、exemplar の記載なし。
-- **Tempo の span metrics**: 日本の事例で span metrics の記述は見つからなかった。近い例は J17（ABEMA）の TraceQL によるエラースパン数のメトリクス化で、span metrics ではない。J13 は記載なし。海外の W11（Apify）は OTel Collector 内でトレースをメトリクス化している。
-- **SRE NEXT、CloudNative Days、Platform Engineering Kaigi、JAWS-UG**: LGTM の顧客事例の発表は検索に出なかった（Grafana Labs の SRE NEXT 2026 資料は Loki の設計解説で、顧客事例ではない）。ObservabilityCON Tokyo 2025 は J21 以外を確認できなかった。
 
 ## 読むときの注意
 

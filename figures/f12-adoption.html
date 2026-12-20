@@ -76,12 +76,10 @@ svg .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1
     ];
 
     const f = Kit.frame({
-      title: "最初に入れるのは、設定だけで済む 3 つ。次の 3 つは、データの流れを変える",
+      title: "設定だけで試せたものが 3 つ。データの流れを変えたものが 3 つ",
       sub: "この検証で効果を測れたものを、手間の小さい順に並べた",
       foot: "数字はこの検証の実測（各部品 1 台、合成データ）。results/e01.json、e02.json、e03.json、e06.json、e09.json、e10.json",
     });
-    // 題名は決まった位置で 2 行に分ける
-    f.el.querySelector(".f-title").innerHTML = "最初に入れるのは、設定だけで済む 3 つ。<br>次の 3 つは、データの流れを変える";
     const { svg: s, w, h } = f, g = Kit.add(s, "g");
     const ink = C("--ink"), axis = C("--axis"), grid = C("--grid");
     const col = { num: 12, what: 34, place: 246, eff: 508 };
