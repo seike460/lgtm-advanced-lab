@@ -15,7 +15,22 @@ LOCAL = "../../article/figures/"
 IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 CODE_RE = re.compile(r"`([^`]+)`")
+HTML_TAG_RE = re.compile(r"</?[A-Za-z][^>]*>")
+HTML_IMG_RE = re.compile(r"<img\s[^>]*>")
+HTML_ATTR_RE = re.compile(r'\b(src|width|alt)="([^"]*)"')
 BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
+
+
+def html_img(tag: str) -> str:
+    """原稿の <img …> から src・width・alt だけを残した img 要素にする（src は REMOTE を LOCAL に読み替える）。"""
+    attrs = {k: v for k, v in HTML_ATTR_RE.findall(tag)}
+    if "src" not in attrs:
+        return html.escape(tag)
+    parts = [f'src="{html.escape(attrs["src"].replace(REMOTE, LOCAL), quote=True)}"']
+    for k in ("width", "alt"):
+        if k in attrs:
+            parts.append(f'{k}="{html.escape(attrs[k], quote=True)}"')
+    return "<img " + " ".join(parts) + ">"
 
 
 def inline(text: str) -> str:
@@ -27,6 +42,7 @@ def inline(text: str) -> str:
         return f"\x00{len(slots) - 1}\x00"
 
     text = CODE_RE.sub(lambda m: keep(f"<code>{html.escape(m[1])}</code>"), text)
+    text = HTML_IMG_RE.sub(lambda m: keep(html_img(m[0])), text)
     text = IMG_RE.sub(
         lambda m: keep(
             f'<a href="{html.escape(m[2], quote=True)}" target="_blank" rel="noopener">'
@@ -113,14 +129,19 @@ def render(md: str) -> tuple[str, str]:
 
 
 def count_chars(md: str) -> int:
-    """見出し行・画像行・リンク URL・空白を除いた字数。"""
+    """見出し行・画像行・リンク URL・空白・HTML タグ・表の区切り行・表の縦棒を除いた字数。"""
     n = 0
     for line in md.splitlines():
         s = line.strip()
         if re.match(r"#{1,6}\s", s) or re.fullmatch(r"!\[[^\]]*\]\([^)]*\)", s):
             continue
+        if re.fullmatch(r"\|[\s:|-]+\|", s):
+            continue
         s = IMG_RE.sub("", s)
         s = LINK_RE.sub(lambda m: m[1], s)
+        s = HTML_TAG_RE.sub("", s)
+        if s.startswith("|"):
+            s = s.replace("|", "")
         n += len(re.sub(r"\s+", "", s))
     return n
 

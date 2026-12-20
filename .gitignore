@@ -15,3 +15,6 @@ load/out/
 # Python の実行時に作られるもの
 __pycache__/
 *.pyc
+
+# 構成図用のアイコン（figures/icons.sh diagrams が作り直す）
+figures/diagrams/icons/

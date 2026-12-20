@@ -1,64 +1,56 @@
-# figures（図の土台）
+# figures（図の作り方）
 
-記事の図は 1 枚 1 ファイルの HTML です。共通の見た目は `kit/` にあります。数字は `results/*.json` と `data/*.json` から読みます。HTML に数字を書きません。
+記事の図は 2 種類です。構成図は Python の `diagrams` で描き、実験の結果は Grafana の画面を撮っています。
 
-## 描き出し
+## 構成図
 
 ```bash
-bash figures/render.sh          # 全部 -> article/figures/fNN.png（1600x900）
-bash figures/render.sh f01 f02  # 選んで描く
-bash figures/render.sh --stop   # 配信用コンテナ lgtm-lab-figures を消す
+bash figures/diagrams/build.sh   # article/figures/ に f01、d04、d05、d07、d09、d11 の PNG を作る
 ```
 
-- 方法: リポジトリを `python:3.13-alpine` の `http.server` で 127.0.0.1:13080 に配り（コンテナ名 `lgtm-lab-figures`、読み取り専用マウント）、ホストの Google Chrome のヘッドレスで撮ります。`--force-device-scale-factor=2` と `--virtual-time-budget` で、JSON の読み込みと描画の完了を待ちます。
-- 当初案の `alpine:3.20` の busybox には httpd がありませんでした（`applet not found`）。そのため python のイメージにしました。
-- fetch を使うので、`file://` ではなく HTTP で配ります。Playwright は使っていません。
-- docker と Chrome に届く環境で実行します。
+- 1 枚が 1 つのスクリプトです（`figures/diagrams/*.py`）。共通の設定は `_common.py` にあります。
+- 前提は python3、`diagrams`（`pip install diagrams`）、Graphviz、rsvg-convert、magick です。
+- アイコンは `figures/icons.sh` が作る 512px の PNG（`figures/diagrams/icons/`）を使います。先に `DOCKER_CONTEXT=colima bash figures/icons.sh` を実行して、SVG を `tmp/icons-src/` に取っておきます。
 
-## 図の足し方
+## 結果の画面
 
-1. `figures/_template.html` を `figures/fNN-名前.html` にコピーします。
-2. `Kit.loadFirst([...])` で JSON を読み、`Kit.frame({title, sub, foot})` で枠を作り、`Kit.hbar` などで描きます。最後に `Kit.done()` を呼びます。
-3. `bash figures/render.sh fNN` で PNG を作り、必ず自分で開いて確かめます。400px に縮めても題名と主要な数字が読めるかも見ます。
-
-## 作法
-
-- 題名は結論の 1 文（全角 34 字まで、25px 太字）。副題は何をどの条件で測ったか。脚注は元データのファイル名とバージョン。
-- 図の中の文字は 12px 以上。主要な数字は 20px 以上にします。値は主要なものだけを直接書きます。ホバーは作りません。
-- 色は役割で決めます。つなぐ = 青 `--connect`、守る = 橙 `--guard`、土台 = 水色 `--platform`、中立 = 灰色 `--neutral`。良い・悪いの意味があるときだけ状態色（`--good` など）を使います。
-- 棒は太さ 24px 以下、データ側の端だけ角丸 4px。線は 2px。目盛り線は実線のヘアライン。2 軸グラフ、棒の枠線、全点への数値の表示はしません。
-- 地は白です（透過にしません）。外部ライブラリは使いません（`kit/vendor/` は未使用）。
-
-## 色の検証
-
-dataviz の `validate_palette.js` を、`--pairs all` で実行しました（青・橙・水色の 3 色。散布図なみに厳しい検査です）。
-
+```bash
+python3 figures/dashboards/e02.py      # results/e02.json を読み、Grafana のダッシュボードを書く
+bash figures/dashboards/shoot.sh e02   # 画面を撮って article/figures/f04.png に置く
+bash figures/dashboards/shoot.sh       # 8 本まとめて撮る
 ```
 
-Palette (light, surface #ffffff, categorical): 3 slots
-  [PASS] Lightness band         all 3 inside L 0.43–0.78
-  [PASS] Chroma floor           all 3 >= 0.1
-  [PASS] CVD separation         worst all-pairs #00b894↔#f47230 ΔE 12.6 (deutan) · tritan 10.8
-  [PASS] Normal-vision floor    worst all-pairs #00b894↔#257de0 ΔE 23.0 (normal)
-  [WARN] Contrast vs surface    below 3:1 — relief required (visible labels or table view): [["#f47230",2.88],["#00b894",2.54]]
+- `figures/dashboards/eNN.py` は `results/eNN.json` の値を読み、ダッシュボード `config/grafana/provisioning/dashboards/results-eNN.json` に埋め込みます。
+- Grafana は provisioning のフォルダを 30 秒ごとに読み直します。スクリプトを実行したら、撮る前に 30 秒ほど待ちます。
+- `shoot.sh` はヘッドレスの Chrome で、表示領域 1800×1043 CSS px、2 倍で撮ります（画像は 3600×2086）。時間範囲はダッシュボードの `time` から取ります。
+- Chrome の場所は環境変数 `CHROME`、出力先は `OUT` で変えられます。
+
+| スクリプト | 読む結果 | 図 |
+| --- | --- | --- |
+| `e01.py` | `results/e01.json` | `f03.png` |
+| `e02.py` | `results/e02.json` | `f04.png` |
+| `e03.py` | `results/e03.json`、`results/e04.json` | `f05.png` |
+| `e05.py` | `results/e05.json` | `f06.png` |
+| `e09.py` | `results/e09.json` | `f08.png` |
+| `e10.py` | `results/e10.json` | `f09.png` |
+| `e08.py` | `results/e08.json` | `f10.png` |
+| `e12.py` | `results/e12.json` | `f11.png` |
+
+`make figures` は、構成図、ダッシュボード、撮影をこの順に実行します。
+
+## F7 の 4 枚
+
+`f07a.png` から `f07d.png` は Grafana でグラフの点、トレース、ログ、プロファイルの順に押して進んだ画面です。撮り方は [shots/README.md](shots/README.md) にあります。
+
+## 公式アイコン
+
+記事に載せる Loki・Grafana・Tempo・Mimir・Pyroscope・Alloy のアイコンは、検証環境で動かしている公式のイメージから取ります。
+
+```bash
+DOCKER_CONTEXT=colima bash figures/icons.sh   # tmp/icons-src/ に SVG を取り、article/figures/icon-<name>.png を作る
 ```
 
-- 橙と水色は白地で 3:1 を下回ります。逃げ道として、すべての棒と箱に値や名前を直接書いています。
-- 色だけに頼らないため、F1 は矢印の太さと札の形、F2 は値の直接表示を併用しています。
-
-## F2 の形の選び方
-
-型ごとの件数を、軸（つなぐ・守る・基盤）ごとの 3 列に分け、日本と海外の積み上げ横棒にしました。横軸は 3 列で共通です。調べ方が日本寄りなので、日本と海外の差ではなく、型ごとの件数の偏りを主役にしています。
-
-| 案 | 評価 |
-| --- | --- |
-| 15 行の 1 列の横棒 | 行が細くなり、スマートフォンで読めない |
-| ヒートマップ（型 × 国） | 件数の大小は見えるが、偏りが一目で伝わらない |
-| 3 列の積み上げ横棒（採用） | 1 行 40px 前後で読める。列をまたいで長さを比べられる |
-
-題名の件数は `data/cases.json` から取ります。F2 は `data/cases.json` だけを読みます（仮データはありません）。
-
-## 4 枚組の図（F7）の作り方
-
-- Grafana の実画面（1800×1043 CSS px、2 倍）を 1 画面 = 1 枚にします。`f07a` 〜 `f07d` の HTML は、画像・枠の位置（`crop`、撮った画面の CSS px 座標）・倍率（`scale`）・文言だけを持ちます。枠、拡大、番号の丸は `f07-common.js` と `f07-common.css` が作ります。
-- 画面の全体は等倍（幅 1800px、図の幅 1848px）で載せ、拡大は同じ画像から CSS で切り出します（別撮りしません）。`bash figures/render.sh f07a f07b f07c f07d` で描きます（高さは各 HTML の `figure-size`）。撮り方は `shots/README.md` です。
+- 取得元: Grafana のコンテナ（`grafana/grafana`）の中の SVG 5 つと、Alloy の画面（127.0.0.1:12345）が配る JS に入っているロゴ 1 つです。SVG はリポジトリに入れません（`tmp/` は git の対象外）。
+- 加工: 大きさを変えるだけです。縦横比を保ったまま 192×192 に収まる最大の大きさにして、透明な地の中央に置きます。色・形・比率は変えず、切り抜き・影・枠・文字も足しません。同じ入力からは同じバイト列になります。
+- 置き場所: `article/figures/icon-loki.png`、`icon-grafana.png`、`icon-tempo.png`、`icon-mimir.png`、`icon-pyroscope.png`、`icon-alloy.png`。
+- アイコンは Grafana Labs の商標で、このリポジトリの MIT ライセンスの対象ではありません（https://grafana.com/trademark-policy/）。

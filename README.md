@@ -6,32 +6,25 @@ Grafana の LGTM スタック（Loki、Grafana、Tempo、Mimir）の使い方を
 
 ## つなぐと守る
 
-試した使い方は 2 つに分かれます。
-1 つはシグナルを「つなぐ」使い方です。ログやトレースからメトリクスを作り、exemplar や相関でシグナルを行き来し、構造演算子と SLO アラートで原因に近づきます。
-もう 1 つは基盤を「守る」使い方です。カーディナリティ、テナントの上限、サンプリングで、基盤そのものを壊さないようにします。
-この検証には 2 つの使い方を確かめる実験が 11 本あります。
-
-![試した使い方は、つなぐと守るの 2 つ](article/figures/f01.png)
+試した使い方を 2 つに分けています。
+1 つはシグナルをつなぐ使い方です。ログやトレースからメトリクスを作り、構造演算子でトレースを絞り、exemplar からトレース、ログ、プロファイルへたどります。
+もう 1 つは基盤を守る使い方です。Loki のラベル、テナントごとの上限、サンプリングの順序、SLO のアラートを扱います。
 
 ## 実験の一覧
 
-「分かったこと」は記事の図の題名です。
-
 | ID | 題材 | 分かったこと | 図 | 手順 | 結果 |
 | --- | --- | --- | --- | --- | --- |
-| E1 | Loki のラベルと structured metadata | Loki の OTLP は既定で Pod 名をラベルにする。外すとストリームは 100 分の 1 | [F3](article/figures/f03.png) | [README](experiments/e01-loki-labels/README.md) | [e01.json](results/e01.json) |
-| E2 | ログからメトリクスを作る | LogQL の集計は、見る期間に比例して遅くなる。recording rule なら、19 分でも約 2ms で返る | [F4](article/figures/f04.png) | [README](experiments/e02-logs-to-metrics/README.md) | [e02.json](results/e02.json) |
-| E3 | トレースからメトリクスを作る 3 方式 | native histogram なら、系列は 6 分の 1。p99 の誤差も 1% 未満に収まる | [F5](article/figures/f05.png) | [README](experiments/e03-span-metrics/README.md) | [e03.json](results/e03.json) |
-| E4 | TraceQL metrics の精度と応答時間 | E3 と同じ図 | [F5](article/figures/f05.png) | [README](experiments/e04-traceql-metrics/README.md) | [e04.json](results/e04.json) |
-| E5 | TraceQL の構造演算子 | 属性を足して絞っても、約 4 割がはずれ。構造演算子なら、不具合のトレースだけが残る | [F6](article/figures/f06.png) | [README](experiments/e05-structural/README.md) | [e05.json](results/e05.json) |
-| E6 | exemplar でメトリクスからトレースへ | グラフの点が、遅いリクエストのトレースを指している | [F7a](article/figures/f07a.png) | [README](experiments/e06-exemplars/README.md) | [e06.json](results/e06.json) |
-| E7 | トレース、ログ、プロファイルの相関 | トレースを開くと、時間を使っているのは在庫サービスだと分かる。遅いスパンのログに、原因の手がかりが出ている。同じスパンのプロファイルで、遅い関数の名前が読める | [F7b](article/figures/f07b.png)、[F7c](article/figures/f07c.png)、[F7d](article/figures/f07d.png) | [README](experiments/e07-trace-correlation/README.md) | [e07.json](results/e07.json) |
-| E8 | SLO のバーンレートアラート | 短い窓を足すと、アラートは復旧の 12 秒後に解除される。長い窓だけだと、92 秒残る | [F10](article/figures/f10.png) | [README](experiments/e08-slo-burn/README.md) | [e08.json](results/e08.json) |
-| E9 | テナントの上限と隔離 | 上限を超えても、11 通りのうち 3 通りは 200 が返る | [F8](article/figures/f08.png) | [README](experiments/e09-limits/README.md) | [e09.json](results/e09.json) |
-| E10 | tail sampling と span metrics の順序 | 間引いたあとに数えると、エラー率 2% が 14% に見える | [F9](article/figures/f09.png) | [README](experiments/e10-sampling-order/README.md) | [e10.json](results/e10.json) |
-| E12 | AWS Lambda から OTLP で送る | decouple なら、呼び出し側の待ち時間は増えない。ただしトレースは、10 回中 7 回が次に呼ぶまで届かなかった | [F11](article/figures/f11.png) | [README](experiments/e12-lambda/README.md) | [e12.json](results/e12.json) |
-
-変更の手間と効果は、図 [F12](article/figures/f12.png)「設定だけで試せたものが 3 つ。データの流れを変えたものが 3 つ」にまとめています。
+| E1 | Loki のラベルと structured metadata | 既定では `k8s.pod.name` と `service.instance.id` がラベルになる。2 つをラベルから外すと、ストリームは 2,000 から 20 に減った | [f03](article/figures/f03.png) | [README](experiments/e01-loki-labels/README.md) | [e01.json](results/e01.json) |
+| E2 | ログからメトリクスを作る | 19 分の範囲の集計は、LogQL が 1,232 ms かかった。recording rule で Mimir に書き込んだ値は 2.2 ms で返った | [d04](article/figures/d04.png)、[f04](article/figures/f04.png) | [README](experiments/e02-logs-to-metrics/README.md) | [e02.json](results/e02.json) |
+| E3 | トレースからメトリクスを作る 3 方式 | p99 の誤差は、classic histogram（3,040 系列）が 9.9%、native histogram（480 系列）が 0.8% だった | [d05](article/figures/d05.png)、[f05](article/figures/f05.png) | [README](experiments/e03-span-metrics/README.md) | [e03.json](results/e03.json) |
+| E4 | TraceQL metrics の精度と応答時間 | TraceQL metrics は Mimir に系列を作らない。p99 の誤差は 8.8% だった | [f05](article/figures/f05.png) | [README](experiments/e04-traceql-metrics/README.md) | [e04.json](results/e04.json) |
+| E5 | TraceQL の構造演算子 | 属性の条件を足した検索は、不具合でないトレースも拾った。構造演算子を使った検索は、不具合のトレースだけを拾った | [f06](article/figures/f06.png) | [README](experiments/e05-structural/README.md) | [e05.json](results/e05.json) |
+| E6 | exemplar でメトリクスからトレースへ | Mimir の exemplar の上限は既定が 0 で、上げるまで点は保存されなかった。上げたあとは、グラフの点から Tempo のトレースを開けた | [d07](article/figures/d07.png)、[f07a](article/figures/f07a.png) | [README](experiments/e06-exemplars/README.md) | [e06.json](results/e06.json) |
+| E7 | トレース、ログ、プロファイルの相関 | 「Logs for this trace」は、押したスパンのサービスでログを絞る。原因のログは、在庫サービスのスパンから開くと出た。プロファイルでは遅い関数の名前が読めた | [f07b](article/figures/f07b.png)、[f07c](article/figures/f07c.png)、[f07d](article/figures/f07d.png) | [README](experiments/e07-trace-correlation/README.md) | [e07.json](results/e07.json) |
+| E8 | SLO のバーンレートアラート | 長い窓と短い窓の両方を条件にしたアラートは、復旧の 12 秒後に解除された。長い窓だけのアラートは 92 秒残った | [f10](article/figures/f10.png) | [README](experiments/e08-slo-burn/README.md) | [e08.json](results/e08.json) |
+| E9 | テナントの上限と隔離 | 上限の種類と送り方を変えた 11 通りのうち、3 通りは上限を超えても 200 が返った | [f08](article/figures/f08.png) | [README](experiments/e09-limits/README.md) | [e09.json](results/e09.json) |
+| E10 | tail sampling と span metrics の順序 | tail sampling のあとで span metrics を作ると、2.0% のエラー率が 13.9% になった | [d09](article/figures/d09.png)、[f09](article/figures/f09.png) | [README](experiments/e10-sampling-order/README.md) | [e10.json](results/e10.json) |
+| E12 | AWS Lambda から OTLP で送る | batch と decouple のプロセッサーを足した構成は、呼び出した側の待ち時間が増えなかった。最初の 1 回のトレースが 60 秒以内に届いたのは 10 回中 3 回だった | [d11](article/figures/d11.png)、[f11](article/figures/f11.png) | [README](experiments/e12-lambda/README.md) | [e12.json](results/e12.json) |
 
 ## 動かし方
 
@@ -39,7 +32,7 @@ Grafana の LGTM スタック（Loki、Grafana、Tempo、Mimir）の使い方を
 
 - Docker（VM のメモリ 8GB、CPU 6 以上）
 - bash、curl、jq、python3、make
-- 図を描き直すときだけ、macOS の Google Chrome（`figures/render.sh` が `/Applications/Google Chrome.app` を使います。別の場所にあるときは、環境変数 `CHROME` で指定します）
+- 図を作り直すときだけ、Python の `diagrams`、Graphviz、librsvg、ImageMagick、macOS の Google Chrome（`figures/dashboards/shoot.sh` が `/Applications/Google Chrome.app` を使います。別の場所にあるときは、環境変数 `CHROME` で指定します）
 
 ```bash
 git clone https://github.com/seike460/lgtm-advanced-lab.git
@@ -49,15 +42,19 @@ make up           # ネットワークを作り、Mimir、Loki、Tempo、Pyrosco
 make smoke        # 部品ごとの動作確認
 make experiments  # E1〜E10 を 1 本ずつ直列で流す（約 70 分）
 make e03          # 1 本だけ流す（例は E3）
-make figures      # results/ と data/ から図を描き直す
+make figures      # 構成図と結果の画面を作り直す
 make down         # コンテナとボリュームを消す
 ```
 
-- 初回の `make up` は、イメージの取得とデモアプリのビルドに数分かかります。
+- 初回の `make up` はイメージの取得とデモアプリのビルドに数分かかります。
 - Grafana は http://127.0.0.1:13000 です。匿名で入れます。
 - E12 は別枠です。AWS のアカウントと Grafana Cloud が要ります。1 回の実行は約 50 分です。手順は [experiments/e12-lambda/README.md](experiments/e12-lambda/README.md) にあります。
 
 ## 構成
+
+![Architecture](article/figures/f01.png)
+
+デモアプリ（order-api と inventory）のログ、トレース、メトリクス、プロファイルを Alloy で受けて、Loki、Tempo、Mimir、Pyroscope に送っています。
 
 ### バージョン
 
@@ -83,7 +80,6 @@ make down         # コンテナとボリュームを消す
 | Pyroscope | 14040 |
 | Alloy | 12345（UI）、34317（OTLP gRPC）、34318（OTLP HTTP）、34041（プロファイル受信）、34328（E10 用の OTLP HTTP） |
 | デモアプリ（order-api） | 18080 |
-| 図の配信（描き出しのときだけ） | 13080 |
 
 ### テナント
 
@@ -106,8 +102,8 @@ Loki、Tempo、Mimir、Pyroscope はマルチテナントです。ヘッダー�
 | `load/` | 負荷発生器。不具合を仕込んだ正解ファイルは、実行すると `load/out/` にできます |
 | `experiments/` | 実験ごとの手順（`eNN-<名前>/`）。入口は `run.sh` と README |
 | `results/` | 実験の結果（`eNN.json`） |
-| `figures/` | 図の HTML と共通部品、描き出しの手順 |
-| `article/` | 記事用の図（`article/figures/fNN.png`） |
+| `figures/` | 構成図のスクリプト、結果の画面を作るスクリプト、画面の撮り方 |
+| `article/` | 記事の原稿（`article/qiita.md`）と図（`article/figures/`） |
 | `data/` | 公開事例のデータ（`cases.json`） |
 | `docs/` | 事例の表、ソースリーディング、落とし穴集 |
 | `scripts/` | `make` の入口の中身（起動、停止、動作確認、実験の一括実行、記事のプレビュー） |
@@ -116,13 +112,12 @@ Loki、Tempo、Mimir、Pyroscope はマルチテナントです。ヘッダー�
 ## 資料
 
 - [docs/cases.md](docs/cases.md): 公開事例 43 件の表です。データは [data/cases.json](data/cases.json) にあります。
-  図は [F2](article/figures/f02.png) です。
 - [docs/source-reading.md](docs/source-reading.md): ソースを読んで確かめたことです。Loki、Tempo、Mimir の該当行を、バージョンを固定した permalink で示します。
 - [docs/pitfalls.md](docs/pitfalls.md): この検証で踏んだ落とし穴を、部品ごとにまとめたものです。
 
 ## 測定の条件
 
-E12 以外の測定は、手元の 1 台で行いました。各部品は 1 台で、データは合成です。E12 は実機の AWS Lambda で測りました。
+E12 以外の測定は手元の 1 台で行いました。各部品は 1 台で、データは合成です。E12 は実機の AWS Lambda で測りました。
 実験は 1 本ずつ直列に流しました。それでも応答時間は実行ごとに揺れ、別の実行では同じ測定が数倍違うことがありました。数字は傾向を見るためのもので、本番の性能値ではありません。
 
 ## ライセンス

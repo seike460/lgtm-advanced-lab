@@ -18,8 +18,8 @@
     {
       "id": 1,
       "type": "timeseries",
-      "title": "ルート別 p99（点は exemplar。クリックでトレースへ）",
-      "description": "メトリクス http_server_request_duration（OTel SDK）。exemplar の trace_id は Tempo (team-a) へ飛ぶ。",
+      "title": "p99 by route",
+      "description": "Metric http_server_request_duration (OTel SDK). Exemplar trace_id links to Tempo (team-a).",
       "datasource": {
         "type": "prometheus",
         "uid": "mimir-team-a"
@@ -68,7 +68,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "リクエスト数（件/秒）",
+      "title": "Requests per second",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -118,7 +118,7 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "エラー率（5xx の割合）",
+      "title": "Error rate (5xx)",
       "description": "",
       "datasource": {
         "type": "prometheus",
