@@ -1,0 +1,405 @@
+{
+  "experiment": "E13",
+  "title": "OpenTelemetry Collector から Datadog と Grafana Cloud へ OTLP を送る（failover の 1 回目の実行）",
+  "ran_at": {
+    "failover": "2026-12-21T02:59:56Z"
+  },
+  "duration_sec": {
+    "failover": 843
+  },
+  "versions": {
+    "otel_collector_contrib": "0.167.0",
+    "otel_go_sdk": "v1.48.0"
+  },
+  "params": {
+    "failover": {
+      "rps": 20,
+      "load_sec": 210,
+      "stop_sink_b_at_sec": 30,
+      "sink_b_down_sec": 90,
+      "drain_sec": 60,
+      "cases": {
+        "default": {
+          "queue_enabled": true,
+          "queue_size": 1000
+        },
+        "small": {
+          "queue_enabled": true,
+          "queue_size": 5
+        },
+        "noqueue": {
+          "queue_enabled": false,
+          "queue_size": null
+        }
+      },
+      "collector_version": "0.167.0",
+      "otel_sdk_version": "v1.48.0",
+      "app_sdk_export": {
+        "trace_batch_timeout": "2s（apps/telemetry/telemetry.go に書いてある）",
+        "metric_export_interval": "10s（同上）",
+        "log_export_interval": "2s（同上）",
+        "trace_batch_queue_size": "SDK の既定（コードで指定していない）",
+        "trace_max_export_batch_size": "SDK の既定（コードで指定していない）",
+        "trace_export_timeout": "SDK の既定（コードで指定していない）",
+        "otlp_http_retry_and_timeout": "SDK の既定（コードで指定していない）",
+        "trace_context": "負荷の道具が traceparent（sampled フラグ 01）を付けて送る"
+      }
+    }
+  },
+  "measurements": {
+    "failover": {
+      "default": {
+        "union_unique": 31011,
+        "sinks": {
+          "a": {
+            "received": 31011,
+            "unique": 31011,
+            "duplicates": 0
+          },
+          "b": {
+            "received": 31011,
+            "unique": 31011,
+            "duplicates": 0
+          }
+        },
+        "missing": {
+          "a": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          },
+          "b": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          }
+        },
+        "union_by_phase": {
+          "before": 4983,
+          "during": 12953,
+          "after": 13075
+        },
+        "times_offset_sec": {
+          "stop": 30.4,
+          "start": 120.8,
+          "load_end": 211.9
+        },
+        "collector_metrics": {
+          "otelcol_exporter_queue_capacity": {
+            "otlp_http/a": 1000.0,
+            "otlp_http/b": 1000.0
+          },
+          "otelcol_exporter_queue_size": {
+            "otlp_http/a": 0.0,
+            "otlp_http/b": 0.0
+          },
+          "otelcol_exporter_sent_spans": {
+            "otlp_http/a": 31011.0,
+            "otlp_http/b": 31011.0
+          },
+          "otelcol_receiver_accepted_spans": {
+            "otlp": 31011.0
+          },
+          "otelcol_receiver_refused_spans": {
+            "otlp": 0.0
+          }
+        },
+        "sdk_error_lines_order-api": 0,
+        "sdk_error_samples_order-api": [],
+        "sdk_error_lines_inventory": 0,
+        "sdk_error_samples_inventory": [],
+        "collector_error_lines": 52,
+        "collector_error_kinds": {
+          "otlp_http/b": {
+            "failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 52
+          }
+        },
+        "requests": {
+          "before": {
+            "sent": 616,
+            "status_2xx": 613,
+            "status_other": 3,
+            "neither": 0,
+            "a_any": 616,
+            "b_any": 616,
+            "a_order_api": 616,
+            "a_inventory": 212,
+            "b_order_api": 616,
+            "b_inventory": 212
+          },
+          "during": {
+            "sent": 1803,
+            "status_2xx": 1798,
+            "status_other": 5,
+            "neither": 0,
+            "a_any": 1803,
+            "b_any": 1803,
+            "a_order_api": 1803,
+            "a_inventory": 518,
+            "b_order_api": 1803,
+            "b_inventory": 518
+          },
+          "after": {
+            "sent": 1792,
+            "status_2xx": 1785,
+            "status_other": 7,
+            "neither": 0,
+            "a_any": 1792,
+            "b_any": 1792,
+            "a_order_api": 1792,
+            "a_inventory": 523,
+            "b_order_api": 1792,
+            "b_inventory": 523
+          }
+        }
+      },
+      "small": {
+        "union_unique": 27497,
+        "sinks": {
+          "a": {
+            "received": 36525,
+            "unique": 27497,
+            "duplicates": 9028
+          },
+          "b": {
+            "received": 21545,
+            "unique": 21545,
+            "duplicates": 0
+          }
+        },
+        "missing": {
+          "a": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          },
+          "b": {
+            "total": 5952,
+            "before": 0,
+            "during": 5952,
+            "after": 0
+          }
+        },
+        "union_by_phase": {
+          "before": 5123,
+          "during": 10209,
+          "after": 12165
+        },
+        "times_offset_sec": {
+          "stop": 30.2,
+          "start": 120.4,
+          "load_end": 210.5
+        },
+        "collector_metrics": {
+          "otelcol_exporter_enqueue_failed_spans": {
+            "otlp_http/b": 14980.0
+          },
+          "otelcol_exporter_queue_capacity": {
+            "otlp_http/a": 5.0,
+            "otlp_http/b": 5.0
+          },
+          "otelcol_exporter_queue_size": {
+            "otlp_http/a": 0.0,
+            "otlp_http/b": 0.0
+          },
+          "otelcol_exporter_sent_spans": {
+            "otlp_http/a": 36525.0,
+            "otlp_http/b": 21545.0
+          },
+          "otelcol_receiver_accepted_spans": {
+            "otlp": 21545.0
+          },
+          "otelcol_receiver_refused_spans": {
+            "otlp": 14980.0
+          }
+        },
+        "sdk_error_lines_order-api": 9,
+        "sdk_error_samples_order-api": [
+          "2026/12/21 03:05:34 traces export: exporter export timeout: retry-able request failure: body: sending queue is full"
+        ],
+        "sdk_error_lines_inventory": 9,
+        "sdk_error_samples_inventory": [
+          "2026/12/21 03:05:36 traces export: exporter export timeout: retry-able request failure: body: sending queue is full"
+        ],
+        "collector_error_lines": 78,
+        "collector_error_kinds": {
+          "otlp_http/b": {
+            "failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 32,
+            "sending queue is full": 46
+          }
+        },
+        "requests": {
+          "before": {
+            "sent": 618,
+            "status_2xx": 616,
+            "status_other": 2,
+            "neither": 0,
+            "a_any": 618,
+            "b_any": 618,
+            "a_order_api": 618,
+            "a_inventory": 215,
+            "b_order_api": 618,
+            "b_inventory": 215
+          },
+          "during": {
+            "sent": 1804,
+            "status_2xx": 1800,
+            "status_other": 4,
+            "neither": 465,
+            "a_any": 1339,
+            "b_any": 570,
+            "a_order_api": 1165,
+            "a_inventory": 514,
+            "b_order_api": 486,
+            "b_inventory": 217
+          },
+          "after": {
+            "sent": 1798,
+            "status_2xx": 1796,
+            "status_other": 2,
+            "neither": 186,
+            "a_any": 1612,
+            "b_any": 1612,
+            "a_order_api": 1521,
+            "a_inventory": 548,
+            "b_order_api": 1521,
+            "b_inventory": 548
+          }
+        }
+      },
+      "noqueue": {
+        "union_unique": 21756,
+        "sinks": {
+          "a": {
+            "received": 21756,
+            "unique": 21756,
+            "duplicates": 0
+          },
+          "b": {
+            "received": 21756,
+            "unique": 21756,
+            "duplicates": 0
+          }
+        },
+        "missing": {
+          "a": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          },
+          "b": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          }
+        },
+        "union_by_phase": {
+          "before": 4532,
+          "during": 4096,
+          "after": 13128
+        },
+        "times_offset_sec": {
+          "stop": 30.3,
+          "start": 120.6,
+          "load_end": 210.4
+        },
+        "collector_metrics": {
+          "otelcol_exporter_send_failed_spans": {
+            "otlp_http/a": 3850.0,
+            "otlp_http/b": 3850.0
+          },
+          "otelcol_exporter_sent_spans": {
+            "otlp_http/a": 21756.0,
+            "otlp_http/b": 21756.0
+          },
+          "otelcol_receiver_accepted_spans": {
+            "otlp": 21756.0
+          },
+          "otelcol_receiver_refused_spans": {
+            "otlp": 3850.0
+          }
+        },
+        "sdk_error_lines_order-api": 9,
+        "sdk_error_samples_order-api": [
+          "2026/12/21 03:10:10 traces export: Post \"<url>\": exporter export timeout"
+        ],
+        "sdk_error_lines_inventory": 9,
+        "sdk_error_samples_inventory": [
+          "2026/12/21 03:10:09 traces export: Post \"<url>\": exporter export timeout"
+        ],
+        "collector_error_lines": 95,
+        "collector_error_kinds": {
+          "otlp_http/b": {
+            "failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 41,
+            "request is cancelled or timed out: failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 18
+          },
+          "otlp_http/a": {
+            "failed to make an HTTP request: Post \"<url>\": context canceled": 18,
+            "request is cancelled or timed out: failed to make an HTTP request: Post \"<url>\": context canceled": 18
+          }
+        },
+        "requests": {
+          "before": {
+            "sent": 620,
+            "status_2xx": 617,
+            "status_other": 3,
+            "neither": 21,
+            "a_any": 599,
+            "b_any": 599,
+            "a_order_api": 599,
+            "a_inventory": 181,
+            "b_order_api": 599,
+            "b_inventory": 181
+          },
+          "during": {
+            "sent": 1806,
+            "status_2xx": 1799,
+            "status_other": 7,
+            "neither": 1219,
+            "a_any": 587,
+            "b_any": 587,
+            "a_order_api": 428,
+            "a_inventory": 228,
+            "b_order_api": 428,
+            "b_inventory": 228
+          },
+          "after": {
+            "sent": 1794,
+            "status_2xx": 1790,
+            "status_other": 4,
+            "neither": 13,
+            "a_any": 1781,
+            "b_any": 1781,
+            "a_order_api": 1780,
+            "a_inventory": 518,
+            "b_order_api": 1780,
+            "b_inventory": 518
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "failover": {
+      "cases_completed": true,
+      "sink_files_readable": true,
+      "collector_metrics_saved": true
+    }
+  },
+  "notes": {
+    "failover": [
+      "sink-b は docker compose stop で止め、約 90 秒後に start で起動した。止めている間、Collector のログに `dial tcp: lookup sink-b on <ip>: no such host`（名前が引けない失敗）が出た。",
+      "止めた長さ（90 秒）は、exporter の再試行の既定の打ち切り（retry_on_failure.max_elapsed_time 300 秒）より短い。",
+      "2 つを合わせた集合は、どちらかの受け口に届いたスパンだけを数えている。",
+      "リクエスト単位の数え方: 負荷の道具が traceparent で渡した trace_id と、受け口のスパンの trace_id を突き合わせた。区分は、リクエストの ts を止めた時刻と起動した時刻で分けた。",
+      "Collector のログの error フィールドの種類は measurements の collector_error_kinds にある（URL は <url>、IP は <ip> に置き換えた）。",
+      "アプリの SDK の送信エラーは、order-api と inventory のログの行を数えた（sdk_error_lines_*、sdk_error_samples_*）。",
+      "Collector のメトリクス名は 0.167.0 の実物のまま記録した（collector_metrics のキー。_total は付かない）。"
+    ]
+  }
+}

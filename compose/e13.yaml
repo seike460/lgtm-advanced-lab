@@ -1,0 +1,122 @@
+# E13: 1 つの Collector から Datadog と Grafana Cloud へ OTLP を送る。
+# デモアプリは compose/apps.yaml と同じ作り。送り先は既存の Alloy ではなく、この断片の otelcol。
+# 既存の lgtm-lab-net にはつながない（apps と service 名が同じで、名前解決がぶつかるため）。
+# 起動: source scripts/lib.sh && dc e13 up -d ...（experiments/e13-multi-vendor-otlp/lib.sh の e13_up を使う）
+name: lgtm-lab-e13
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://shop:shop@postgres:5432/shop?sslmode=disable
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otelcol:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: ${E13_SDK_TEMPORALITY:-cumulative}
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    volumes:
+      - ./apps/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - lgtm-lab-e13-data:/var/lib/postgresql/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  inventory:
+    build:
+      context: ./apps
+      args:
+        SVC: inventory
+    environment: *app-env
+    mem_limit: 192m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  order-api:
+    build:
+      context: ./apps
+      args:
+        SVC: order-api
+    environment:
+      <<: *app-env
+      INVENTORY_URL: http://inventory:8081
+    ports:
+      - "127.0.0.1:18081:8080"
+    mem_limit: 192m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory:
+        condition: service_started
+    restart: unless-stopped
+
+  load:
+    profiles: [load]
+    build:
+      context: ./load
+    environment:
+      TARGET: http://order-api:8080
+      RATE: ${RATE:-20}
+      DURATION: ${DURATION:-30s}
+      RUN_ID: ${RUN_ID:-run}
+      FAULT_N_PLUS_ONE: ${FAULT_N_PLUS_ONE:-0.03}
+      FAULT_SLOW: ${FAULT_SLOW:-0.02}
+      FAULT_ERROR: ${FAULT_ERROR:-0.01}
+      OUT_DIR: /out
+    volumes:
+      - ./tmp/e13/load-out:/out
+    user: "0:0"
+    mem_limit: 128m
+    depends_on:
+      - order-api
+
+  otelcol:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/${E13_CONFIG:-datadog-delta}.yaml"]
+    volumes:
+      - ./experiments/e13-multi-vendor-otlp/collector:/etc/otelcol:ro
+    ports:
+      - "127.0.0.1:18888:8888"
+    environment:
+      E13_ENV: ${E13_ENV:-e13}
+      E13_QUEUE_ENABLED: ${E13_QUEUE_ENABLED:-true}
+      E13_QUEUE_SIZE: ${E13_QUEUE_SIZE:-1000}
+      # 名前だけ書く。値はシェルの環境変数をそのまま渡す
+      DD_SITE:
+      DD_API_KEY:
+      GC_OTLP_ENDPOINT:
+      GC_OTLP_INSTANCE_ID:
+      GC_OTLP_TOKEN:
+    restart: unless-stopped
+
+  sink-a:
+    profiles: [failover]
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/sink.yaml"]
+    environment:
+      SINK_NAME: a
+    volumes:
+      - ./experiments/e13-multi-vendor-otlp/collector:/etc/otelcol:ro
+      - ./tmp/e13/sink:/out
+    user: "0:0"
+
+  sink-b:
+    profiles: [failover]
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/sink.yaml"]
+    environment:
+      SINK_NAME: b
+    volumes:
+      - ./experiments/e13-multi-vendor-otlp/collector:/etc/otelcol:ro
+      - ./tmp/e13/sink:/out
+    user: "0:0"
+
+volumes:
+  lgtm-lab-e13-data:

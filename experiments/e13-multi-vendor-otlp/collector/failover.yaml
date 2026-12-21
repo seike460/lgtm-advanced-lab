@@ -1,0 +1,41 @@
+# 送り先 2 つを手元の受け口（sink-a、sink-b）に置き換えた構成。片方を止めたときの動きを見る。
+# retry_on_failure は既定のまま。sending_queue は環境変数で切り替える。
+# メトリクスとログは受けて捨てる（nop）。
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  otlp_http/a:
+    endpoint: http://sink-a:4318
+    sending_queue:
+      enabled: ${env:E13_QUEUE_ENABLED}
+      queue_size: ${env:E13_QUEUE_SIZE}
+  otlp_http/b:
+    endpoint: http://sink-b:4318
+    sending_queue:
+      enabled: ${env:E13_QUEUE_ENABLED}
+      queue_size: ${env:E13_QUEUE_SIZE}
+  nop: {}
+
+service:
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_http/a, otlp_http/b]
+    metrics:
+      receivers: [otlp]
+      exporters: [nop]
+    logs:
+      receivers: [otlp]
+      exporters: [nop]

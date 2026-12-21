@@ -1,0 +1,125 @@
+# Datadog のドキュメント（Collector + Datadog exporter 不要の OTLP 構成、Docker の例）から、
+# span_metrics コネクタと otlp_http エクスポーターの設定を値を変えずに写している。
+# https://docs.datadoghq.com/opentelemetry/setup/collector_exporter/ （2026-12-21 時点）
+# 入れていないもの: host_metrics レシーバー、resource_detection プロセッサー、
+# datadog エクステンション、forward/traces_sample コネクタ、service.telemetry の自己送信。
+# Datadog 向けのメトリクスだけ cumulative_to_delta で delta に変換する。Grafana Cloud 向けは変換しない。
+extensions:
+  basic_auth/grafana:
+    client_auth:
+      username: ${env:GC_OTLP_INSTANCE_ID}
+      password: ${env:GC_OTLP_TOKEN}
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  resource:
+    attributes:
+      - key: deployment.environment.name
+        value: ${env:E13_ENV}
+        action: upsert
+      - key: host.name
+        value: e13-lab
+        action: upsert
+  cumulative_to_delta: {}
+
+connectors:
+  span_metrics:
+    aggregation_temporality: AGGREGATION_TEMPORALITY_DELTA
+    add_resource_attributes: true
+    histogram:
+      exponential: {}
+      unit: s
+    dimensions:
+      - name: deployment.environment.name
+      - name: service.version
+      - name: http.response.status_code
+      - name: container.id
+      - name: aws.ecs.launchtype
+      - name: aws.ecs.task.arn
+      - name: cloud.provider
+      - name: cloud.account.id
+      - name: host.id
+      - name: host.name
+      - name: k8s.node.name
+      - name: k8s.cluster.name
+      - name: azure.resourcegroup.name
+      - name: aws.s3.bucket
+      - name: db.namespace
+      - name: messaging.destination.name
+      - name: messaging.system
+      - name: server.address
+      - name: operation.name
+      - name: http.request.method
+      - name: http.method
+      - name: db.system
+      - name: messaging.operation
+      - name: rpc.system
+      - name: rpc.service
+      - name: faas.invoked_provider
+      - name: faas.invoked_name
+      - name: faas.trigger
+      - name: graphql.operation.type
+      - name: network.protocol.name
+      - name: resource.name
+      - name: http.route
+      - name: messaging.destination
+      - name: rpc.method
+      - name: graphql.operation.name
+      - name: db.statement
+      - name: db.query.text
+
+exporters:
+  otlp_http/datadog:
+    endpoint: https://otlp.${env:DD_SITE}
+    headers:
+      dd-api-key: ${env:DD_API_KEY}
+      dd-otel-metric-config: >-
+        {
+        "resource_attributes_as_tags": true,
+        "instrumentation_scope_metadata_as_tags": true
+        }
+    compression: zstd
+    compression_params:
+      level: 3
+    sending_queue:
+      batch:
+        sizer: bytes
+        min_size: 2097152
+        max_size: 4194304
+  otlp_http/grafana:
+    endpoint: ${env:GC_OTLP_ENDPOINT}
+    auth:
+      authenticator: basic_auth/grafana
+
+service:
+  extensions: [basic_auth/grafana]
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [resource]
+      exporters: [otlp_http/datadog, otlp_http/grafana, span_metrics]
+    metrics/datadog:
+      receivers: [otlp, span_metrics]
+      processors: [resource, cumulative_to_delta]
+      exporters: [otlp_http/datadog]
+    metrics/grafana:
+      receivers: [otlp]
+      processors: [resource]
+      exporters: [otlp_http/grafana]
+    logs:
+      receivers: [otlp]
+      processors: [resource]
+      exporters: [otlp_http/datadog, otlp_http/grafana]

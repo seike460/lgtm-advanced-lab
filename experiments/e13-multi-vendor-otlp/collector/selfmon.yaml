@@ -1,0 +1,24 @@
+# E13_SELFMON=1 のときだけ failover.yaml に重ねる断片（--config を 2 つ渡して合成する）。
+# Collector 自身のメトリクス（8888 番）を 5 秒おきに取り、手元の Alloy の OTLP（team-a）へ送る。
+# traces の pipeline と、otlp_http/a・otlp_http/b のキューの設定には触れない。
+# この exporter のキューは既定のまま。
+receivers:
+  prometheus/selfmon:
+    config:
+      scrape_configs:
+        - job_name: e13-otelcol
+          scrape_interval: 5s
+          static_configs:
+            - targets: ["127.0.0.1:8888"]
+              labels:
+                e13_case: ${env:E13_CASE}
+
+exporters:
+  otlp_http/selfmon:
+    endpoint: http://alloy:4318
+
+service:
+  pipelines:
+    metrics/selfmon:
+      receivers: [prometheus/selfmon]
+      exporters: [otlp_http/selfmon]

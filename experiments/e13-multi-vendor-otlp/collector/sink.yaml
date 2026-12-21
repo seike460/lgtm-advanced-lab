@@ -1,0 +1,28 @@
+# 受け口。トレースを /out/<SINK_NAME>.jsonl に追記する。起動し直しても前の内容は消えない。
+# メトリクスとログは受けて捨てる。
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  file:
+    path: /out/${env:SINK_NAME}.jsonl
+    append: true
+  nop: {}
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [file]
+    metrics:
+      receivers: [otlp]
+      exporters: [nop]
+    logs:
+      receivers: [otlp]
+      exporters: [nop]

@@ -1,0 +1,18 @@
+# E13_SELFMON=1 のときだけ compose/e13.yaml に重ねる。
+# otelcol を手元の lgtm-lab-net にもつなぎ、自分のメトリクスを Alloy（alloy:4318）へ送る。
+# つなぐのは otelcol だけ（apps と service 名がぶつかるため、ほかの service はつながない）。
+networks:
+  lab:
+    name: lgtm-lab-net
+    external: true
+
+services:
+  otelcol:
+    command:
+      - --config=/etc/otelcol/${E13_CONFIG:-failover}.yaml
+      - --config=/etc/otelcol/selfmon.yaml
+    environment:
+      E13_CASE: ${E13_CASE:-e13}
+    networks:
+      - default
+      - lab

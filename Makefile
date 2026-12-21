@@ -8,9 +8,10 @@ help: ## このヘルプを出す
 	@echo "make experiments  E1〜E10 を 1 本ずつ直列で流す（E9 の前に Mimir を作り直す）"
 	@echo "make e03          1 本だけ流す（e01〜e10）"
 	@echo "make figures      構成図と結果の画面を作り直す（Grafana が動いていること）"
-	@echo "make preview      article/qiita.md を Qiita 風の HTML にする（tmp/preview/index.html）"
+	@echo "make preview      article/qiita.md を Qiita 風の HTML にする（tmp/preview/index.html）。別の原稿は python3 scripts/preview.py <原稿のパス> で tmp/preview/<原稿名>.html に出る"
 	@echo "make down         7 つのプロジェクトをボリュームごと消す"
 	@echo "E12（Lambda）は AWS と Grafana Cloud が要るため含みません。手順は experiments/e12-lambda/README.md"
+	@echo "E13（Datadog と Grafana Cloud へ送る）は Datadog と Grafana Cloud が要るため含みません。手順は experiments/e13-multi-vendor-otlp/README.md"
 
 up:
 	@bash scripts/up.sh

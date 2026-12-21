@@ -1,0 +1,1234 @@
+{
+  "experiment": "E13",
+  "title": "OpenTelemetry Collector から Datadog と Grafana Cloud へ OTLP を送る",
+  "ran_at": {
+    "failover": "2026-12-21T06:55:22Z",
+    "delivery": "2026-12-21T05:42:15Z"
+  },
+  "duration_sec": {
+    "failover": 847,
+    "delivery": 759.0
+  },
+  "versions": {
+    "otel_collector_contrib": "0.167.0",
+    "otel_go_sdk": "v1.48.0"
+  },
+  "params": {
+    "failover": {
+      "rps": 20,
+      "load_sec": 210,
+      "stop_sink_b_at_sec": 30,
+      "sink_b_down_sec": 90,
+      "drain_sec": 60,
+      "cases": {
+        "default": {
+          "queue_enabled": true,
+          "queue_size": 1000
+        },
+        "small": {
+          "queue_enabled": true,
+          "queue_size": 5
+        },
+        "noqueue": {
+          "queue_enabled": false,
+          "queue_size": null
+        }
+      },
+      "collector_version": "0.167.0",
+      "otel_sdk_version": "v1.48.0",
+      "app_sdk_export": {
+        "trace_batch_timeout": "2s（apps/telemetry/telemetry.go に書いてある）",
+        "metric_export_interval": "10s（同上）",
+        "log_export_interval": "2s（同上）",
+        "trace_batch_queue_size": "SDK の既定（コードで指定していない）",
+        "trace_max_export_batch_size": "SDK の既定（コードで指定していない）",
+        "trace_export_timeout": "SDK の既定（コードで指定していない）",
+        "otlp_http_retry_and_timeout": "SDK の既定（コードで指定していない）",
+        "trace_context": "負荷の道具が traceparent（sampled フラグ 01）を付けて送る"
+      }
+    },
+    "delivery": {
+      "rate_rps": 20,
+      "load_seconds": 120,
+      "settle_seconds": 120,
+      "variants": {
+        "a": {
+          "collector_config": "no-convert",
+          "env": "e13-a",
+          "sdk_temporality": "cumulative"
+        },
+        "b": {
+          "collector_config": "datadog-delta",
+          "env": "e13-b",
+          "sdk_temporality": "cumulative"
+        },
+        "c": {
+          "collector_config": "no-convert",
+          "env": "e13-c",
+          "sdk_temporality": "delta"
+        }
+      }
+    }
+  },
+  "measurements": {
+    "failover": {
+      "default": {
+        "union_unique": 31459,
+        "sinks": {
+          "a": {
+            "received": 31459,
+            "unique": 31459,
+            "duplicates": 0
+          },
+          "b": {
+            "received": 31459,
+            "unique": 31459,
+            "duplicates": 0
+          }
+        },
+        "missing": {
+          "a": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          },
+          "b": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          }
+        },
+        "union_by_phase": {
+          "before": 4890,
+          "during": 13231,
+          "after": 13338
+        },
+        "times_offset_sec": {
+          "stop": 30.2,
+          "start": 120.4,
+          "load_end": 210.6
+        },
+        "collector_metrics": {
+          "otelcol_exporter_queue_capacity": {
+            "otlp_http/a": 1000.0,
+            "otlp_http/b": 1000.0
+          },
+          "otelcol_exporter_queue_size": {
+            "otlp_http/a": 0.0,
+            "otlp_http/b": 0.0
+          },
+          "otelcol_exporter_sent_spans": {
+            "otlp_http/a": 31459.0,
+            "otlp_http/b": 31459.0
+          },
+          "otelcol_receiver_accepted_spans": {
+            "otlp": 31459.0
+          },
+          "otelcol_receiver_refused_spans": {
+            "otlp": 0.0
+          }
+        },
+        "sdk_error_lines_order-api": 0,
+        "sdk_error_samples_order-api": [],
+        "sdk_error_lines_inventory": 0,
+        "sdk_error_samples_inventory": [],
+        "collector_error_lines": 53,
+        "collector_error_kinds": {
+          "otlp_http/b": {
+            "failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 53
+          }
+        },
+        "requests": {
+          "before": {
+            "sent": 615,
+            "status_2xx": 614,
+            "status_other": 1,
+            "neither": 0,
+            "a_any": 615,
+            "b_any": 615,
+            "a_order_api": 615,
+            "a_inventory": 203,
+            "b_order_api": 615,
+            "b_inventory": 203
+          },
+          "during": {
+            "sent": 1803,
+            "status_2xx": 1796,
+            "status_other": 7,
+            "neither": 0,
+            "a_any": 1803,
+            "b_any": 1803,
+            "a_order_api": 1803,
+            "a_inventory": 528,
+            "b_order_api": 1803,
+            "b_inventory": 528
+          },
+          "after": {
+            "sent": 1798,
+            "status_2xx": 1795,
+            "status_other": 3,
+            "neither": 0,
+            "a_any": 1798,
+            "b_any": 1798,
+            "a_order_api": 1798,
+            "a_inventory": 535,
+            "b_order_api": 1798,
+            "b_inventory": 535
+          }
+        }
+      },
+      "small": {
+        "union_unique": 26184,
+        "sinks": {
+          "a": {
+            "received": 34191,
+            "unique": 26184,
+            "duplicates": 8007
+          },
+          "b": {
+            "received": 21250,
+            "unique": 21250,
+            "duplicates": 0
+          }
+        },
+        "missing": {
+          "a": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          },
+          "b": {
+            "total": 4934,
+            "before": 0,
+            "during": 4934,
+            "after": 0
+          }
+        },
+        "union_by_phase": {
+          "before": 4655,
+          "during": 9445,
+          "after": 12084
+        },
+        "times_offset_sec": {
+          "stop": 30.3,
+          "start": 120.9,
+          "load_end": 210.9
+        },
+        "collector_metrics": {
+          "otelcol_exporter_enqueue_failed_spans": {
+            "otlp_http/b": 12941.0
+          },
+          "otelcol_exporter_queue_capacity": {
+            "otlp_http/a": 5.0,
+            "otlp_http/b": 5.0
+          },
+          "otelcol_exporter_queue_size": {
+            "otlp_http/a": 0.0,
+            "otlp_http/b": 0.0
+          },
+          "otelcol_exporter_sent_spans": {
+            "otlp_http/a": 34191.0,
+            "otlp_http/b": 21250.0
+          },
+          "otelcol_receiver_accepted_spans": {
+            "otlp": 21250.0
+          },
+          "otelcol_receiver_refused_spans": {
+            "otlp": 12941.0
+          }
+        },
+        "sdk_error_lines_order-api": 9,
+        "sdk_error_samples_order-api": [
+          "2026/12/21 07:01:01 traces export: exporter export timeout: retry-able request failure: body: sending queue is full"
+        ],
+        "sdk_error_lines_inventory": 9,
+        "sdk_error_samples_inventory": [
+          "2026/12/21 07:01:03 traces export: exporter export timeout: retry-able request failure: body: sending queue is full"
+        ],
+        "collector_error_lines": 75,
+        "collector_error_kinds": {
+          "otlp_http/b": {
+            "failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 32,
+            "sending queue is full": 43
+          }
+        },
+        "requests": {
+          "before": {
+            "sent": 614,
+            "status_2xx": 608,
+            "status_other": 6,
+            "neither": 0,
+            "a_any": 614,
+            "b_any": 614,
+            "a_order_api": 614,
+            "a_inventory": 190,
+            "b_order_api": 614,
+            "b_inventory": 190
+          },
+          "during": {
+            "sent": 1770,
+            "status_2xx": 1767,
+            "status_other": 3,
+            "neither": 483,
+            "a_any": 1287,
+            "b_any": 679,
+            "a_order_api": 1081,
+            "a_inventory": 486,
+            "b_order_api": 487,
+            "b_inventory": 246
+          },
+          "after": {
+            "sent": 1724,
+            "status_2xx": 1716,
+            "status_other": 8,
+            "neither": 99,
+            "a_any": 1625,
+            "b_any": 1625,
+            "a_order_api": 1618,
+            "a_inventory": 483,
+            "b_order_api": 1618,
+            "b_inventory": 483
+          }
+        }
+      },
+      "noqueue": {
+        "union_unique": 24871,
+        "sinks": {
+          "a": {
+            "received": 24871,
+            "unique": 24871,
+            "duplicates": 0
+          },
+          "b": {
+            "received": 21993,
+            "unique": 21993,
+            "duplicates": 0
+          }
+        },
+        "missing": {
+          "a": {
+            "total": 0,
+            "before": 0,
+            "during": 0,
+            "after": 0
+          },
+          "b": {
+            "total": 2878,
+            "before": 279,
+            "during": 2599,
+            "after": 0
+          }
+        },
+        "union_by_phase": {
+          "before": 5111,
+          "during": 6701,
+          "after": 13059
+        },
+        "times_offset_sec": {
+          "stop": 30.3,
+          "start": 121.6,
+          "load_end": 210.7
+        },
+        "collector_metrics": {
+          "otelcol_exporter_send_failed_spans": {
+            "otlp_http/b": 2878.0
+          },
+          "otelcol_exporter_sent_spans": {
+            "otlp_http/a": 24871.0,
+            "otlp_http/b": 21993.0
+          },
+          "otelcol_receiver_accepted_spans": {
+            "otlp": 21993.0
+          },
+          "otelcol_receiver_refused_spans": {
+            "otlp": 2878.0
+          }
+        },
+        "sdk_error_lines_order-api": 9,
+        "sdk_error_samples_order-api": [
+          "2026/12/21 07:05:39 traces export: Post \"<url>\": exporter export timeout"
+        ],
+        "sdk_error_lines_inventory": 9,
+        "sdk_error_samples_inventory": [
+          "2026/12/21 07:05:39 traces export: Post \"<url>\": exporter export timeout"
+        ],
+        "collector_error_lines": 63,
+        "collector_error_kinds": {
+          "otlp_http/b": {
+            "failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 44,
+            "request is cancelled or timed out: failed to make an HTTP request: Post \"<url>\": dial tcp: lookup sink-b on <ip>: no such host": 17,
+            "failed to make an HTTP request: Post \"<url>\": context canceled": 1,
+            "request is cancelled or timed out: failed to make an HTTP request: Post \"<url>\": context canceled": 1
+          }
+        },
+        "requests": {
+          "before": {
+            "sent": 615,
+            "status_2xx": 612,
+            "status_other": 3,
+            "neither": 0,
+            "a_any": 615,
+            "b_any": 580,
+            "a_order_api": 615,
+            "a_inventory": 213,
+            "b_order_api": 580,
+            "b_inventory": 202
+          },
+          "during": {
+            "sent": 1809,
+            "status_2xx": 1807,
+            "status_other": 2,
+            "neither": 973,
+            "a_any": 836,
+            "b_any": 591,
+            "a_order_api": 632,
+            "a_inventory": 404,
+            "b_order_api": 422,
+            "b_inventory": 237
+          },
+          "after": {
+            "sent": 1777,
+            "status_2xx": 1768,
+            "status_other": 9,
+            "neither": 44,
+            "a_any": 1733,
+            "b_any": 1733,
+            "a_order_api": 1733,
+            "a_inventory": 521,
+            "b_order_api": 1733,
+            "b_inventory": 521
+          }
+        }
+      }
+    },
+    "delivery": {
+      "a": {
+        "env": "e13-a",
+        "load": {
+          "requests": 2390,
+          "by_route": {
+            "POST /orders": 746,
+            "GET /orders/{id}": 1644
+          },
+          "by_status": {
+            "201": 740,
+            "200": 1644,
+            "502": 6
+          }
+        },
+        "collector": {
+          "exporters": {
+            "otlp_http/datadog": {
+              "sent_log_records": 3161.0,
+              "sent_metric_points": 494.0,
+              "sent_spans": 18279.0
+            },
+            "otlp_http/grafana": {
+              "sent_log_records": 3161.0,
+              "sent_metric_points": 360.0,
+              "sent_spans": 18279.0
+            }
+          },
+          "receiver": {
+            "accepted": {
+              "log_records": 3161.0,
+              "metric_points": 360.0,
+              "spans": 18279.0
+            },
+            "refused": {
+              "log_records": 0.0,
+              "metric_points": 0.0,
+              "spans": 0.0
+            }
+          }
+        },
+        "collector_log": {
+          "by_exporter": {},
+          "items": [],
+          "dropped_counts": {}
+        },
+        "grafana": {
+          "datasources": {
+            "status": 200,
+            "ok": true,
+            "selected_by": {
+              "tempo": "standard",
+              "prometheus": "standard",
+              "loki": "standard"
+            }
+          },
+          "traces": {
+            "status": 200,
+            "ok": true,
+            "traces_found": 1000,
+            "search_limit_hit": true,
+            "count_query": {
+              "status": 200,
+              "ok": true,
+              "spans": 18279
+            },
+            "spans": 18279,
+            "label": "deployment.environment.name",
+            "tried": [
+              "deployment.environment.name"
+            ]
+          },
+          "metrics": {
+            "status": 200,
+            "ok": true,
+            "app_metric_names": [
+              "db_client_operation_duration_seconds_bucket",
+              "db_client_operation_duration_seconds_count",
+              "db_client_operation_duration_seconds_sum",
+              "http_client_request_duration_seconds_bucket",
+              "http_client_request_duration_seconds_count",
+              "http_client_request_duration_seconds_sum",
+              "http_server_request_duration_seconds_bucket",
+              "http_server_request_duration_seconds_count",
+              "http_server_request_duration_seconds_sum",
+              "target_info"
+            ],
+            "generated_metric_names": [
+              "traces_spanmetrics_calls_total",
+              "traces_spanmetrics_latency",
+              "traces_spanmetrics_size_total",
+              "traces_target_info"
+            ],
+            "series": 276,
+            "http_server_histogram_count": {
+              "status": 200,
+              "ok": true,
+              "by_service": {
+                "order-api": 2390.0,
+                "inventory": 746.0
+              },
+              "total": 3136.0,
+              "function": "last_over_time"
+            },
+            "http_server_histogram_count_sum_over_time": {
+              "status": 200,
+              "ok": true,
+              "by_service": {
+                "order-api": 43420.0,
+                "inventory": 13641.0
+              },
+              "total": 57061.0,
+              "function": "sum_over_time"
+            },
+            "label": "deployment_environment_name"
+          },
+          "logs": {
+            "status": 200,
+            "ok": true,
+            "count": 3161,
+            "label": "deployment_environment_name"
+          }
+        },
+        "datadog": {
+          "window": {
+            "from": 1797831675,
+            "to": 1797831977
+          },
+          "spans": {
+            "status": 200,
+            "ok": true,
+            "count": 1685,
+            "filter": "env:{env}",
+            "tried": [
+              "env:{env}"
+            ]
+          },
+          "logs": {
+            "status": 200,
+            "ok": true,
+            "count": 3161,
+            "filter": "env:{env}",
+            "tried": [
+              "env:{env}"
+            ]
+          },
+          "metrics": {
+            "status": 200,
+            "ok": true,
+            "metric_names": [
+              "datadog.apm.host_instance",
+              "datadog.estimated_usage.apm.indexed_spans",
+              "datadog.estimated_usage.apm.indexed_spans_by_host",
+              "datadog.estimated_usage.apm.ingested_bytes",
+              "datadog.estimated_usage.apm.ingested_bytes_by_host",
+              "datadog.estimated_usage.apm.ingested_spans",
+              "datadog.estimated_usage.apm.ingested_spans_by_host",
+              "datadog.estimated_usage.apm.total_indexed_spans",
+              "db.client.operation.duration",
+              "http.client.request.duration",
+              "http.server.request.duration",
+              "otel.intake.metrics.running",
+              "trace.http.client.request",
+              "trace.http.client.request.errors",
+              "trace.http.client.request.errors.by_http_status",
+              "trace.http.client.request.hits",
+              "trace.http.client.request.hits.by_http_status",
+              "trace.http.server.request",
+              "trace.http.server.request.errors",
+              "trace.http.server.request.errors.by_http_status",
+              "trace.http.server.request.hits",
+              "trace.http.server.request.hits.by_http_status",
+              "trace.postgresql.query",
+              "trace.postgresql.query.hits",
+              "trace.postgresql.query.hits.by_http_status"
+            ],
+            "tag": "env:{env}",
+            "api": "v1",
+            "prefix_counts": {
+              "datadog.": 8,
+              "db.": 1,
+              "http.": 2,
+              "otel.": 1,
+              "trace.": 13
+            }
+          },
+          "metric_count": {
+            "status": 200,
+            "ok": true,
+            "series": 0,
+            "count": null,
+            "total": null,
+            "by_service": null,
+            "expr": "sum:http.server.request.duration{deployment.environment.name:e13-a} by {service}.as_count()",
+            "tried": [
+              "count:http.server.request.duration{env:e13-a} by {service}.as_count()",
+              "sum:http.server.request.duration{env:e13-a} by {service}.as_count()",
+              "count:http.server.request.duration{deployment.environment.name:e13-a} by {service}.as_count()",
+              "sum:http.server.request.duration{deployment.environment.name:e13-a} by {service}.as_count()"
+            ]
+          },
+          "trace_hits": {
+            "status": 200,
+            "ok": true,
+            "series": 2,
+            "count": 3136.0,
+            "total": 3136.0,
+            "by_service": {
+              "inventory": 746.0,
+              "order-api": 2390.0
+            },
+            "expr": "sum:trace.http.server.request.hits{env:e13-a} by {service}.as_count()",
+            "tried": [
+              "sum:trace.http.server.request.hits{env:e13-a} by {service}.as_count()"
+            ]
+          },
+          "host": {
+            "status": 200,
+            "ok": true,
+            "host": {
+              "name": "e13-lab",
+              "sources": [
+                "agent",
+                "otel"
+              ],
+              "tags_by_source": {
+                "Datadog": [
+                  "host:e13-lab"
+                ],
+                "OTel": [
+                  "env:e13-c"
+                ]
+              },
+              "status": true
+            }
+          },
+          "ingested_spans": {
+            "status": 200,
+            "ok": true,
+            "series": 1,
+            "count": 18579.0,
+            "total": 18579.0,
+            "by_service": null,
+            "expr": "sum:datadog.estimated_usage.apm.ingested_spans{env:e13-a}.as_count()",
+            "tried": [
+              "sum:datadog.estimated_usage.apm.ingested_spans{env:e13-a}.as_count()"
+            ]
+          }
+        },
+        "measured_from": "2026-12-21T05:42:15Z",
+        "measured_to": "2026-12-21T05:46:17Z",
+        "read_delay_sec": 1506
+      },
+      "b": {
+        "env": "e13-b",
+        "load": {
+          "requests": 2379,
+          "by_route": {
+            "POST /orders": 753,
+            "GET /orders/{id}": 1626
+          },
+          "by_status": {
+            "201": 746,
+            "200": 1626,
+            "502": 7
+          }
+        },
+        "collector": {
+          "exporters": {
+            "otlp_http/datadog": {
+              "sent_log_records": 3152.0,
+              "sent_metric_points": 490.0,
+              "sent_spans": 18294.0
+            },
+            "otlp_http/grafana": {
+              "sent_log_records": 3152.0,
+              "sent_metric_points": 360.0,
+              "sent_spans": 18294.0
+            }
+          },
+          "receiver": {
+            "accepted": {
+              "log_records": 3152.0,
+              "metric_points": 360.0,
+              "spans": 18294.0
+            },
+            "refused": {
+              "log_records": 0.0,
+              "metric_points": 0.0,
+              "spans": 0.0
+            }
+          }
+        },
+        "collector_log": {
+          "by_exporter": {},
+          "items": [],
+          "dropped_counts": {}
+        },
+        "grafana": {
+          "datasources": {
+            "status": 200,
+            "ok": true,
+            "selected_by": {
+              "tempo": "standard",
+              "prometheus": "standard",
+              "loki": "standard"
+            }
+          },
+          "traces": {
+            "status": 200,
+            "ok": true,
+            "traces_found": 1000,
+            "search_limit_hit": true,
+            "count_query": {
+              "status": 200,
+              "ok": true,
+              "spans": 18294
+            },
+            "spans": 18294,
+            "label": "deployment.environment.name",
+            "tried": [
+              "deployment.environment.name"
+            ]
+          },
+          "metrics": {
+            "status": 200,
+            "ok": true,
+            "app_metric_names": [
+              "db_client_operation_duration_seconds_bucket",
+              "db_client_operation_duration_seconds_count",
+              "db_client_operation_duration_seconds_sum",
+              "http_client_request_duration_seconds_bucket",
+              "http_client_request_duration_seconds_count",
+              "http_client_request_duration_seconds_sum",
+              "http_server_request_duration_seconds_bucket",
+              "http_server_request_duration_seconds_count",
+              "http_server_request_duration_seconds_sum",
+              "target_info"
+            ],
+            "generated_metric_names": [
+              "traces_spanmetrics_calls_total",
+              "traces_spanmetrics_latency",
+              "traces_spanmetrics_size_total",
+              "traces_target_info"
+            ],
+            "series": 276,
+            "http_server_histogram_count": {
+              "status": 200,
+              "ok": true,
+              "by_service": {
+                "order-api": 2379.0,
+                "inventory": 753.0
+              },
+              "total": 3132.0,
+              "function": "last_over_time"
+            },
+            "http_server_histogram_count_sum_over_time": {
+              "status": 200,
+              "ok": true,
+              "by_service": {
+                "order-api": 43789.0,
+                "inventory": 13907.0
+              },
+              "total": 57696.0,
+              "function": "sum_over_time"
+            },
+            "label": "deployment_environment_name"
+          },
+          "logs": {
+            "status": 200,
+            "ok": true,
+            "count": 3152,
+            "label": "deployment_environment_name"
+          }
+        },
+        "datadog": {
+          "window": {
+            "from": 1797831933,
+            "to": 1797832234
+          },
+          "spans": {
+            "status": 200,
+            "ok": true,
+            "count": 1855,
+            "filter": "env:{env}",
+            "tried": [
+              "env:{env}"
+            ]
+          },
+          "logs": {
+            "status": 200,
+            "ok": true,
+            "count": 3152,
+            "filter": "env:{env}",
+            "tried": [
+              "env:{env}"
+            ]
+          },
+          "metrics": {
+            "status": 200,
+            "ok": true,
+            "metric_names": [
+              "datadog.apm.host_instance",
+              "datadog.estimated_usage.apm.indexed_spans",
+              "datadog.estimated_usage.apm.indexed_spans_by_host",
+              "datadog.estimated_usage.apm.ingested_bytes",
+              "datadog.estimated_usage.apm.ingested_bytes_by_host",
+              "datadog.estimated_usage.apm.ingested_spans",
+              "datadog.estimated_usage.apm.ingested_spans_by_host",
+              "datadog.estimated_usage.apm.total_indexed_spans",
+              "db.client.operation.duration",
+              "http.client.request.duration",
+              "http.server.request.duration",
+              "otel.intake.metrics.running",
+              "trace.http.client.request",
+              "trace.http.client.request.errors",
+              "trace.http.client.request.errors.by_http_status",
+              "trace.http.client.request.hits",
+              "trace.http.client.request.hits.by_http_status",
+              "trace.http.server.request",
+              "trace.http.server.request.errors",
+              "trace.http.server.request.errors.by_http_status",
+              "trace.http.server.request.hits",
+              "trace.http.server.request.hits.by_http_status",
+              "trace.postgresql.query",
+              "trace.postgresql.query.hits",
+              "trace.postgresql.query.hits.by_http_status"
+            ],
+            "tag": "env:{env}",
+            "api": "v1",
+            "prefix_counts": {
+              "datadog.": 8,
+              "db.": 1,
+              "http.": 2,
+              "otel.": 1,
+              "trace.": 13
+            }
+          },
+          "metric_count": {
+            "status": 200,
+            "ok": true,
+            "series": 2,
+            "count": 3132.0,
+            "total": 3132.0,
+            "by_service": {
+              "inventory": 753.0,
+              "order-api": 2379.0
+            },
+            "expr": "count:http.server.request.duration{env:e13-b} by {service}.as_count()",
+            "tried": [
+              "count:http.server.request.duration{env:e13-b} by {service}.as_count()"
+            ]
+          },
+          "trace_hits": {
+            "status": 200,
+            "ok": true,
+            "series": 2,
+            "count": 3132.0,
+            "total": 3132.0,
+            "by_service": {
+              "inventory": 753.0,
+              "order-api": 2379.0
+            },
+            "expr": "sum:trace.http.server.request.hits{env:e13-b} by {service}.as_count()",
+            "tried": [
+              "sum:trace.http.server.request.hits{env:e13-b} by {service}.as_count()"
+            ]
+          },
+          "host": {
+            "status": 200,
+            "ok": true,
+            "host": {
+              "name": "e13-lab",
+              "sources": [
+                "agent",
+                "otel"
+              ],
+              "tags_by_source": {
+                "Datadog": [
+                  "host:e13-lab"
+                ],
+                "OTel": [
+                  "env:e13-c"
+                ]
+              },
+              "status": true
+            }
+          },
+          "ingested_spans": {
+            "status": 200,
+            "ok": true,
+            "series": 1,
+            "count": 18646.0,
+            "total": 18646.0,
+            "by_service": null,
+            "expr": "sum:datadog.estimated_usage.apm.ingested_spans{env:e13-b}.as_count()",
+            "tried": [
+              "sum:datadog.estimated_usage.apm.ingested_spans{env:e13-b}.as_count()"
+            ]
+          },
+          "logs_with_previous_env": {
+            "previous_env": "e13-a",
+            "count": 1880,
+            "status": 200,
+            "ok": true
+          }
+        },
+        "measured_from": "2026-12-21T05:46:33Z",
+        "measured_to": "2026-12-21T05:50:34Z",
+        "read_delay_sec": 1252
+      },
+      "c": {
+        "env": "e13-c",
+        "load": {
+          "requests": 2392,
+          "by_route": {
+            "POST /orders": 755,
+            "GET /orders/{id}": 1637
+          },
+          "by_status": {
+            "201": 744,
+            "200": 1637,
+            "502": 11
+          }
+        },
+        "collector": {
+          "exporters": {
+            "otlp_http/datadog": {
+              "sent_log_records": 3176.0,
+              "sent_metric_points": 260.0,
+              "sent_spans": 18419.0
+            },
+            "otlp_http/grafana": {
+              "sent_log_records": 3176.0,
+              "sent_metric_points": 132.0,
+              "sent_spans": 18419.0
+            }
+          },
+          "receiver": {
+            "accepted": {
+              "log_records": 3176.0,
+              "metric_points": 132.0,
+              "spans": 18419.0
+            },
+            "refused": {
+              "log_records": 0.0,
+              "metric_points": 0.0,
+              "spans": 0.0
+            }
+          }
+        },
+        "collector_log": {
+          "by_exporter": {},
+          "items": [],
+          "dropped_counts": {}
+        },
+        "grafana": {
+          "datasources": {
+            "status": 200,
+            "ok": true,
+            "selected_by": {
+              "tempo": "standard",
+              "prometheus": "standard",
+              "loki": "standard"
+            }
+          },
+          "traces": {
+            "status": 200,
+            "ok": true,
+            "traces_found": 1000,
+            "search_limit_hit": true,
+            "count_query": {
+              "status": 200,
+              "ok": true,
+              "spans": 18419
+            },
+            "spans": 18419,
+            "label": "deployment.environment.name",
+            "tried": [
+              "deployment.environment.name"
+            ]
+          },
+          "metrics": {
+            "status": 200,
+            "ok": true,
+            "app_metric_names": [
+              "target_info"
+            ],
+            "generated_metric_names": [
+              "traces_spanmetrics_calls_total",
+              "traces_spanmetrics_latency",
+              "traces_spanmetrics_size_total",
+              "traces_target_info"
+            ],
+            "series": 61,
+            "http_server_histogram_count": {
+              "status": 200,
+              "ok": true,
+              "by_service": null,
+              "total": null,
+              "function": "last_over_time"
+            },
+            "http_server_histogram_count_sum_over_time": {
+              "status": 200,
+              "ok": true,
+              "by_service": null,
+              "total": null,
+              "function": "sum_over_time"
+            },
+            "label": "deployment_environment_name"
+          },
+          "logs": {
+            "status": 200,
+            "ok": true,
+            "count": 3176,
+            "label": "deployment_environment_name"
+          }
+        },
+        "datadog": {
+          "window": {
+            "from": 1797832190,
+            "to": 1797832494
+          },
+          "spans": {
+            "status": 200,
+            "ok": true,
+            "count": 1865,
+            "filter": "env:{env}",
+            "tried": [
+              "env:{env}"
+            ]
+          },
+          "logs": {
+            "status": 200,
+            "ok": true,
+            "count": 3176,
+            "filter": "env:{env}",
+            "tried": [
+              "env:{env}"
+            ]
+          },
+          "metrics": {
+            "status": 200,
+            "ok": true,
+            "metric_names": [
+              "datadog.estimated_usage.apm.indexed_spans",
+              "datadog.estimated_usage.apm.ingested_bytes",
+              "datadog.estimated_usage.apm.ingested_bytes_by_host",
+              "datadog.estimated_usage.apm.ingested_spans",
+              "datadog.estimated_usage.apm.total_indexed_spans",
+              "db.client.operation.duration",
+              "http.client.request.duration",
+              "http.server.request.duration",
+              "otel.intake.metrics.running",
+              "trace.http.client.request",
+              "trace.http.client.request.apdex",
+              "trace.http.client.request.errors",
+              "trace.http.client.request.errors.by_http_status",
+              "trace.http.client.request.hits",
+              "trace.http.client.request.hits.by_http_status",
+              "trace.http.server.request",
+              "trace.http.server.request.apdex",
+              "trace.http.server.request.errors",
+              "trace.http.server.request.errors.by_http_status",
+              "trace.http.server.request.hits",
+              "trace.http.server.request.hits.by_http_status",
+              "trace.postgresql.query",
+              "trace.postgresql.query.apdex",
+              "trace.postgresql.query.hits",
+              "trace.postgresql.query.hits.by_http_status"
+            ],
+            "tag": "env:{env}",
+            "api": "v1",
+            "prefix_counts": {
+              "datadog.": 5,
+              "db.": 1,
+              "http.": 2,
+              "otel.": 1,
+              "trace.": 16
+            }
+          },
+          "metric_count": {
+            "status": 200,
+            "ok": true,
+            "series": 2,
+            "count": 3147.0,
+            "total": 3147.0,
+            "by_service": {
+              "inventory": 755.0,
+              "order-api": 2392.0
+            },
+            "expr": "count:http.server.request.duration{env:e13-c} by {service}.as_count()",
+            "tried": [
+              "count:http.server.request.duration{env:e13-c} by {service}.as_count()"
+            ]
+          },
+          "trace_hits": {
+            "status": 200,
+            "ok": true,
+            "series": 2,
+            "count": 3147.0,
+            "total": 3147.0,
+            "by_service": {
+              "inventory": 755.0,
+              "order-api": 2392.0
+            },
+            "expr": "sum:trace.http.server.request.hits{env:e13-c} by {service}.as_count()",
+            "tried": [
+              "sum:trace.http.server.request.hits{env:e13-c} by {service}.as_count()"
+            ]
+          },
+          "host": {
+            "status": 200,
+            "ok": true,
+            "host": {
+              "name": "e13-lab",
+              "sources": [
+                "agent",
+                "otel"
+              ],
+              "tags_by_source": {
+                "Datadog": [
+                  "host:e13-lab"
+                ],
+                "OTel": [
+                  "env:e13-c"
+                ]
+              },
+              "status": true
+            }
+          },
+          "ingested_spans": {
+            "status": 200,
+            "ok": true,
+            "series": 1,
+            "count": 18713.0,
+            "total": 18713.0,
+            "by_service": null,
+            "expr": "sum:datadog.estimated_usage.apm.ingested_spans{env:e13-c}.as_count()",
+            "tried": [
+              "sum:datadog.estimated_usage.apm.ingested_spans{env:e13-c}.as_count()"
+            ]
+          },
+          "logs_with_previous_env": {
+            "previous_env": "e13-b",
+            "count": 2046,
+            "status": 200,
+            "ok": true
+          }
+        },
+        "measured_from": "2026-12-21T05:50:50Z",
+        "measured_to": "2026-12-21T05:54:54Z",
+        "read_delay_sec": 996
+      }
+    }
+  },
+  "checks": {
+    "failover": {
+      "cases_completed": true,
+      "sink_files_readable": true,
+      "collector_metrics_saved": true
+    },
+    "delivery": {
+      "variants_collected": [
+        "a",
+        "b",
+        "c"
+      ],
+      "collector_metrics_read": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "grafana_api_responded": true,
+      "datadog_api_responded": true,
+      "datadog_histogram_equals_requests": {
+        "a": false,
+        "b": true,
+        "c": true
+      },
+      "grafana_histogram_equals_requests": {
+        "a": true,
+        "b": true,
+        "c": false
+      },
+      "datadog_trace_hits_equal_requests": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "datadog_logs_equal_collector_sent": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "grafana_logs_equal_collector_sent": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "grafana_spans_equal_collector_sent": {
+        "a": true,
+        "b": true,
+        "c": true
+      }
+    }
+  },
+  "notes": {
+    "failover": [
+      "sink-b は docker compose stop で止め、約 90 秒後に start で起動した。止めている間、Collector のログに `dial tcp: lookup sink-b on <ip>: no such host`（名前が引けない失敗）が出た。",
+      "止めた長さ（90 秒）は、exporter の再試行の既定の打ち切り（retry_on_failure.max_elapsed_time 300 秒）より短い。",
+      "2 つを合わせた集合は、どちらかの受け口に届いたスパンだけを数えている。",
+      "リクエスト単位の数え方: 負荷の道具が traceparent で渡した trace_id と、受け口のスパンの trace_id を突き合わせた。区分は、リクエストの ts を止めた時刻と起動した時刻で分けた。",
+      "Collector のログの error フィールドの種類は measurements の collector_error_kinds にある（URL は <url>、IP は <ip> に置き換えた）。",
+      "アプリの SDK の送信エラーは、order-api と inventory のログの行を数えた（sdk_error_lines_*、sdk_error_samples_*）。",
+      "Collector のメトリクス名は 0.167.0 の実物のまま記録した（collector_metrics のキー。_total は付かない）。"
+    ],
+    "delivery": [
+      "Datadog の問い合わせの区間は、負荷の開始の 60 秒前から、数えはじめた時刻まで（datadog.window）。Grafana Cloud は、ログとスパンが負荷の開始から数えはじめた時刻の 60 秒後まで、メトリクスが負荷の開始の 60 秒前から数えはじめた時刻まで。",
+      "datadog.spans.count は、検索用に保持されたスパンの数。取り込んだスパンの全部ではない。datadog.ingested_spans は Datadog の見積もりのメトリクス。",
+      "datadog.metric_count は http.server.request.duration の件数。datadog.trace_hits は、span_metrics から作られた trace.http.server.request.hits。",
+      "3 つの設定は、同じ host.name で続けて流した。datadog.logs_with_previous_env は、前の設定の env のタグも付いたログの数。datadog.host は読んだ時点のホストのタグで、3 つの設定とも最後の設定の env になっている。",
+      "datadog.metrics.metric_names は直近のメトリクス名の一覧で、あとの設定のデータに前の env のタグが付いた分を含む。",
+      "grafana.metrics.generated_metric_names は、こちらから送っていないメトリクス。",
+      "値は読み直した時点のもの（read_delay_sec）。読むたびの控えは tmp/e13/delivery/<設定>.read-<時刻>.json に残る（Git の対象外）。"
+    ]
+  }
+}

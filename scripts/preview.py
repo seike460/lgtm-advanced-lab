@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""article/qiita.md を Qiita 風の HTML にして tmp/preview/index.html へ書き出す。標準ライブラリだけで動く。"""
+"""article/qiita.md を Qiita 風の HTML にして tmp/preview/index.html へ書き出す。標準ライブラリだけで動く。
+第 1 引数に原稿のパスを渡すと、その原稿を tmp/preview/<原稿のファイル名の拡張子なし>.html へ書き出す。"""
 import html
 import re
 import sys
@@ -7,8 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "article" / "qiita.md"
-OUT = ROOT / "tmp" / "preview" / "index.html"
+DEFAULT_SRC = ROOT / "article" / "qiita.md"
+SRC = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else DEFAULT_SRC
+# 既定の原稿は従来どおり index.html。別の原稿は上書きを避けるため原稿名にする。
+OUT = ROOT / "tmp" / "preview" / ("index.html" if SRC == DEFAULT_SRC else f"{SRC.stem}.html")
 REMOTE = "https://raw.githubusercontent.com/seike460/lgtm-advanced-lab/main/article/figures/"
 LOCAL = "../../article/figures/"
 

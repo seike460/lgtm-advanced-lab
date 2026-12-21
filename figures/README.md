@@ -5,10 +5,14 @@
 ## 構成図
 
 ```bash
-bash figures/diagrams/build.sh   # article/figures/ に f01、d04、d05、d07、d09、d11 の PNG を作る
+bash figures/diagrams/build.sh   # article/figures/ に f01、d04、d05、d07、d09、d11、d13、d13_pipelines、d13_routes、d13_failover、d13_temporality、d13_trace_metrics の PNG を作る
 ```
 
 - 1 枚が 1 つのスクリプトです（`figures/diagrams/*.py`）。共通の設定は `_common.py` にあります。
+- E13 の図は 6 枚です。`d13_multi_vendor.py` が `article/figures/d13.png`、`d13_pipelines.py` が `article/figures/d13_pipelines.png` を作ります。
+- `d13_routes.py` が `article/figures/d13_routes.png`（11 月の経路と 12 月の経路を上下に並べた図）、`d13_failover.py` が `article/figures/d13_failover.png`（送り先の片方を止める実験の構成図）を作ります。
+- `d13_temporality.py` が `article/figures/d13_temporality.png`（メトリクスの temporality を a・b・c の 3 つの設定で上下に並べた図）を作ります。
+- `d13_trace_metrics.py` が `article/figures/d13_trace_metrics.png`（トレースから作るメトリクスを、Datadog は Collector で、Grafana Cloud は送り先の中で作る構成図）を作ります。
 - 前提は python3、`diagrams`（`pip install diagrams`）、Graphviz、rsvg-convert、magick です。
 - アイコンは `figures/icons.sh` が作る 512px の PNG（`figures/diagrams/icons/`）を使います。先に `DOCKER_CONTEXT=colima bash figures/icons.sh` を実行して、SVG を `tmp/icons-src/` に取っておきます。
 
@@ -42,6 +46,12 @@ bash figures/dashboards/shoot.sh       # 8 本まとめて撮る
 
 `f07a.png` から `f07d.png` は Grafana でグラフの点、トレース、ログ、プロファイルの順に押して進んだ画面です。撮り方は [shots/README.md](shots/README.md) にあります。
 
+## F13 の 9 枚
+
+`f13a.png` から `f13c.png` は、E13 で送り先の片方を止めたときの Collector 自身のメトリクスを、Grafana の Explore で開いた画面です。順に、exporter ごとの送信スパン数、キューの大きさ、受信を拒んだスパン数です。撮り方は [shots/README.md](shots/README.md) にあります。
+
+`f13d.png` から `f13i.png` は、E13 で Datadog と Grafana Cloud に届いたデータを、それぞれの画面で開いたものです。順に、Datadog の histogram の件数、Grafana Cloud の histogram の件数、Datadog のサービスの画面、同じトレースを Datadog と Grafana Cloud で開いた画面、Datadog の histogram の件数を env で分けた画面です。撮り方は [shots/README.md](shots/README.md) にあります。
+
 ## 公式アイコン
 
 記事に載せる Loki・Grafana・Tempo・Mimir・Pyroscope・Alloy のアイコンは、検証環境で動かしている公式のイメージから取ります。
@@ -52,5 +62,6 @@ DOCKER_CONTEXT=colima bash figures/icons.sh   # tmp/icons-src/ に SVG を取り
 
 - 取得元: Grafana のコンテナ（`grafana/grafana`）の中の SVG 5 つと、Alloy の画面（127.0.0.1:12345）が配る JS に入っているロゴ 1 つです。SVG はリポジトリに入れません（`tmp/` は git の対象外）。
 - 加工: 大きさを変えるだけです。縦横比を保ったまま 192×192 に収まる最大の大きさにして、透明な地の中央に置きます。色・形・比率は変えず、切り抜き・影・枠・文字も足しません。同じ入力からは同じバイト列になります。
-- 置き場所: `article/figures/icon-loki.png`、`icon-grafana.png`、`icon-tempo.png`、`icon-mimir.png`、`icon-pyroscope.png`、`icon-alloy.png`。
+- 置き場所: `article/figures/icon-loki.png`、`icon-grafana.png`、`icon-tempo.png`、`icon-mimir.png`、`icon-pyroscope.png`、`icon-alloy.png`。Datadog は `bash figures/icons.sh datadog`（docker 不要）で `icon-datadog.png` を作ります。元は構成図と同じ、`diagrams` パッケージ同梱の `datadog.png` です。
 - アイコンは Grafana Labs の商標で、このリポジトリの MIT ライセンスの対象ではありません（https://grafana.com/trademark-policy/）。
+- Datadog のアイコンは Datadog, Inc. の商標で、こちらも MIT ライセンスの対象ではありません。

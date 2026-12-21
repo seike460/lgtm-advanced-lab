@@ -4,6 +4,7 @@
 # 元の SVG: Grafana のコンテナ（lgtm-lab-grafana-grafana-1）の中の 5 つと、Alloy の画面（127.0.0.1:12345）の JS に入っているロゴ。tmp/icons-src/ に置きます（git の対象外）。
 # 加工: 縦横比を保ったまま 192×192 に収まる最大の大きさにして、中央に置くだけです（色・形・比率は変えません）。
 # 構成図用: bash figures/icons.sh diagrams  は tmp/icons-src/ の SVG だけを使い（docker 不要）、512×512 の PNG を figures/diagrams/icons/ に作ります。
+# Datadog 用: bash figures/icons.sh datadog  は Python の diagrams パッケージに同梱の datadog.png（構成図と同じ画像）から icon-datadog.png を作ります（docker 不要、magick だけ）。
 # 前提: docker、curl、rsvg-convert と magick（brew install librsvg imagemagick）。docker の接続先は DOCKER_CONTEXT 環境変数で選ぶ。
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,6 +14,22 @@ SRC="$ROOT/tmp/icons-src"
 OUT="$ROOT/article/figures"
 SIZE=192
 D="docker"
+
+# Datadog だけを作るモード: diagrams パッケージ同梱の PNG（構成図と同じ画像）を 192×192 に収めて中央に置く
+if [ "${1:-}" = "datadog" ]; then
+  command -v magick >/dev/null 2>&1 || { echo "magick がありません。brew install imagemagick で入れてください" >&2; exit 1; }
+  DD_SRC=$(python3 -c '
+import os, diagrams
+from diagrams.onprem.monitoring import Datadog
+print(os.path.join(os.path.dirname(os.path.dirname(diagrams.__file__)), Datadog._icon_dir, Datadog._icon))
+' 2>/dev/null) || { echo "Python の diagrams パッケージが見つかりません。pip install diagrams で入れてください" >&2; exit 1; }
+  [ -f "$DD_SRC" ] || { echo "diagrams パッケージの中に datadog.png が見つかりません（$DD_SRC）" >&2; exit 1; }
+  mkdir -p "$OUT"
+  magick "$DD_SRC" -background none -resize "${SIZE}x${SIZE}" -gravity center -extent "${SIZE}x${SIZE}" -strip \
+    -define png:exclude-chunk=all PNG32:"$OUT/icon-datadog.png"
+  echo "icon-datadog.png を $OUT に作りました"
+  exit 0
+fi
 
 for c in rsvg-convert magick; do
   command -v "$c" >/dev/null 2>&1 || { echo "$c がありません。brew install librsvg imagemagick で入れてください" >&2; exit 1; }

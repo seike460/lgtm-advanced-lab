@@ -25,6 +25,7 @@ Grafana の LGTM スタック（Loki、Grafana、Tempo、Mimir）の使い方を
 | E9 | テナントの上限と隔離 | 上限の種類と送り方を変えた 11 通りのうち、3 通りは上限を超えても 200 が返った | [f08](article/figures/f08.png) | [README](experiments/e09-limits/README.md) | [e09.json](results/e09.json) |
 | E10 | tail sampling と span metrics の順序 | tail sampling のあとで span metrics を作ると、2.0% のエラー率が 13.9% になった | [d09](article/figures/d09.png)、[f09](article/figures/f09.png) | [README](experiments/e10-sampling-order/README.md) | [e10.json](results/e10.json) |
 | E12 | AWS Lambda から OTLP で送る | batch と decouple のプロセッサーを足した構成は、呼び出した側の待ち時間が増えなかった。最初の 1 回のトレースが 60 秒以内に届いたのは 10 回中 3 回だった | [d11](article/figures/d11.png)、[f11](article/figures/f11.png) | [README](experiments/e12-lambda/README.md) | [e12.json](results/e12.json) |
+| E13 | 1 つの Collector から Datadog と Grafana Cloud へ OTLP を送る | SDK の既定（cumulative）のままだと Datadog にアプリの histogram が入らず、SDK を delta にすると Grafana Cloud に入らなかった。Datadog 向けだけ Collector で delta に変換すると、両方の件数が送ったリクエストの数と一致した | [d13](article/figures/d13.png)、[d13_pipelines](article/figures/d13_pipelines.png)、[d13_temporality](article/figures/d13_temporality.png)、[f13d](article/figures/f13d.png)、[f13e](article/figures/f13e.png)、[f13a](article/figures/f13a.png) | [README](experiments/e13-multi-vendor-otlp/README.md) | [e13.json](results/e13.json) |
 
 ## 動かし方
 
@@ -49,6 +50,7 @@ make down         # コンテナとボリュームを消す
 - 初回の `make up` はイメージの取得とデモアプリのビルドに数分かかります。
 - Grafana は http://127.0.0.1:13000 です。匿名で入れます。
 - E12 は別枠です。AWS のアカウントと Grafana Cloud が要ります。1 回の実行は約 50 分です。手順は [experiments/e12-lambda/README.md](experiments/e12-lambda/README.md) にあります。
+- E13 は別枠です。Datadog と Grafana Cloud が要ります（送り先が止まったときの確認だけなら、外部のサービスは要りません）。手順は [experiments/e13-multi-vendor-otlp/README.md](experiments/e13-multi-vendor-otlp/README.md) にあります。
 
 ## 構成
 
@@ -66,6 +68,7 @@ make down         # コンテナとボリュームを消す
 | Mimir | 3.2.7 |
 | Pyroscope | 2.5.1 |
 | Alloy | 1.23.0 |
+| OpenTelemetry Collector Contrib（E13） | 0.167.0 |
 
 ### ポート
 
@@ -100,10 +103,10 @@ Loki、Tempo、Mimir、Pyroscope はマルチテナントです。ヘッダー�
 | `config/` | 各部品の設定、Grafana の provisioning、Alloy、recording rule |
 | `apps/` | デモアプリ（order-api、inventory、postgres） |
 | `load/` | 負荷発生器。不具合を仕込んだ正解ファイルは、実行すると `load/out/` にできます |
-| `experiments/` | 実験ごとの手順（`eNN-<名前>/`）。入口は `run.sh` と README |
-| `results/` | 実験の結果（`eNN.json`） |
+| `experiments/` | 実験ごとの手順（`eNN-<名前>/`）。入口は `run.sh` と README（E13 は `run.sh` と `failover.sh`） |
+| `results/` | 実験の結果（`eNN.json`。E13 は failover の 1 回目を `e13-failover-run1.json` に残しています） |
 | `figures/` | 構成図のスクリプト、結果の画面を作るスクリプト、画面の撮り方 |
-| `article/` | 記事の原稿（`article/qiita.md`）と図（`article/figures/`） |
+| `article/` | 記事の原稿（`article/qiita.md`。E13 の記事は `article/fusic-advent-2026.md`）と図（`article/figures/`） |
 | `data/` | 公開事例のデータ（`cases.json`） |
 | `docs/` | 事例の表、ソースリーディング、落とし穴集 |
 | `scripts/` | `make` の入口の中身（起動、停止、動作確認、実験の一括実行、記事のプレビュー） |
@@ -117,7 +120,7 @@ Loki、Tempo、Mimir、Pyroscope はマルチテナントです。ヘッダー�
 
 ## 測定の条件
 
-E12 以外の測定は手元の 1 台で行いました。各部品は 1 台で、データは合成です。E12 は実機の AWS Lambda で測りました。
+E12 以外の測定は手元の 1 台で行いました。各部品は 1 台で、データは合成です。E12 は実機の AWS Lambda で測りました。E13 は、手元の 1 台から実物の Datadog と Grafana Cloud へ送りました。
 実験は 1 本ずつ直列に流しました。それでも応答時間は実行ごとに揺れ、別の実行では同じ測定が数倍違うことがありました。数字は傾向を見るためのもので、本番の性能値ではありません。
 
 ## ライセンス
