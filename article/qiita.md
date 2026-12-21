@@ -202,4 +202,4 @@ V1 と V2 はテレメトリを送り終えてから応答を返します。呼�
 
 exemplar の上限のように、既定値が結果に影響する設定がいくつもあることがわかりました。Lambda 以外は `make up` で同じ環境が立ち上がるので、興味のある方は手元で試してみてください。
 
-The Grafana Labs Marks are trademarks of Grafana Labs, and are used with Grafana Labs’ permission. We are not affiliated with, endorsed or sponsored by Grafana Labs or its affiliates.
+Grafana Labs のロゴと名称は Grafana Labs の商標です。Grafana Labs の Trademark Policy に従って使用しています。

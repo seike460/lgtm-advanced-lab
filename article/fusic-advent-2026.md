@@ -266,4 +266,4 @@ exporter ごとの毎秒の送信スパン数も見ました。止めた側の `
 
 興味のある方は [seike460/lgtm-advanced-lab](https://github.com/seike460/lgtm-advanced-lab) の `experiments/e13-multi-vendor-otlp` を動かしてみてください。
 
-The Grafana Labs Marks are trademarks of Grafana Labs, and are used with Grafana Labs’ permission. We are not affiliated with, endorsed or sponsored by Grafana Labs or its affiliates.
+Grafana Labs のロゴと名称は Grafana Labs の商標です。Grafana Labs の Trademark Policy に従って使用しています。
